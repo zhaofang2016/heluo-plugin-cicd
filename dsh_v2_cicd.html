@@ -1,0 +1,5199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepSeek Harness · 研发交付大插件包（原效工作台交互原型）</title>
+  <style>
+    /* ==================== 1. 全局设计令牌（100% 复刻 DeepSeek Harness 浅色桌面端） ==================== */
+    :root {
+      --sidebar-bg: #F7F8FA;
+      --sidebar-border: #EAECEF;
+      --canvas-bg: #FFFFFF;
+      --wb-bg: #FAFBFD;
+      --hover-bg: #ECEEF2;
+      --active-bg: #E6E9EF;
+
+      --dsh-blue: #3B6CF5;
+      --dsh-blue-hover: #2C5BE0;
+      --dsh-blue-soft: #EFF4FF;
+      --dsh-blue-border: #C7D7FE;
+
+      --text-primary: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6B7280;
+      --text-light: #9CA3AF;
+
+      --border-default: #E2E8F0;
+      --border-soft: #EEF2F6;
+
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --green-border: #A7F3D0;
+
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+
+      --purple: #6D28D9;
+      --purple-soft: #F5F3FF;
+      --purple-border: #DDD6FE;
+
+      --shadow-composer: 0 6px 24px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-popover: 0 14px 36px rgba(15, 23, 42, 0.13), 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-modal: 0 24px 64px rgba(15, 23, 42, 0.22);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--canvas-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      outline: none;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D5DBE3; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+
+    /* ==================== 2. DSH 主应用容器 ==================== */
+    .dsh-app {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+      background: var(--canvas-bg);
+    }
+
+    /* ==================== 3. 左侧导航栏 (230px, #F7F8FA) ==================== */
+    .dsh-sidebar {
+      width: 230px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-border);
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 4px 14px;
+    }
+
+    .sb-brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #111827;
+    }
+
+    .sb-brand-badge {
+      background: #111827;
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      line-height: 1.25;
+    }
+
+    .btn-new-session {
+      width: 100%;
+      height: 38px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      margin-bottom: 12px;
+      transition: all 0.14s ease;
+    }
+
+    .btn-new-session:hover {
+      background: #F9FAFB;
+      border-color: #CBD5E1;
+    }
+
+    .sb-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 14px;
+    }
+
+    .sb-nav-item {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.14s;
+      text-align: left;
+    }
+
+    .sb-nav-item:hover {
+      background: var(--hover-bg);
+      color: var(--text-primary);
+    }
+
+    .sb-nav-item.wb-nav {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .sb-nav-item.wb-nav.active {
+      background: var(--dsh-blue-soft);
+      border-color: var(--dsh-blue-border);
+      color: var(--dsh-blue);
+    }
+
+    .sb-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .sb-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #CBD5E1;
+      transition: all 0.15s;
+    }
+
+    .sb-nav-item.wb-nav.active .sb-status-dot {
+      background: var(--dsh-blue);
+      box-shadow: 0 0 0 3px rgba(59, 108, 245, 0.2);
+    }
+
+    /* 工作区与会话列表 */
+    .sb-workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sb-ws-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 6px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .sb-ws-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sb-mini-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sb-mini-btn:hover {
+      background: var(--hover-bg);
+      color: var(--text-primary);
+    }
+
+    .sb-folder-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .sb-session-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-left: 6px;
+    }
+
+    .sb-session-btn {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background 0.14s;
+    }
+
+    .sb-session-btn:hover {
+      background: var(--hover-bg);
+    }
+
+    .sb-session-btn.active {
+      background: var(--active-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .sb-session-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .sb-footer {
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sb-more-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .sb-more-btn:hover {
+      background: var(--hover-bg);
+      color: var(--text-primary);
+    }
+
+    .sb-newver-pill {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--dsh-blue-border);
+      background: var(--dsh-blue-soft);
+      color: var(--dsh-blue);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    /* ==================== 4. 中间主对话画布 (#FFFFFF) ==================== */
+    .dsh-canvas {
+      flex: 1;
+      min-width: 0;
+      background: var(--canvas-bg);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* SSO 单点登录直跳反馈横幅 */
+    .sso-banner {
+      display: none;
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 160;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-popover);
+      font-size: 12.5px;
+      align-items: center;
+      gap: 10px;
+      max-width: 90%;
+      animation: fadeDown 0.16s ease;
+    }
+
+    .sso-banner.show {
+      display: flex;
+    }
+
+    .sso-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: #38BDF8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+
+    .sso-url {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #93C5FD;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translate(-50%, -8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .canvas-header {
+      height: 46px;
+      flex-shrink: 0;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .canvas-header.bordered {
+      border-bottom-color: #F1F5F9;
+    }
+
+    .canvas-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bound-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 99px;
+      background: var(--dsh-blue-soft);
+      border: 1px solid var(--dsh-blue-border);
+      color: var(--dsh-blue);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-header-new {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+
+    .btn-header-new:hover {
+      border-color: var(--dsh-blue-border);
+      color: var(--dsh-blue);
+      background: var(--dsh-blue-soft);
+    }
+
+    .btn-drawer-toggle {
+      width: 32px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-drawer-toggle:hover {
+      background: var(--hover-bg);
+      color: var(--text-primary);
+    }
+
+    .btn-drawer-toggle.active {
+      background: var(--dsh-blue-soft);
+      border-color: var(--dsh-blue-border);
+      color: var(--dsh-blue);
+    }
+
+    /* 对话区主体 */
+    .chat-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-body.is-new {
+      justify-content: center;
+      align-items: center;
+      padding: 0 24px 48px;
+    }
+
+    .welcome-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      user-select: none;
+    }
+
+    .welcome-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: #111827;
+      letter-spacing: 0.4px;
+    }
+
+    .preview-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--dsh-blue);
+      background: var(--dsh-blue-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+      margin-top: 4px;
+    }
+
+    .messages-scroll {
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      padding: 18px 24px 12px;
+    }
+
+    .messages-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 悬浮大圆角输入区 */
+    .composer-wrap {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .chat-body.is-active .composer-wrap {
+      padding: 8px 24px 18px;
+      max-width: 788px;
+    }
+
+    .top-ctx-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-left: 6px;
+    }
+
+    .ctx-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .ctx-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .ctx-btn:hover, .ctx-btn.open {
+      background: #F3F4F6;
+      color: var(--text-primary);
+    }
+
+    .dropdown-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 164px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      box-shadow: var(--shadow-popover);
+      padding: 6px;
+      z-index: 120;
+      display: none;
+      animation: popFade 0.13s ease;
+    }
+
+    .dropdown-panel.show {
+      display: block;
+    }
+
+    @keyframes popFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dd-opt {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dd-opt:hover {
+      background: #F3F4F6;
+      color: var(--text-primary);
+    }
+
+    .dd-opt.selected {
+      background: var(--dsh-blue-soft);
+      color: var(--dsh-blue);
+      font-weight: 600;
+    }
+
+    .composer-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      box-shadow: var(--shadow-composer);
+      padding: 12px 15px 10px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .composer-card:focus-within {
+      border-color: #CBD5E1;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .composer-card.flash-blue {
+      border-color: var(--dsh-blue);
+      animation: pulseRing 0.8s ease 2;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 108, 245, 0.1), var(--shadow-composer); }
+      50% { box-shadow: 0 0 0 4px rgba(59, 108, 245, 0.24), var(--shadow-composer); }
+    }
+
+    /* 输入框顶部胶囊托盘（技能胶囊 + 附件文件胶囊） */
+    .composer-pill-tray {
+      display: none;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 9px;
+      padding-bottom: 9px;
+      border-bottom: 1px dashed #E5E7EB;
+    }
+
+    .composer-pill-tray.show {
+      display: flex;
+    }
+
+    .skill-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 10px;
+      border-radius: 9px;
+      background: var(--dsh-blue-soft);
+      border: 1px solid var(--dsh-blue-border);
+      color: var(--dsh-blue);
+      font-size: 12px;
+      font-weight: 600;
+      animation: popFade 0.14s ease;
+    }
+
+    .att-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px 4px 10px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      border: 1px solid #DCE4F0;
+      max-width: 100%;
+      animation: popFade 0.14s ease;
+    }
+
+    .att-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--dsh-blue-soft);
+      color: var(--dsh-blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .att-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.25;
+    }
+
+    .att-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .att-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .pill-remove {
+      width: 18px;
+      height: 18px;
+      border-radius: 99px;
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pill-remove:hover {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-primary);
+    }
+
+    .composer-textarea {
+      width: 100%;
+      min-height: 68px;
+      max-height: 220px;
+      border: none;
+      resize: none;
+      background: transparent;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-primary);
+      overflow-y: auto;
+    }
+
+    .composer-textarea::placeholder {
+      color: var(--text-light);
+    }
+
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 2px;
+    }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-attach-plus {
+      width: 30px;
+      height: 30px;
+      border-radius: 99px;
+      border: 1px solid var(--border-default);
+      background: #F9FAFB;
+      color: var(--text-secondary);
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .btn-attach-plus:hover {
+      background: var(--dsh-blue-soft);
+      border-color: var(--dsh-blue-border);
+      color: var(--dsh-blue);
+    }
+
+    .mini-dropdown-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .mini-dropdown-btn:hover {
+      background: #F3F4F6;
+      color: var(--text-primary);
+    }
+
+    .btn-send {
+      width: 34px;
+      height: 34px;
+      border-radius: 99px;
+      border: none;
+      background: var(--dsh-blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(59, 108, 245, 0.34);
+      transition: all 0.15s ease;
+    }
+
+    .btn-send:hover {
+      background: var(--dsh-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    /* ==================== 5. 右侧伴随工作台抽屉 (`原效工作台`, 415px) ==================== */
+    .workbench-drawer {
+      width: 415px;
+      flex-shrink: 0;
+      background: var(--wb-bg);
+      border-left: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      transition: width 0.22s ease, opacity 0.18s ease, border-left-width 0.2s ease;
+    }
+
+    .workbench-drawer.closed {
+      width: 0;
+      opacity: 0;
+      border-left-width: 0;
+      pointer-events: none;
+    }
+
+    .wb-inner {
+      width: 415px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 5.1 工作台顶栏：待办[2]▾ + 分队下拉 | ⚙定制 + × */
+    .wb-topbar {
+      height: 48px;
+      padding: 0 12px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .wb-top-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wb-top-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* 待办总数量胶囊按钮 */
+    .todo-pill-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .btn-todo-capsule {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid #FECACA;
+      background: #FEF2F2;
+      color: #991B1B;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .btn-todo-capsule:hover, .btn-todo-capsule.open {
+      background: #FEE2E2;
+      border-color: #FCA5A5;
+    }
+
+    .todo-badge-num {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 6px;
+      height: 17px;
+      line-height: 17px;
+      border-radius: 99px;
+    }
+
+    /* 待办浮层（5项，不含通知，点击直跳对应平台） */
+    .todo-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 280px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      border-radius: 13px;
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+      z-index: 150;
+      display: none;
+      animation: popFade 0.14s ease;
+    }
+
+    .todo-popover.show {
+      display: block;
+    }
+
+    .todo-pop-head {
+      padding: 9px 12px;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .todo-pop-list {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .todo-row {
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.13s;
+    }
+
+    .todo-row:hover {
+      background: var(--dsh-blue-soft);
+    }
+
+    .todo-row-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .todo-row-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .todo-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .todo-num.has {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+
+    .todo-num.zero {
+      background: #F1F5F9;
+      color: #94A3B8;
+    }
+
+    .todo-jump-ico {
+      font-size: 11px;
+      color: var(--dsh-blue);
+      opacity: 0;
+      transition: opacity 0.13s;
+    }
+
+    .todo-row:hover .todo-jump-ico {
+      opacity: 1;
+    }
+
+    /* 分队下拉框 */
+    .squad-select-wrap {
+      flex: 1;
+      min-width: 0;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: #F8FAFC;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .squad-select-wrap select {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .btn-wb-custom {
+      height: 29px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .btn-wb-custom:hover {
+      border-color: var(--dsh-blue-border);
+      background: var(--dsh-blue-soft);
+      color: var(--dsh-blue);
+    }
+
+    .btn-wb-close {
+      width: 28px;
+      height: 29px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-wb-close:hover {
+      background: var(--hover-bg);
+      color: var(--text-primary);
+    }
+
+    /* ==================== 5.2 进展展示看板卡片（风格一：极简双色轻轨风 · 零内框） ==================== */
+    .progress-section {
+      padding: 10px 12px 9px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-default);
+      flex-shrink: 0;
+    }
+
+    .progress-card {
+      background: #F7F9FC;
+      border: 1px solid #EAEEF5;
+      border-radius: 12px;
+      padding: 9px 11px 11px;
+    }
+
+    .prog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .prog-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .prog-pill-btn {
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .prog-pill-btn:hover {
+      background: #EBF1FF;
+      color: var(--text-primary);
+    }
+
+    .prog-pill-btn.active {
+      background: var(--dsh-blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(59, 108, 245, 0.24);
+    }
+
+    .btn-prog-collapse {
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-prog-collapse:hover {
+      background: #EAEFF7;
+      color: var(--text-primary);
+    }
+
+    .prog-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #E8EDF5;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .prog-body.collapsed {
+      display: none;
+    }
+
+    .prog-sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* 二级分段切换胶囊（业务经理|需求经理、我负责|我参与|我创建） */
+    .seg-toggle {
+      display: inline-flex;
+      background: #E9EEF6;
+      padding: 2px;
+      border-radius: 7px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.13s;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--dsh-blue);
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 4列无边框双色微图标 KPI */
+    .kpi-strip-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .kpi-lite {
+      border-radius: 8px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .kpi-lite:hover {
+      background: rgba(59, 108, 245, 0.07);
+      transform: translateY(-1px);
+    }
+
+    .kpi-lite.danger:hover {
+      background: rgba(220, 38, 38, 0.07);
+    }
+
+    .kpi-lite-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kpi-lite-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .kpi-lite.danger .kpi-lite-val {
+      color: var(--red);
+    }
+
+    .kpi-lite-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 对称 U 型轨道容器（无边框轻轨） */
+    .sym-u-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .inprog-pill {
+      width: 50px;
+      flex-shrink: 0;
+      background: #EBF2FF;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .inprog-pill:hover {
+      background: var(--dsh-blue);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(59, 108, 245, 0.25);
+    }
+
+    .inprog-pill:hover .inprog-num,
+    .inprog-pill:hover .inprog-txt {
+      color: #FFFFFF;
+    }
+
+    .inprog-num {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--dsh-blue);
+      line-height: 1.15;
+    }
+
+    .inprog-txt {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--dsh-blue);
+    }
+
+    /* 2 + 1 + 2 严格对称 U 型网格（需求进展） */
+    .u-track-212 {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr 82px;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px 6px;
+      align-items: center;
+      padding: 2px 4px;
+    }
+
+    /* 4 + 1 + 4 严格对称 U 型网格（项目进展） */
+    .u-track-414 {
+      width: 100%;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) 68px;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px 2px;
+      align-items: center;
+      padding: 2px 0;
+    }
+
+    .u-rail-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 无边框轨道节点：0态轻灰弱化，>0活跃态点亮浅蓝胶囊 */
+    .u-node {
+      position: relative;
+      z-index: 1;
+      border-radius: 8px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .u-node.lit {
+      background: #EBF2FF;
+      box-shadow: 0 2px 6px rgba(59, 108, 245, 0.12);
+    }
+
+    .u-node:hover {
+      background: #E1ECFF;
+      transform: translateY(-1px);
+    }
+
+    .u-node-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .u-node-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: #94A3B8;
+      line-height: 1.15;
+    }
+
+    .u-node.lit .u-node-num {
+      color: var(--dsh-blue);
+    }
+
+    .u-node-name {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .u-node.lit .u-node-name {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* 实施进展：排期5列无框轻轨 + 故事健康度比例条 */
+    .impl-sec-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rail-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .rail-tile {
+      border-radius: 8px;
+      padding: 5px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .rail-tile.lit {
+      background: #EBF2FF;
+    }
+
+    .rail-tile.lit-warn {
+      background: #FEF2F2;
+    }
+
+    .rail-tile:hover {
+      background: #E1ECFF;
+      transform: translateY(-1px);
+    }
+
+    .rail-tile-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .rail-tile-num {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #94A3B8;
+      line-height: 1.15;
+    }
+
+    .rail-tile.lit .rail-tile-num {
+      color: var(--dsh-blue);
+    }
+
+    .rail-tile.lit-warn .rail-tile-num {
+      color: var(--red);
+    }
+
+    .rail-tile-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rail-tile.lit .rail-tile-lbl,
+    .rail-tile.lit-warn .rail-tile-lbl {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* 故事进行时：6px 堆叠健康度比例条 + 4项无框圆点图例 */
+    .health-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: #E2E8F0;
+      overflow: hidden;
+      display: flex;
+      gap: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .hb-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .health-legend-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+    }
+
+    .hl-item {
+      border-radius: 7px;
+      padding: 3px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .hl-item:hover {
+      background: rgba(15, 23, 42, 0.05);
+      transform: translateY(-1px);
+    }
+
+    .hl-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hl-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .hl-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .hl-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ==================== 5.3 五个两字业务域页签 & 卡片流 ==================== */
+    .wb-tabs {
+      display: flex;
+      align-items: center;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-default);
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+
+    .wb-tab {
+      flex: 1;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.14s;
+    }
+
+    .wb-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .wb-tab.active {
+      color: var(--dsh-blue);
+      font-weight: 700;
+    }
+
+    .wb-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2px;
+      background: var(--dsh-blue);
+      border-radius: 2px;
+    }
+
+    .wb-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 11px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .wb-quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .wb-quick-btn {
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--dsh-blue-border);
+      background: var(--dsh-blue-soft);
+      color: var(--dsh-blue);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.14s;
+    }
+
+    .wb-quick-btn:hover {
+      background: var(--dsh-blue);
+      color: #FFFFFF;
+    }
+
+    .wb-subtabs {
+      display: flex;
+      background: #EEF2F6;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .wb-subtab {
+      flex: 1;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .wb-subtab.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .entity-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .entity-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .entity-card.flash-ok {
+      border-color: var(--green);
+      background: #F4FDF8;
+    }
+
+    .entity-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .entity-id {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--dsh-blue);
+    }
+
+    .entity-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .entity-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .entity-actions {
+      padding-top: 7px;
+      border-top: 1px dashed #EEF2F6;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sso-link {
+      margin-left: auto;
+      height: 25px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .btn-sso-link:hover {
+      background: #F1F5F9;
+      color: var(--dsh-blue);
+    }
+
+    /* ==================== 6. 通用标签与小按钮 ==================== */
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .tag-gray { background: #F1F5F9; color: #475569; }
+    .tag-blue { background: var(--dsh-blue-soft); color: var(--dsh-blue); border: 1px solid var(--dsh-blue-border); }
+    .tag-green { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .tag-red { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple-border); }
+
+    .btn-sm {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      transition: all 0.14s;
+    }
+
+    .btn-sm:hover {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+
+    .btn-sm.primary {
+      background: var(--dsh-blue-soft);
+      border-color: var(--dsh-blue-border);
+      color: var(--dsh-blue);
+      font-weight: 600;
+    }
+
+    .btn-sm.primary:hover {
+      background: var(--dsh-blue);
+      border-color: var(--dsh-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-sm.solid {
+      background: var(--dsh-blue);
+      border-color: var(--dsh-blue);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-sm.solid:hover {
+      background: var(--dsh-blue-hover);
+    }
+
+    .btn-sm:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-sm.done {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+      opacity: 1;
+    }
+
+    /* ==================== 7. 对话流气泡与结构化卡片 ==================== */
+    .msg-row {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      animation: fadeUp 0.16s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .user-bubble-wrap {
+      max-width: 84%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .user-att-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .user-bubble {
+      background: #F2F6FF;
+      border: 1px solid #DCE7FF;
+      border-radius: 16px 4px 16px 16px;
+      padding: 11px 15px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .ai-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ai-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-lead {
+      font-size: 13.8px;
+      color: var(--text-primary);
+      line-height: 1.65;
+    }
+
+    .ai-lead code, .eng-card code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #1E3A8A;
+    }
+
+    .eng-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .eng-head {
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border-default);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .eng-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .eng-foot {
+      background: #F8FAFC;
+      border-top: 1px solid var(--border-default);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .eng-note {
+      border-left: 3px solid var(--dsh-blue-border);
+      padding-left: 10px;
+      line-height: 1.65;
+    }
+
+    .eng-note.warn {
+      border-left-color: var(--amber);
+      background: #FFFDF7;
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .eng-note.danger {
+      border-left-color: var(--red);
+      background: var(--red-soft);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+      color: #991B1B;
+    }
+
+    .md-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .md-tbl th {
+      text-align: left;
+      padding: 8px 10px;
+      background: #F8FAFC;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .md-tbl td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+
+    .md-tbl tr:last-child td {
+      border-bottom: none;
+    }
+
+    .qr-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .qr-chip {
+      border: 1px solid var(--dsh-blue-border);
+      background: var(--dsh-blue-soft);
+      color: var(--dsh-blue);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .qr-chip:hover {
+      background: var(--dsh-blue);
+      color: #FFFFFF;
+    }
+
+    .typing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-default);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--dsh-blue);
+      animation: blink 1s infinite ease-in-out;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.18s; }
+    .dot:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.25; }
+      40% { opacity: 1; }
+    }
+
+    /* ==================== 8. 弹窗（定制工作台 / 已有文档澄清） ==================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 88vh;
+      animation: popFade 0.14s ease;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--hover-bg);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 15px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .modal-foot {
+      padding: 11px 18px;
+      border-top: 1px solid var(--border-default);
+      background: #F8FAFC;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .cfg-sec-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .role-preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .role-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: #F8FAFC;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.13s;
+    }
+
+    .role-chip:hover {
+      border-color: #CBD5E1;
+      background: #F1F5F9;
+    }
+
+    .role-chip.active {
+      background: var(--dsh-blue-soft);
+      border-color: var(--dsh-blue);
+      color: var(--dsh-blue);
+      font-weight: 700;
+    }
+
+    .prog-chk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .prog-chk-item {
+      padding: 8px 9px;
+      border: 1px solid var(--border-default);
+      border-radius: 9px;
+      background: #FAFBFD;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .prog-chk-item input {
+      accent-color: var(--dsh-blue);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .custom-dom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border: 1px solid var(--border-default);
+      border-radius: 9px;
+      background: #FAFBFD;
+    }
+
+    .custom-dom-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .custom-dom-label input {
+      accent-color: var(--dsh-blue);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .order-btns {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .order-btn {
+      width: 26px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .order-btn:hover:not(:disabled) {
+      border-color: var(--dsh-blue);
+      color: var(--dsh-blue);
+    }
+
+    .order-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .doc-row {
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.14s;
+    }
+
+    .doc-row:hover {
+      border-color: var(--dsh-blue-border);
+      background: #F8FAFC;
+    }
+
+    .doc-row.selected {
+      border-color: var(--dsh-blue);
+      background: var(--dsh-blue-soft);
+    }
+
+    .dropzone {
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      background: #F8FAFC;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--dsh-blue);
+      background: var(--dsh-blue-soft);
+    }
+
+    .pop-search-input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      background: #F8FAFC;
+      color: var(--text-primary);
+    }
+
+    .pop-search-input:focus {
+      background: #FFFFFF;
+      border-color: var(--dsh-blue);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #111827;
+      color: #FFFFFF;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-popover);
+      animation: fadeUp 0.16s ease;
+    }
+
+    .toast.success { background: #065F46; }
+    .toast.warn { background: #B45309; }
+
+    /* ==================== 交付（CICD）域 ==================== */
+    .cicd-sub { display:flex; flex-direction:column; gap:9px; }
+    .cicd-filters { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+    .cicd-chip {
+      height:24px; padding:0 9px; border-radius:99px; border:1px solid var(--border-default);
+      background:#FFFFFF; color:var(--text-secondary); font-size:11.5px; cursor:pointer; transition:all .13s;
+    }
+    .cicd-chip:hover { border-color:var(--dsh-blue-border); color:var(--dsh-blue); }
+    .cicd-chip.on { background:var(--dsh-blue-soft); border-color:var(--dsh-blue-border); color:var(--dsh-blue); font-weight:600; }
+    .cicd-chip .n { font-family:var(--font-mono); margin-left:4px; opacity:.75; }
+    .cicd-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .cicd-kpi { background:#FFFFFF; border:1px solid var(--border-default); border-radius:9px; padding:7px 8px; }
+    .cicd-kpi .v { font-family:var(--font-mono); font-size:16px; font-weight:700; line-height:1.25; }
+    .cicd-kpi .l { font-size:10.5px; color:var(--text-muted); margin-top:1px; }
+    .cicd-empty { text-align:center; padding:22px 8px; font-size:12px; color:var(--text-light); }
+
+    .pipe-card {
+      background:#FFFFFF; border:1px solid var(--border-default); border-radius:11px; padding:9px 11px;
+      display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:all .15s ease;
+    }
+    .pipe-card:hover { border-color:var(--dsh-blue-border); box-shadow:0 3px 10px rgba(15,23,42,.05); }
+    .pipe-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .pipe-no { font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--dsh-blue); }
+    .pipe-title { font-size:12.5px; font-weight:600; color:var(--text-primary); line-height:1.42; }
+    .pipe-meta { display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:10.5px; color:var(--text-muted); }
+    .pipe-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10.5px; color:var(--text-muted); }
+    .st-dot { width:7px; height:7px; border-radius:99px; display:inline-block; flex-shrink:0; }
+    .st-ok { background:var(--green); } .st-err { background:var(--red); }
+    .st-run { background:var(--dsh-blue); } .st-cancel { background:var(--text-light); }
+    .st-ok-t { color:var(--green); } .st-err-t { color:var(--red); }
+    .st-run-t { color:var(--dsh-blue); } .st-cancel-t { color:var(--text-light); }
+    .node-strip { display:flex; gap:3px; }
+    .node-strip i { height:4px; flex:1; border-radius:99px; background:var(--border-default); }
+    .node-strip i.ok { background:var(--green); }
+    .node-strip i.err { background:var(--red); }
+    .node-strip i.run { background:var(--dsh-blue); }
+
+    .det-head { display:flex; align-items:center; gap:7px; }
+    .det-back {
+      height:25px; padding:0 8px; border-radius:7px; border:1px solid var(--border-default); background:#FFFFFF;
+      color:var(--text-secondary); font-size:11.5px; cursor:pointer; flex-shrink:0;
+    }
+    .det-back:hover { border-color:var(--dsh-blue-border); color:var(--dsh-blue); }
+    .det-title { font-size:13px; font-weight:700; color:var(--text-primary); }
+    .det-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .det-field { background:var(--wb-bg); border:1px solid var(--border-soft); border-radius:8px; padding:6px 8px; }
+    .det-field .k { font-size:10.5px; color:var(--text-muted); }
+    .det-field .v { font-size:12px; font-weight:600; color:var(--text-primary); margin-top:2px; overflow-wrap:anywhere; }
+    .node-row {
+      display:flex; align-items:center; gap:8px; padding:7px 9px; border:1px solid var(--border-soft);
+      border-bottom:none; background:#FFFFFF; cursor:pointer; transition:all .13s;
+    }
+    .node-row:first-child { border-radius:9px 9px 0 0; }
+    .node-row:last-child { border-bottom:1px solid var(--border-soft); border-radius:0 0 9px 9px; }
+    .node-row:hover { background:var(--wb-bg); }
+    .node-row.sel { background:var(--dsh-blue-soft); border-color:var(--dsh-blue-border); }
+    .node-ico {
+      width:16px; height:16px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center;
+      color:#FFFFFF; font-size:9px; font-weight:700; flex-shrink:0;
+    }
+    .node-main { flex:1; min-width:0; }
+    .node-name { display:block; font-size:12px; font-weight:600; color:var(--text-primary); }
+    .node-sub { display:block; font-size:10.5px; color:var(--text-muted); margin-top:1px; }
+    .node-dur { font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); flex-shrink:0; }
+    .log-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .log-title { font-size:11.5px; font-weight:600; color:var(--text-secondary); }
+    .log-box {
+      background:#0F172A; color:#CBD5E1; border-radius:9px; padding:9px 10px;
+      font-family:var(--font-mono); font-size:10.5px; line-height:1.7; max-height:250px; overflow:auto;
+    }
+    .log-line { display:flex; gap:7px; white-space:pre-wrap; word-break:break-all; }
+    .log-ln { color:#475569; min-width:24px; text-align:right; user-select:none; }
+    .log-ts { color:#64748B; flex-shrink:0; }
+    .log-lvl { flex-shrink:0; width:42px; }
+    .log-INFO { color:#93C5FD; } .log-WARN { color:#FCD34D; }
+    .log-ERROR { color:#FCA5A5; } .log-DEBUG { color:#94A3B8; }
+    .log-msg { flex:1; }
+    .cicd-note { font-size:10.5px; color:var(--text-light); line-height:1.6; }
+    .cicd-src { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-muted); }
+    .cicd-src b { font-weight:600; color:var(--text-secondary); }
+    .cicd-identity {
+      display:flex; align-items:flex-start; gap:6px; padding:7px 9px; border-radius:9px;
+      background:var(--dsh-blue-soft); border:1px solid var(--dsh-blue-border); color:var(--text-secondary); font-size:10.5px; line-height:1.55;
+    }
+    .cicd-identity .ico { color:var(--dsh-blue); flex-shrink:0; }
+    .log-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .log-count { font-family:var(--font-mono); font-size:10px; color:var(--text-light); }
+    .log-more {
+      width:100%; margin-top:6px; height:26px; border-radius:8px; border:1px dashed var(--border-default);
+      background:#FFFFFF; color:var(--text-muted); font-size:11px; cursor:pointer;
+    }
+    .log-more:hover { border-color:var(--dsh-blue-border); color:var(--dsh-blue); }
+    .log-end { text-align:center; font-size:10px; color:var(--text-light); padding:8px 0 2px; }
+    .cd-env { background:var(--purple-soft); border:1px solid var(--purple-border); color:var(--purple); }
+
+  </style>
+</head>
+<body>
+
+<!-- 全局隐藏的原生浏览器文件选择器 -->
+<input type="file" id="native-file-input" accept=".docx,.doc,.md,.txt,.pdf" style="display:none;" />
+
+<div class="dsh-app">
+  <!-- ==================== 1. 左侧导航栏 (230px, #F7F8FA) ==================== -->
+  <aside class="dsh-sidebar">
+    <div class="sb-brand">
+      <svg width="24" height="20" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+        <path d="M29.8 11.4c-1.8-.3-3.2.2-4.4 1.1-.8-3.6-4.1-6.5-8.4-6.9-4.7-.4-9.2 2.4-10.9 6.6-1.4-.5-3-.3-4.1.6-.4.3-.4.9 0 1.2 1.2.9 2.5 1.3 3.7 1.3.4 4.5 4.2 8.1 9.1 8.4 5.5.4 10.6-3.1 12.1-8.3 1.4-.3 2.7-1.1 3.5-2.4.3-.5 0-1.4-.6-1.6z" fill="#111827"/>
+        <circle cx="21.5" cy="12.2" r="1.4" fill="#FFFFFF"/>
+        <path d="M12.5 14.5c1.8 1.2 4.3 1.4 6.2.4" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="sb-brand-name">deepseek</span>
+      <span class="sb-brand-badge">HARNESS</span>
+    </div>
+
+    <button class="btn-new-session" onclick="startFreshSession(true)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      <span>新会话</span>
+    </button>
+
+    <nav class="sb-nav" aria-label="DSH 主导航">
+      <button id="nav-wb-btn" class="sb-nav-item wb-nav active" onclick="toggleWorkbenchDrawer()">
+        <span class="sb-nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>原效工作台</span>
+        </span>
+        <span class="sb-status-dot"></span>
+      </button>
+
+      <button class="sb-nav-item" onclick="showToast('DSH 插件管理中心')">
+        <span class="sb-nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          <span>插件</span>
+        </span>
+      </button>
+
+      <button class="sb-nav-item" onclick="showToast('DSH 自动化任务中心')">
+        <span class="sb-nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span>自动化任务</span>
+        </span>
+      </button>
+
+      <button class="sb-nav-item" onclick="showToast('更多功能入口')">
+        <span class="sb-nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+          </svg>
+          <span>更多</span>
+        </span>
+      </button>
+    </nav>
+
+    <div class="sb-workspace">
+      <div class="sb-ws-header">
+        <span>工作区</span>
+        <div class="sb-ws-icons">
+          <button class="sb-mini-btn" title="搜索会话" onclick="showToast('搜索工作区历史会话')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+          <button class="sb-mini-btn" title="筛选" onclick="showToast('筛选会话')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sb-folder-row">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3B6CF5" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span id="sidebar-ws-label">默认工作区</span>
+      </div>
+
+      <div id="sb-session-list" class="sb-session-list"></div>
+    </div>
+
+    <div class="sb-footer">
+      <button class="sb-more-btn" onclick="showToast('账户与偏好设置')">
+        <span>···</span><span>更多</span>
+      </button>
+      <button class="sb-newver-pill" onclick="showToast('当前已是最新版本')">
+        <span>↓ 新版本</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 2. 中间主对话画布 (#FFFFFF) ==================== -->
+  <main class="dsh-canvas">
+    <!-- SSO 单点登录直跳反馈横幅 -->
+    <div id="sso-banner" class="sso-banner">
+      <span class="sso-pulse"></span>
+      <span id="sso-banner-text">正在通过单点登录跳转...</span>
+      <span id="sso-banner-url" class="sso-url"></span>
+    </div>
+
+    <!-- 画布顶栏 -->
+    <div id="canvas-header" class="canvas-header">
+      <div id="canvas-header-left" class="canvas-header-left"></div>
+      <div>
+        <button id="btn-drawer-toggle" class="btn-drawer-toggle active" title="展开/收起右侧原效工作台" onclick="toggleWorkbenchDrawer()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 对话主体 -->
+    <div id="chat-body" class="chat-body is-new">
+      <!-- 空新会话居中欢迎态 -->
+      <div id="welcome-hero" class="welcome-hero">
+        <svg width="34" height="28" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <path d="M29.8 11.4c-1.8-.3-3.2.2-4.4 1.1-.8-3.6-4.1-6.5-8.4-6.9-4.7-.4-9.2 2.4-10.9 6.6-1.4-.5-3-.3-4.1.6-.4.3-.4.9 0 1.2 1.2.9 2.5 1.3 3.7 1.3.4 4.5 4.2 8.1 9.1 8.4 5.5.4 10.6-3.1 12.1-8.3 1.4-.3 2.7-1.1 3.5-2.4.3-.5 0-1.4-.6-1.6z" fill="#111827"/>
+          <circle cx="21.5" cy="12.2" r="1.4" fill="#FFFFFF"/>
+          <path d="M12.5 14.5c1.8 1.2 4.3 1.4 6.2.4" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="welcome-title">探索未至之境</span>
+        <span class="preview-pill">预览版</span>
+      </div>
+
+      <!-- 对话消息滚动区 -->
+      <div id="messages-scroll" class="messages-scroll" style="display:none;">
+        <div id="messages-inner" class="messages-inner"></div>
+      </div>
+
+      <!-- 悬浮输入区 -->
+      <div class="composer-wrap">
+        <!-- 输入框上方工作区 & 模式条（仅新会话展示） -->
+        <div id="top-ctx-bar" class="top-ctx-bar"></div>
+
+        <!-- 悬浮白色大圆角输入卡片 -->
+        <div id="composer-card" class="composer-card">
+          <!-- 顶部胶囊托盘：技能胶囊 & 本地附件胶囊 -->
+          <div id="composer-pill-tray" class="composer-pill-tray"></div>
+
+          <textarea
+            id="composer-textarea"
+            class="composer-textarea"
+            placeholder="输入消息，或从右侧原效工作台选择单据发起任务..."
+            oninput="autoResizeTextarea()"
+            onkeydown="onComposerKeydown(event)"
+          ></textarea>
+
+          <div class="composer-toolbar">
+            <div class="tb-group">
+              <button class="btn-attach-plus" title="上传本地文档附件（支持 .docx/.doc/.md/.txt/.pdf）" onclick="triggerNativeFilePicker('attach_only')">+</button>
+              <div class="ctx-wrap">
+                <button class="mini-dropdown-btn" onclick="toggleSimpleDropdown(event,'dd-perm')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                  <span id="perm-label">工作区内修改</span>
+                  <span>▾</span>
+                </button>
+                <div id="dd-perm" class="dropdown-panel" style="top:auto;bottom:calc(100% + 6px);">
+                  <div class="dd-opt selected" onclick="pickPerm('工作区内修改')">工作区内修改</div>
+                  <div class="dd-opt" onclick="pickPerm('完全权限')">完全权限</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tb-group">
+              <button class="mini-dropdown-btn" onclick="showToast('已关联团队技能与原效插件库')">
+                <span>团队</span><span>▾</span>
+              </button>
+              <div class="ctx-wrap">
+                <button class="mini-dropdown-btn" onclick="toggleSimpleDropdown(event,'dd-model')">
+                  <span id="model-label">DeepSeek-R1</span><span>▾</span>
+                </button>
+                <div id="dd-model" class="dropdown-panel" style="top:auto;bottom:calc(100% + 6px);right:0;left:auto;">
+                  <div class="dd-opt selected" onclick="pickModel('DeepSeek-R1')">DeepSeek-R1</div>
+                  <div class="dd-opt" onclick="pickModel('DeepSeek-V3.2')">DeepSeek-V3.2</div>
+                  <div class="dd-opt" onclick="pickModel('Qwen3.6-35B-A3B')">Qwen3.6-35B-A3B</div>
+                </div>
+              </div>
+              <button class="btn-send" title="发送（Enter）" onclick="handleSend()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 3. 右侧伴随工作台抽屉 (`原效工作台`, 415px) ==================== -->
+  <aside id="workbench-drawer" class="workbench-drawer" aria-label="原效工作台">
+    <div id="wb-inner" class="wb-inner"></div>
+  </aside>
+</div>
+
+<!-- ==================== 弹窗一：`定制` 工作台（角色预设 = 进展看板 + 业务页签组合） ==================== -->
+<div id="modal-custom" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-custom')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>定制我的原效工作台</span>
+      <button class="modal-close" onclick="closeModal('modal-custom')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- 角色预设（原“视角”改名为“角色”并收入定制中） -->
+      <div>
+        <div class="cfg-sec-title">
+          <span>角色预设（自动组合进展看板与业务域页签）</span>
+          <span style="font-size:11.5px;font-weight:500;color:var(--dsh-blue);" id="custom-role-hint">当前：自定义</span>
+        </div>
+        <div class="role-preset-grid" id="role-preset-grid"></div>
+      </div>
+
+      <!-- 进展看板勾选 -->
+      <div>
+        <div class="cfg-sec-title">
+          <span>进展看板展示（显示在业务域页签上方）</span>
+        </div>
+        <div class="prog-chk-grid" id="custom-prog-grid"></div>
+      </div>
+
+      <!-- 业务域页签显隐与排序 -->
+      <div>
+        <div class="cfg-sec-title">
+          <span>业务域页签配置（勾选显隐与调整顺序）</span>
+        </div>
+        <div id="custom-domains-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-sm" onclick="closeModal('modal-custom')">取消</button>
+      <button class="btn-sm solid" onclick="saveCustomConfig()">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 弹窗二：`已有文档澄清`（需求管理平台 + 本地上传） ==================== -->
+<div id="modal-doc" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-doc')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>已有文档澄清</span>
+      <button class="modal-close" onclick="closeModal('modal-doc')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="wb-subtabs">
+        <button id="doc-tab-rmp" class="wb-subtab active" onclick="switchDocModalTab('rmp')">从需求管理平台选择</button>
+        <button id="doc-tab-local" class="wb-subtab" onclick="switchDocModalTab('local')">本地上传文档</button>
+      </div>
+
+      <!-- Tab 1: 从需求管理平台选择 -->
+      <div id="doc-pane-rmp" style="display:flex;flex-direction:column;gap:8px;">
+        <input id="rmp-search-input" class="pop-search-input" type="text" placeholder="搜索需求管理平台草稿/AI初稿文档..." oninput="renderRmpDocList()" />
+        <div id="rmp-doc-list" style="display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- Tab 2: 真实本地上传文档 -->
+      <div id="doc-pane-local" style="display:none;flex-direction:column;gap:10px;">
+        <div
+          id="local-dropzone"
+          class="dropzone"
+          onclick="triggerNativeFilePicker('refine_doc')"
+          ondragover="event.preventDefault();this.classList.add('dragover')"
+          ondragleave="this.classList.remove('dragover')"
+          ondrop="onDropLocalDoc(event)"
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3B6CF5" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <div style="font-size:13.5px;font-weight:600;color:var(--dsh-blue);">点击唤起系统文件选择框，或将文档拖拽至此</div>
+          <div style="font-size:12px;color:var(--text-muted);">支持 .docx / .doc / .md / .txt / .pdf，选中后作为附件胶囊加载至输入框</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-sm" onclick="closeModal('modal-doc')">取消</button>
+      <button id="btn-confirm-rmp" class="btn-sm solid" onclick="confirmSelectRmpDoc()">加载至输入框并填入提示词</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast 通知容器 -->
+<div id="toast-wrap" class="toast-wrap"></div>
+
+<script>
+  /* ==================== 1. 角色预设配置与多维进度数据源 ==================== */
+  const ROLE_PRESETS = {
+    '需求经理': {
+      progModules: ['req'],
+      domainOrder: ['req', 'proj', 'test', 'cicd', 'eff'],
+      visibleDomains: ['req', 'proj', 'test']
+    },
+    '研发人员': {
+      progModules: ['impl', 'proj'],
+      domainOrder: ['cicd', 'req', 'proj', 'test', 'eff'],
+      visibleDomains: ['cicd', 'req', 'proj']
+    },
+    '项目经理 (PMO)': {
+      progModules: ['proj', 'impl', 'req'],
+      domainOrder: ['proj', 'req', 'cicd', 'test', 'eff'],
+      visibleDomains: ['proj', 'req', 'cicd', 'test']
+    },
+    '部门领导': {
+      progModules: ['req', 'proj', 'impl'],
+      domainOrder: ['eff', 'proj', 'req', 'cicd', 'test'],
+      visibleDomains: ['eff', 'proj', 'req']
+    }
+  };
+
+  // 不同分队的待办与进展数据（支持切换分队与二级角色/范围胶囊实时联动）
+  const SQUAD_METRICS = {
+    '智能工程分队': {
+      todos: [
+        { key: 'old_flow', name: '旧版流程', count: 0, badge: '年底下线', badgeClass: 'tag-amber', url: 'https://oa.corp.example/legacy-flow/todo' },
+        { key: 'new_flow', name: '新版流程', count: 1, badge: '原效', badgeClass: 'tag-blue', url: 'https://devops.corp.example/dop/asd/todo?type=new' },
+        { key: 'req_plat', name: '需求平台', count: 0, badge: '', badgeClass: '', url: 'https://rmp.corp.example/sso/my-tasks' },
+        { key: 'test_plat', name: '测试平台', count: 0, badge: '', badgeClass: '', url: 'https://test.corp.example/sso/workbench' },
+        { key: 'itsm', name: 'ITSM', count: 1, badge: '', badgeClass: '', url: 'https://itsm.corp.example/sso/pending' }
+      ],
+      reqProg: {
+        '需求经理': { total: 25, abnormal: 2, acceptDays: '12天', analyzeDays: '59天', inProgress: 4, s1: 0, s2: 1, s3: 0, s4: 2, s5: 1 },
+        '业务经理': { total: 18, abnormal: 1, acceptDays: '9天', analyzeDays: '42天', inProgress: 3, s1: 1, s2: 1, s3: 0, s4: 1, s5: 0 }
+      },
+      implProg: {
+        '我负责': { rel: [0, 1, 0, 0, 0], story: [9, 0, 7, 0] },
+        '我参与': { rel: [1, 2, 0, 1, 0], story: [14, 1, 4, 1] },
+        '我创建': { rel: [0, 1, 0, 0, 0], story: [6, 0, 2, 0] }
+      },
+      projProg: {
+        '我负责': { total: 2, delay: 0, stages: [0, 0, 0, 0, 0, 0, 0, 0, 2] },
+        '我参与': { total: 5, delay: 1, stages: [1, 0, 1, 0, 1, 0, 0, 0, 2] }
+      }
+    },
+    '理财业务分队': {
+      todos: [
+        { key: 'old_flow', name: '旧版流程', count: 0, badge: '年底下线', badgeClass: 'tag-amber', url: 'https://oa.corp.example/legacy-flow/todo' },
+        { key: 'new_flow', name: '新版流程', count: 2, badge: '原效', badgeClass: 'tag-blue', url: 'https://devops.corp.example/dop/asd/todo?type=new' },
+        { key: 'req_plat', name: '需求平台', count: 1, badge: '', badgeClass: '', url: 'https://rmp.corp.example/sso/my-tasks' },
+        { key: 'test_plat', name: '测试平台', count: 0, badge: '', badgeClass: '', url: 'https://test.corp.example/sso/workbench' },
+        { key: 'itsm', name: 'ITSM', count: 0, badge: '', badgeClass: '', url: 'https://itsm.corp.example/sso/pending' }
+      ],
+      reqProg: {
+        '需求经理': { total: 19, abnormal: 1, acceptDays: '10天', analyzeDays: '46天', inProgress: 5, s1: 1, s2: 1, s3: 1, s4: 2, s5: 2 },
+        '业务经理': { total: 14, abnormal: 1, acceptDays: '8天', analyzeDays: '35天', inProgress: 4, s1: 1, s2: 1, s3: 0, s4: 2, s5: 1 }
+      },
+      implProg: {
+        '我负责': { rel: [1, 2, 0, 1, 0], story: [11, 0, 3, 1] },
+        '我参与': { rel: [1, 3, 1, 1, 0], story: [16, 1, 5, 1] },
+        '我创建': { rel: [0, 1, 0, 0, 0], story: [5, 0, 1, 0] }
+      },
+      projProg: {
+        '我负责': { total: 3, delay: 1, stages: [0, 1, 0, 0, 1, 0, 0, 0, 1] },
+        '我参与': { total: 6, delay: 1, stages: [1, 1, 0, 1, 1, 0, 0, 0, 2] }
+      }
+    },
+    '支付清算分队': {
+      todos: [
+        { key: 'old_flow', name: '旧版流程', count: 0, badge: '年底下线', badgeClass: 'tag-amber', url: 'https://oa.corp.example/legacy-flow/todo' },
+        { key: 'new_flow', name: '新版流程', count: 1, badge: '原效', badgeClass: 'tag-blue', url: 'https://devops.corp.example/dop/asd/todo?type=new' },
+        { key: 'req_plat', name: '需求平台', count: 0, badge: '', badgeClass: '', url: 'https://rmp.corp.example/sso/my-tasks' },
+        { key: 'test_plat', name: '测试平台', count: 1, badge: '', badgeClass: '', url: 'https://test.corp.example/sso/workbench' },
+        { key: 'itsm', name: 'ITSM', count: 0, badge: '', badgeClass: '', url: 'https://itsm.corp.example/sso/pending' }
+      ],
+      reqProg: {
+        '需求经理': { total: 14, abnormal: 0, acceptDays: '8天', analyzeDays: '38天', inProgress: 2, s1: 0, s2: 0, s3: 1, s4: 1, s5: 3 },
+        '业务经理': { total: 11, abnormal: 0, acceptDays: '7天', analyzeDays: '30天', inProgress: 2, s1: 0, s2: 1, s3: 0, s4: 1, s5: 2 }
+      },
+      implProg: {
+        '我负责': { rel: [0, 1, 0, 0, 1], story: [8, 0, 2, 0] },
+        '我参与': { rel: [0, 2, 0, 1, 1], story: [12, 0, 3, 0] },
+        '我创建': { rel: [0, 1, 0, 0, 0], story: [4, 0, 1, 0] }
+      },
+      projProg: {
+        '我负责': { total: 2, delay: 0, stages: [0, 0, 0, 1, 0, 0, 0, 0, 1] },
+        '我参与': { total: 4, delay: 0, stages: [0, 1, 0, 1, 0, 0, 0, 0, 2] }
+      }
+    },
+    '全部分队': {
+      todos: [
+        { key: 'old_flow', name: '旧版流程', count: 0, badge: '年底下线', badgeClass: 'tag-amber', url: 'https://oa.corp.example/legacy-flow/todo' },
+        { key: 'new_flow', name: '新版流程', count: 4, badge: '原效', badgeClass: 'tag-blue', url: 'https://devops.corp.example/dop/asd/todo?type=new' },
+        { key: 'req_plat', name: '需求平台', count: 1, badge: '', badgeClass: '', url: 'https://rmp.corp.example/sso/my-tasks' },
+        { key: 'test_plat', name: '测试平台', count: 1, badge: '', badgeClass: '', url: 'https://test.corp.example/sso/workbench' },
+        { key: 'itsm', name: 'ITSM', count: 1, badge: '', badgeClass: '', url: 'https://itsm.corp.example/sso/pending' }
+      ],
+      reqProg: {
+        '需求经理': { total: 58, abnormal: 3, acceptDays: '11天', analyzeDays: '49天', inProgress: 11, s1: 1, s2: 2, s3: 2, s4: 5, s5: 6 },
+        '业务经理': { total: 43, abnormal: 2, acceptDays: '8天', analyzeDays: '36天', inProgress: 9, s1: 2, s2: 3, s3: 0, s4: 4, s5: 3 }
+      },
+      implProg: {
+        '我负责': { rel: [1, 4, 0, 1, 1], story: [28, 0, 12, 1] },
+        '我参与': { rel: [2, 7, 1, 3, 1], story: [42, 2, 12, 2] },
+        '我创建': { rel: [0, 3, 0, 0, 0], story: [15, 0, 4, 0] }
+      },
+      projProg: {
+        '我负责': { total: 7, delay: 1, stages: [0, 1, 0, 1, 1, 0, 0, 0, 4] },
+        '我参与': { total: 15, delay: 2, stages: [2, 2, 1, 2, 2, 0, 0, 0, 6] }
+      }
+    }
+  };
+
+  /* ==================== 2. 全局应用状态 ==================== */
+  const state = {
+    drawerOpen: true,
+    todoOpen: false,
+
+    // DSH 原生下拉状态
+    workspace: '默认工作区',
+    chatMode: '创造模式',
+    permMode: '工作区内修改',
+    model: 'DeepSeek-R1',
+    openTopMenu: null,
+
+    // 分队 & 定制配置（初始默认全部 3 个进展模块 + 全部 5 个业务域页签可见，方便直接体验）
+    squad: '智能工程分队',
+    rolePreset: '自定义',
+    enabledProgress: ['req', 'impl', 'proj'],
+    activeProgressTab: 'req',
+    progressCollapsed: false,
+
+    // 进展模块内二级筛选开关
+    reqProgRole: '需求经理',       // '业务经理' | '需求经理'
+    implProgScope: '我负责',       // '我负责' | '我参与' | '我创建'
+    projProgScope: '我负责',       // '我负责' | '我参与'
+
+
+    // ===== 交付（CICD）域状态 =====
+    cicdSubTab: 'ci',            // 'ci' | 'cd'
+    cicdFilter: 'all',           // 'all' | 'success' | 'failed' | 'running'
+    cicdView: 'list',            // 'list' | 'detail'
+    cicdId: null,                // 当前查看的构建号 / 部署单号
+    cicdNode: null,              // 当前查看的节点名
+    cicdLogShown: 0,             // 日志已加载行数（滚动翻页用）
+
+    // ===== CI 平台：企业 CI（与 CD 分属不同平台，接口与字段各自独立） =====
+    ciPipelines: [
+      { id: '#2841', pipeline: '前端工程 · 主干构建', project: '对公理财平台 / 前端工程',
+        branch: 'feature/REQ-08412-redemption', commit: 'a3f91c2',
+        title: 'feat: 提前赎回试算与费率展示', status: 'success', duration: '6m 12s',
+        startedAt: '今天 10:42', trigger: '示例用户1',
+        nodes: [
+          { name: '代码检出', status: 'success', duration: '12s', logLines: 46 },
+          { name: '依赖安装', status: 'success', duration: '1m 04s', logLines: 128 },
+          { name: '单元测试', status: 'success', duration: '2m 18s', logLines: 312 },
+          { name: '构建打包', status: 'success', duration: '2m 06s', logLines: 164 },
+          { name: '质量扫描', status: 'success', duration: '32s', logLines: 74 }
+        ] },
+      { id: '#2840', pipeline: '前端工程 · 主干构建', project: '对公理财平台 / 前端工程',
+        branch: 'feature/REQ-08412-redemption', commit: '7b2ce04',
+        title: 'feat: 转账限额后台审批留痕', status: 'failed', duration: '3m 47s',
+        startedAt: '今天 09:58', trigger: '示例用户2',
+        nodes: [
+          { name: '代码检出', status: 'success', duration: '10s', logLines: 44 },
+          { name: '依赖安装', status: 'success', duration: '58s', logLines: 121 },
+          { name: '单元测试', status: 'failed', duration: '2m 31s', logLines: 268 },
+          { name: '构建打包', status: 'skipped', duration: '-', logLines: 12 },
+          { name: '质量扫描', status: 'skipped', duration: '-', logLines: 12 }
+        ] },
+      { id: '#2839', pipeline: '核心交易 · 回归流水线', project: '手机银行 / 核心交易',
+        branch: 'release/v2.8.6', commit: 'c04d9a1',
+        title: 'chore: 依赖升级与配置对齐', status: 'running', duration: '1m 05s',
+        startedAt: '今天 11:02', trigger: '示例用户3',
+        nodes: [
+          { name: '代码检出', status: 'success', duration: '9s', logLines: 41 },
+          { name: '依赖安装', status: 'success', duration: '41s', logLines: 118 },
+          { name: '单元测试', status: 'running', duration: '15s', logLines: 96 },
+          { name: '构建打包', status: 'skipped', duration: '-', logLines: 12 },
+          { name: '质量扫描', status: 'skipped', duration: '-', logLines: 12 }
+        ] },
+      { id: '#2836', pipeline: '核心交易 · 回归流水线', project: '手机银行 / 核心交易',
+        branch: 'main', commit: '9f8e5b2',
+        title: 'fix: 跨行转账限额校验边界', status: 'success', duration: '11m 26s',
+        startedAt: '昨天 20:14', trigger: '示例用户1',
+        nodes: [
+          { name: '代码检出', status: 'success', duration: '11s', logLines: 45 },
+          { name: '依赖安装', status: 'success', duration: '1m 22s', logLines: 126 },
+          { name: '单元测试', status: 'success', duration: '4m 09s', logLines: 356 },
+          { name: '构建打包', status: 'success', duration: '4m 31s', logLines: 171 },
+          { name: '质量扫描', status: 'success', duration: '1m 13s', logLines: 81 }
+        ] }
+    ],
+
+    // ===== CD 平台：DOP 交付（部署单，独立接口与字段） =====
+    cdPipelines: [
+      { id: 'DEP-2026-0871', app: '对公理财平台 v2.9.0-rc2', env: '预发布环境', batch: '灰度批次 1 · 20% 流量',
+        artifact: 'a3f91c2', title: '灰度批次 1 · 20% 流量', status: 'success', duration: '4m 38s',
+        startedAt: '今天 10:55', trigger: '示例用户2',
+        nodes: [
+          { name: '制品拉取', status: 'success', duration: '21s', logLines: 38 },
+          { name: '部署脚本执行', status: 'success', duration: '1m 44s', logLines: 152 },
+          { name: '数据库变更', status: 'success', duration: '48s', logLines: 86 },
+          { name: '健康检查', status: 'success', duration: '1m 05s', logLines: 104 },
+          { name: '流量切换', status: 'success', duration: '40s', logLines: 62 }
+        ] },
+      { id: 'DEP-2026-0870', app: '对公理财平台 v2.9.0', env: '生产环境', batch: '全量发布 · 理财业务分队',
+        artifact: 'c04d9a1', title: '全量发布 · 理财业务分队', status: 'failed', duration: '2m 16s',
+        startedAt: '今天 09:26', trigger: '示例用户1',
+        nodes: [
+          { name: '制品拉取', status: 'success', duration: '19s', logLines: 36 },
+          { name: '部署脚本执行', status: 'failed', duration: '1m 12s', logLines: 198 },
+          { name: '数据库变更', status: 'skipped', duration: '-', logLines: 12 },
+          { name: '健康检查', status: 'skipped', duration: '-', logLines: 12 },
+          { name: '流量切换', status: 'skipped', duration: '-', logLines: 12 }
+        ] },
+      { id: 'DEP-2026-0868', app: '手机银行 v2.8.6', env: '集成环境', batch: '集成回归部署',
+        artifact: '9f8e5b2', title: '集成回归部署', status: 'success', duration: '3m 02s',
+        startedAt: '昨天 21:40', trigger: '示例用户3',
+        nodes: [
+          { name: '制品拉取', status: 'success', duration: '17s', logLines: 35 },
+          { name: '部署脚本执行', status: 'success', duration: '1m 06s', logLines: 141 },
+          { name: '数据库变更', status: 'success', duration: '32s', logLines: 78 },
+          { name: '健康检查', status: 'success', duration: '42s', logLines: 96 },
+          { name: '流量切换', status: 'success', duration: '25s', logLines: 58 }
+        ] }
+    ],
+
+    // 五个两字业务域页签（无架构）
+    domains: [
+      { key: 'req',  label: '需求', visible: true },
+      { key: 'proj', label: '项目', visible: true },
+      { key: 'cicd', label: '交付（CICD）', visible: true },
+      { key: 'eff',  label: '效能', visible: true },
+      { key: 'test', label: '测试', visible: true }
+    ],
+    activeDomain: 'cicd',
+    reqSubTab: 'reqs',             // 'reqs' | 'stories'
+    projSubTab: 'schedules',       // 'schedules' | 'projects'
+
+    // 临时定制弹窗草稿状态
+    draftConfig: null,
+
+    // 输入框胶囊状态（激活技能胶囊 + 本地/平台附件胶囊）
+    activeSkillPill: null,         // { label, scenario }
+    attachments: [],               // [{ id, name, sizeText, source, docId? }]
+    filePickerPurpose: 'attach_only',
+
+    // 已有文档澄清弹窗
+    docModalTab: 'rmp',
+    selectedRmpId: 'RMP-2026-01',
+
+    // 业务单据数据
+    rmpDocs: [
+      { id: 'RMP-2026-01', name: '对公理财提前赎回初稿_v0.2.docx', sizeText: '42.8 KB', status: '编写中', updated: '今天 10:15' },
+      { id: 'RMP-2026-02', name: '供应链票据贴现平台AI初稿_v0.1.docx', sizeText: '36.5 KB', status: '平台AI初稿', updated: '昨天 16:40' }
+    ],
+
+    requirements: [
+      { id: 'REQ-2026-08412', title: '对公理财产品线上提前赎回功能优化', squad: '智能工程分队', storyCount: 0, flash: false },
+      { id: 'REQ-2026-08395', title: '手机银行跨行转账限额策略调整', squad: '支付清算分队', storyCount: 6, flash: false },
+      { id: 'REQ-2026-08420', title: '企业网银结构性存款预约申购改造', squad: '理财业务分队', storyCount: 3, flash: false }
+    ],
+
+    stories: [
+      { id: 'US-2026-10241', title: '个人客户单笔转账超限实时拦截提示', reqId: 'REQ-2026-08395', squad: '智能工程分队', acStatus: 'AC待补充', flow: '安全', flash: false },
+      { id: 'US-2026-10242', title: '转账限额调整后台审批与留痕', reqId: 'REQ-2026-08395', squad: '支付清算分队', acStatus: 'AC已澄清', flow: '会计', flash: false }
+    ],
+
+    projects: [
+      {
+        id: 'PRJ-2026-019', title: '对公财富管理平台三期', squad: '智能工程分队', reqCount: 3,
+        candidateStories: [
+          { id: 'US-2026-10251', title: '对公理财提前赎回试算与费率展示', checked: true },
+          { id: 'US-2026-10252', title: '提前赎回交易提交与T+0实时记账', checked: true },
+          { id: 'US-2026-10253', title: '大额赎回企业主管双人复核', checked: true }
+        ]
+      },
+      {
+        id: 'PRJ-2026-024', title: '零售支付风控升级项目', squad: '支付清算分队', reqCount: 2,
+        candidateStories: [
+          { id: 'US-2026-10241', title: '个人客户单笔转账超限实时拦截提示', checked: true },
+          { id: 'US-2026-10242', title: '转账限额调整后台审批与留痕', checked: true }
+        ]
+      }
+    ],
+
+    schedules: [
+      {
+        id: 'release_20261118', title: '11月中旬常规投产排期', projectId: 'PRJ-2026-019', squad: '智能工程分队',
+        specPassed: 8, specTotal: 8, aiGateOk: true, sitReportOk: true,
+        envStage: 'SIT已准出（可发版U8）', targetEnv: 'U8 (UAT)', blockers: [], flash: false
+      },
+      {
+        id: 'release_20261125', title: '月末重点专项投产排期', projectId: 'PRJ-2026-019', squad: '智能工程分队',
+        specPassed: 4, specTotal: 6, aiGateOk: true, sitReportOk: false,
+        envStage: '阻断（软需 4/6 未全过）', targetEnv: 'SIT',
+        blockers: [
+          { chg: 'ARD384859', title: '对公理财提前赎回试算与扣费接口变更', owner: '李明（核心理财系统负责人）' },
+          { chg: 'ARD384918', title: '理财日终清算预约队列适配', owner: '王峰（批处理系统负责人）' }
+        ],
+        flash: false
+      }
+    ],
+
+    changes: [
+      { id: 'ARD384859', title: '对公理财提前赎回试算与扣费接口变更', squad: '智能工程分队', storyId: 'US-2026-10251', acStatus: '变更AC待对齐', flash: false },
+      { id: 'ARD384902', title: '跨行转账限额风控校验服务', squad: '支付清算分队', storyId: 'US-2026-10241', acStatus: '变更AC已回填', flash: false }
+    ],
+
+    efficiencyCards: [
+      { id: 'EFF-01', title: '组织交付效能洞察问答', desc: '聚合查看分队需求吞吐、交付周期与质量门禁通过率' }
+    ],
+
+    testCards: [
+      { id: 'TST-01', title: '业务 UAT 验收核查（测试平台协同）', desc: '查询当前排期测试计划、案例执行率与阶段报告准出情况' }
+    ],
+
+    // 会话列表
+    sessions: [
+      { id: 'sess_new_1', title: '新会话', isNew: true, bound: null, pendingSpec: null, turn: 0, ctx: {}, messages: [] },
+      {
+        id: 'sess_hist_1', title: '变更 ARD384902 AC回填', isNew: false, bound: '单据：ARD384902',
+        pendingSpec: null, turn: 2, ctx: { scenario: 'dev_ac' },
+        messages: [
+          { role: 'user', text: '变更 ARD384902：用 forge_devops_change_context 读取详情，优先提取关联故事 AC，提炼变更需求与验收标准；变更单缺少验收标准时，列出缺口问我，不要编造。', attachments: [] },
+          { role: 'ai', html: '<div class="eng-card"><div class="eng-head"><span>历史会话 · ARD384902</span><span class="tag tag-green">变更AC已回填</span></div><div class="eng-body"><div class="eng-note">已完成跨行转账限额风控校验服务的系统变更级 AC 对齐并回填原效，仓库 Issue 与 <code>feat/ARD384902</code> 分支 PR 已创建。</div></div></div>' }
+        ]
+      }
+    ],
+    activeSessionId: 'sess_new_1',
+
+    cards: {},
+    storySeq: 10260,
+    rmpSeq: 3,
+    sessSeq: 10,
+    ssoTimer: null
+  };
+
+  /* ==================== 3. 通用辅助函数 ==================== */
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return '本地文档';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function getActiveSession() {
+    return state.sessions.find(s => s.id === state.activeSessionId) || state.sessions[0];
+  }
+
+  function getSquadData() {
+    return SQUAD_METRICS[state.squad] || SQUAD_METRICS['智能工程分队'];
+  }
+
+  function matchSquad(item) {
+    return state.squad === '全部分队' || item.squad === state.squad;
+  }
+
+  function showToast(msg, type = 'info') {
+    const wrap = document.getElementById('toast-wrap');
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'success' ? ' success' : (type === 'warn' ? ' warn' : ''));
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.2s';
+      setTimeout(() => el.remove(), 220);
+    }, 2400);
+  }
+
+  // 单点登录（SSO）直跳外部平台或原效列表页反馈
+  function triggerSsoJump(targetLabel, mockUrl) {
+    state.todoOpen = false;
+    renderWorkbenchDrawer();
+
+    const banner = document.getElementById('sso-banner');
+    const txt = document.getElementById('sso-banner-text');
+    const urlEl = document.getElementById('sso-banner-url');
+    txt.textContent = `正在通过单点登录跳转至【${targetLabel}】处理页面 ↗`;
+    urlEl.textContent = mockUrl;
+    banner.classList.add('show');
+
+    if (state.ssoTimer) clearTimeout(state.ssoTimer);
+    state.ssoTimer = setTimeout(() => {
+      banner.classList.remove('show');
+    }, 3400);
+  }
+
+  function downloadWordBlob(filename, docTitle, sections) {
+    const htmlSections = sections.map(s => `<h2 style="color:#1E3A8A;margin-top:16px;">${s.h}</h2><p style="line-height:1.7;">${s.p}</p>`).join('');
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${docTitle}</title></head><body style="font-family:Microsoft YaHei,sans-serif;padding:24px;"><h1>${docTitle}</h1><hr/>${htmlSections}</body></html>`;
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`已触发下载：${filename}`, 'success');
+  }
+
+  function whaleSvg(w = 16, h = 13) {
+    return `<svg width="${w}" height="${h}" viewBox="0 0 36 28" fill="none"><path d="M29.8 11.4c-1.8-.3-3.2.2-4.4 1.1-.8-3.6-4.1-6.5-8.4-6.9-4.7-.4-9.2 2.4-10.9 6.6-1.4-.5-3-.3-4.1.6-.4.3-.4.9 0 1.2 1.2.9 2.5 1.3 3.7 1.3.4 4.5 4.2 8.1 9.1 8.4 5.5.4 10.6-3.1 12.1-8.3 1.4-.3 2.7-1.1 3.5-2.4.3-.5 0-1.4-.6-1.6z" fill="#111827"/></svg>`;
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.todo-pill-wrap') && state.todoOpen) {
+      state.todoOpen = false;
+      renderWorkbenchDrawer();
+    }
+    if (!e.target.closest('.ctx-wrap')) {
+      if (state.openTopMenu) {
+        state.openTopMenu = null;
+        renderTopContextBar();
+      }
+      document.querySelectorAll('.dropdown-panel.show').forEach(el => el.classList.remove('show'));
+    }
+  });
+
+  /* ==================== 4. 抽屉与会话切换 ==================== */
+  function toggleWorkbenchDrawer() {
+    state.drawerOpen = !state.drawerOpen;
+    state.todoOpen = false;
+    renderAll();
+  }
+
+  function startFreshSession(toast = false) {
+    state.todoOpen = false;
+    state.openTopMenu = null;
+    let fresh = state.sessions.find(s => s.isNew && s.messages.length === 0);
+    if (!fresh) {
+      fresh = {
+        id: 'sess_' + (state.sessSeq++),
+        title: '新会话',
+        isNew: true,
+        bound: null,
+        pendingSpec: null,
+        turn: 0,
+        ctx: {},
+        messages: []
+      };
+      state.sessions.unshift(fresh);
+    }
+    state.activeSessionId = fresh.id;
+    state.activeSkillPill = null;
+    state.attachments = [];
+    const ta = document.getElementById('composer-textarea');
+    ta.value = '';
+    autoResizeTextarea();
+    renderAll();
+    if (toast) showToast('已开启新会话');
+  }
+
+  function switchSession(sessId) {
+    state.todoOpen = false;
+    state.openTopMenu = null;
+    state.activeSessionId = sessId;
+    state.activeSkillPill = null;
+    state.attachments = [];
+    const ta = document.getElementById('composer-textarea');
+    ta.value = '';
+    autoResizeTextarea();
+    renderAll();
+  }
+
+  /* ==================== 5. 真实浏览器本地文件选择 & 输入框胶囊托盘 ==================== */
+  const nativeFileInput = document.getElementById('native-file-input');
+
+  function triggerNativeFilePicker(purpose) {
+    state.filePickerPurpose = purpose;
+    nativeFileInput.value = '';
+    nativeFileInput.click();
+  }
+
+  nativeFileInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    handleRealLocalFile(file);
+    e.target.value = '';
+  });
+
+  function onDropLocalDoc(e) {
+    e.preventDefault();
+    document.getElementById('local-dropzone').classList.remove('dragover');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    state.filePickerPurpose = 'refine_doc';
+    handleRealLocalFile(file);
+  }
+
+  function handleRealLocalFile(file) {
+    const att = {
+      id: 'att_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+      name: file.name,
+      sizeText: formatBytes(file.size),
+      source: '本地文档'
+    };
+
+    if (state.filePickerPurpose === 'refine_doc') {
+      closeModal('modal-doc');
+      mountDocAndPrompt(att, 'local');
+    } else {
+      state.attachments.push(att);
+      renderComposerPillTray();
+      pulseComposer();
+      showToast(`已加载本地附件：${file.name}（${att.sizeText}）`, 'success');
+    }
+  }
+
+  function removeAttachment(attId) {
+    state.attachments = state.attachments.filter(a => a.id !== attId);
+    renderComposerPillTray();
+  }
+
+  function clearActiveSkillPill() {
+    state.activeSkillPill = null;
+    const sess = getActiveSession();
+    if (sess && sess.isNew) sess.pendingSpec = null;
+    renderComposerPillTray();
+  }
+
+  function renderComposerPillTray() {
+    const tray = document.getElementById('composer-pill-tray');
+    const hasSkill = !!state.activeSkillPill;
+    const hasAtts = state.attachments.length > 0;
+
+    if (!hasSkill && !hasAtts) {
+      tray.classList.remove('show');
+      tray.innerHTML = '';
+      return;
+    }
+
+    tray.classList.add('show');
+    const skillHtml = hasSkill ? `
+      <div class="skill-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        <span>技能：${esc(state.activeSkillPill.label)}</span>
+        <button class="pill-remove" title="移除技能标签" onclick="clearActiveSkillPill()">×</button>
+      </div>
+    ` : '';
+
+    const attsHtml = state.attachments.map(a => `
+      <div class="att-pill">
+        <span class="att-icon">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </span>
+        <span class="att-info">
+          <span class="att-name" title="${esc(a.name)}">${esc(a.name)}</span>
+          <span class="att-meta">${esc(a.source)} · ${esc(a.sizeText)}</span>
+        </span>
+        <button class="pill-remove" title="移除附件" onclick="removeAttachment('${a.id}')">×</button>
+      </div>
+    `).join('');
+
+    tray.innerHTML = skillHtml + attsHtml;
+  }
+
+  function mountDocAndPrompt(att, origin) {
+    let sess = getActiveSession();
+    if (!sess.isNew) {
+      startFreshSession(false);
+      sess = getActiveSession();
+    }
+    state.attachments = [att];
+    state.activeSkillPill = { label: '已有文档体检澄清', scenario: 'req_doc' };
+
+    const spec = {
+      sessionTitle: `文档澄清 · ${att.name.slice(0, 14)}`,
+      boundLabel: `文档：${att.name}`,
+      scenario: 'req_doc',
+      entity: { id: att.docId || att.id, name: att.name, origin },
+      prompt: `已有文档澄清：用 yuanxiao_doc_auditor 读取已加载文档《${att.name}》，对照行内需求模板规范检查章节缺失、规则模糊及异常/合规遗漏；\n\n1) 先输出结构化缺口体检清单，并分轮列出关键问题向我追问对齐，不要编造业务参数；\n2) 对齐完成后输出修订对照摘要，支持导出 Word 文档或经我确认后更新回需求管理平台。\n约束：未经我确认不得覆盖需求管理平台原文档。`
+    };
+    sess.pendingSpec = spec;
+    renderAll();
+
+    const ta = document.getElementById('composer-textarea');
+    ta.value = spec.prompt;
+    autoResizeTextarea();
+    pulseComposer();
+    ta.focus();
+    showToast(`已加载《${att.name}》至输入框，点击蓝色 ↑ 开始体检澄清`, 'success');
+  }
+
+  /* ==================== 6. 工程化提示词构建（对标实机截图规范） ==================== */
+  function buildActionSpec(actionType, payload = {}) {
+    if (actionType === 'req_new') {
+      return {
+        skillLabel: '一句话需求澄清',
+        sessionTitle: '一句话新建需求澄清',
+        boundLabel: '技能：一句话需求澄清',
+        scenario: 'req_new',
+        entity: null,
+        prompt: `需求创设澄清：用 yuanxiao_req_clarifier 引导我多轮澄清业务需求并按行内标准模板生成需求文档，不要编造业务规则。\n我的初步想法：`
+      };
+    }
+
+    if (actionType === 'req_split') {
+      const req = state.requirements.find(r => r.id === payload.id) || state.requirements[0];
+      return {
+        skillLabel: '批量拆分用户故事',
+        sessionTitle: `需求 ${req.id} 拆故事`,
+        boundLabel: `单据：${req.id}`,
+        scenario: 'req_split',
+        entity: req,
+        prompt: `需求 ${req.id}：用 yuanxiao_req_context 读取需求详情与文档，提炼核心功能点；规则或合规口径缺失时列出缺口问我，不要编造。\n\n1) 按行内颗粒度规范批量拆解用户故事，自动识别并标注需触发“安全”或“会计”流程的故事及判断依据；\n2) 输出可调整的故事预览表，经我二次确认后再批量写入原效。\n约束：未经我明确确认不得写入原效；单批次写入需做幂等防重。`
+      };
+    }
+
+    if (actionType === 'req_qa') {
+      const req = state.requirements.find(r => r.id === payload.id) || state.requirements[0];
+      return {
+        skillLabel: '需求定向上下文问答',
+        sessionTitle: `需求 ${req.id} 问答`,
+        boundLabel: `单据：${req.id}`,
+        scenario: 'req_qa',
+        entity: req,
+        prompt: `需求 ${req.id}（${req.title}）：用 yuanxiao_req_context 读取需求文档全文，提炼涉及渠道、核心业务规则、费率/限额边界及安全与会计合规要求；文档未提及的部分请明确说明，不要编造。`
+      };
+    }
+
+    if (actionType === 'story_ac') {
+      const st = state.stories.find(s => s.id === payload.id) || state.stories[0];
+      return {
+        skillLabel: '故事AC多轮澄清',
+        sessionTitle: `故事 ${st.id} AC澄清`,
+        boundLabel: `单据：${st.id}`,
+        scenario: 'story_ac',
+        entity: st,
+        prompt: `用户故事 ${st.id}：用 yuanxiao_story_context 读取故事详情及所属需求 ${st.reqId} 上下文；检查现有描述中的模糊口径与边界缺口，列出问题向我追问，不要编造。\n\n1) 对齐正向流程、异常兜底与风控审计要求后，输出 Given-When-Then 结构化 AC；\n2) 展示回写预览，经我确认后再更新回原效对应故事。\n约束：未经确认不得覆盖原效故事 AC。`
+      };
+    }
+
+    if (actionType === 'proj_new_sched') {
+      const prj = state.projects.find(p => p.id === payload.id) || state.projects[0];
+      return {
+        skillLabel: '新建项目排期',
+        sessionTitle: `项目 ${prj.id} 新建排期`,
+        boundLabel: `单据：${prj.id}`,
+        scenario: 'proj_new_sched',
+        entity: prj,
+        prompt: `项目 ${prj.id}（${prj.title}）：用 yuanxiao_project_context 读取项目下待排期的用户故事与需求清单；\n\n1) 建议目标投产日期（如 20261205）并按 release_YYYYMMDD 规范生成排期分支名，列出待纳管故事供我勾选确认；\n2) 经我二次确认后再写入原效创建项目排期。\n约束：未经确认不得写入原效；不得纳管未通过评审的故事。`
+      };
+    }
+
+    if (actionType === 'proj_qa') {
+      const prj = state.projects.find(p => p.id === payload.id) || state.projects[0];
+      return {
+        skillLabel: '项目进度问答',
+        sessionTitle: `项目 ${prj.id} 问答`,
+        boundLabel: `单据：${prj.id}`,
+        scenario: 'proj_qa',
+        entity: prj,
+        prompt: `项目 ${prj.id}（${prj.title}）：用 yuanxiao_project_context 读取项目纳管需求、关联排期里程碑与当前阻塞点，输出精简项目进度摘要，不编造数据。`
+      };
+    }
+
+    if (actionType === 'sched_deploy') {
+      const sch = state.schedules.find(s => s.id === payload.id) || state.schedules[0];
+      return {
+        skillLabel: '排期测试发版核查',
+        sessionTitle: `排期 ${sch.id} 测试发版`,
+        boundLabel: `单据：${sch.id}`,
+        scenario: 'sched_deploy',
+        entity: sch,
+        prompt: `排期 ${sch.id}：用 yuanxiao_release_context 读取排期下全部变更的软需评审、AI 严格质量门禁及前置阶段测试报告状态；\n\n1) 核验晋级目标环境（U8 / U6）的全部准出条件；\n2) 若存在未通过项，列出红色阻断明细与责任人并禁止发版；若全部达标，输出发版确认单待我确认发起。\n约束：严禁绕过软需评审或缺失前置测试报告强行发版；不伪造校验结果。`
+      };
+    }
+
+    if (actionType === 'sched_qa') {
+      const sch = state.schedules.find(s => s.id === payload.id) || state.schedules[0];
+      return {
+        skillLabel: '排期状态问答',
+        sessionTitle: `排期 ${sch.id} 问答`,
+        boundLabel: `单据：${sch.id}`,
+        scenario: 'sched_qa',
+        entity: sch,
+        prompt: `排期 ${sch.id}（${sch.title}）：用 yuanxiao_release_context 读取该排期的软需通过率、AI 严格质量门禁态势及测试环境进展并简要汇报。`
+      };
+    }
+
+    if (actionType === 'dev_ac') {
+      const chg = state.changes.find(c => c.id === payload.id) || state.changes[0];
+      return {
+        skillLabel: '系统变更AC澄清与交付',
+        sessionTitle: `变更 ${chg.id} 交付`,
+        boundLabel: `单据：${chg.id}`,
+        scenario: 'dev_ac',
+        entity: chg,
+        prompt: `变更 ${chg.id}：用 forge_devops_change_context 读取详情，优先提取关联故事 AC，提炼变更需求与验收标准；变更单缺少验收标准时，列出缺口问我，不要编造。\n\n1) 与我确认系统变更级验收标准（AC）后，经我同意回填至原效对应变更单；\n2) 在仓库建 issue：标题含 ${chg.id}，正文含需求摘要、验收标准、影响范围；已有同编号 open issue 则复用，不重复创建。\n3) 按 feat/${chg.id} 分支交付，只改变更范围内代码，补齐测试并跑测试检查，建 PR 关联该 issue（含交付概览/验证结果/回滚方式）。\n约束：回填原效前必须二次确认；提交说明不以 # 开头；不伪造验证结果。`
+      };
+    }
+
+    if (actionType === 'eff_insight') {
+      const card = state.efficiencyCards[0];
+      return {
+        skillLabel: '组织交付效能洞察',
+        sessionTitle: card.title,
+        boundLabel: `效能 · ${state.squad}`,
+        scenario: 'eff_insight',
+        entity: card,
+        prompt: `效能洞察（${state.squad}）：用 yuanxiao_metrics_context 读取近 30 天需求交付周期、AI 严格质量门禁拦截分布及生产复盘数据，提炼核心指标与改进建议，不编造数据。`
+      };
+    }
+
+    const tcard = state.testCards[0];
+    return {
+      skillLabel: '业务UAT验收协同',
+      sessionTitle: tcard.title,
+      boundLabel: `测试 · ${state.squad}`,
+      scenario: 'test_query',
+      entity: tcard,
+      prompt: `测试协同（${state.squad}）：用 test_platform_context 查询当前排期测试计划、案例执行率及阶段测试报告准出状态，列出未闭环阻塞项。`
+    };
+  }
+
+  function triggerAction(actionType, payload = {}) {
+    state.todoOpen = false;
+    state.openTopMenu = null;
+    const spec = buildActionSpec(actionType, payload);
+
+    // 严格遵守“一单据一会话”：若当前会话已发出消息，自动开启一个新会话
+    let sess = getActiveSession();
+    if (!sess.isNew) {
+      startFreshSession(false);
+      sess = getActiveSession();
+    }
+
+    sess.pendingSpec = spec;
+    state.activeSkillPill = { label: spec.skillLabel, scenario: spec.scenario };
+    renderAll();
+
+    const ta = document.getElementById('composer-textarea');
+    ta.value = spec.prompt;
+    autoResizeTextarea();
+    pulseComposer();
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = ta.value.length;
+
+    if (actionType === 'req_new') {
+      showToast('已挂载「一句话需求澄清」技能，请在「我的初步想法：」后输入一句话需求并发送');
+    } else {
+      showToast(`已填充标准提示词（${spec.boundLabel}），点击蓝色 ↑ 发送执行`);
+    }
+  }
+
+  function pulseComposer() {
+    const card = document.getElementById('composer-card');
+    card.classList.remove('flash-blue');
+    void card.offsetWidth;
+    card.classList.add('flash-blue');
+  }
+
+  /* ==================== 7. 全局视图渲染 ==================== */
+  function renderAll() {
+    document.getElementById('nav-wb-btn').classList.toggle('active', state.drawerOpen);
+    document.getElementById('btn-drawer-toggle').classList.toggle('active', state.drawerOpen);
+    document.getElementById('workbench-drawer').classList.toggle('closed', !state.drawerOpen);
+    document.getElementById('sidebar-ws-label').textContent = state.workspace;
+
+    renderSidebarSessions();
+    renderCanvasHeader();
+    renderChatBody();
+    renderTopContextBar();
+    renderComposerPillTray();
+    renderWorkbenchDrawer();
+  }
+
+  function renderSidebarSessions() {
+    const list = document.getElementById('sb-session-list');
+    list.innerHTML = state.sessions.map(s => `
+      <button class="sb-session-btn ${s.id === state.activeSessionId ? 'active' : ''}" onclick="switchSession('${s.id}')">
+        <span class="sb-session-name">${esc(s.title)}</span>
+      </button>
+    `).join('');
+  }
+
+  function renderCanvasHeader() {
+    const header = document.getElementById('canvas-header');
+    const left = document.getElementById('canvas-header-left');
+    const sess = getActiveSession();
+
+    if (sess.isNew) {
+      header.classList.remove('bordered');
+      left.innerHTML = '';
+    } else {
+      header.classList.add('bordered');
+      left.innerHTML = `
+        <span style="font-size:13.5px;font-weight:600;color:var(--text-primary);">${esc(sess.title)}</span>
+        ${sess.bound ? `<span class="bound-pill">${esc(sess.bound)}</span>` : ''}
+        <button class="btn-header-new" onclick="startFreshSession(true)">+ 新会话</button>
+      `;
+    }
+  }
+
+  function renderTopContextBar() {
+    const bar = document.getElementById('top-ctx-bar');
+    const sess = getActiveSession();
+    if (!sess.isNew) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    bar.innerHTML = `
+      <div class="ctx-wrap">
+        <button class="ctx-btn ${state.openTopMenu === 'ws' ? 'open' : ''}" onclick="toggleTopMenu(event,'ws')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>${esc(state.workspace)}</span><span>▾</span>
+        </button>
+        <div class="dropdown-panel ${state.openTopMenu === 'ws' ? 'show' : ''}">
+          <div class="dd-opt ${state.workspace === '默认工作区' ? 'selected' : ''}" onclick="pickWorkspace('默认工作区')">默认工作区</div>
+          <div class="dd-opt ${state.workspace === 'ard-cli' ? 'selected' : ''}" onclick="pickWorkspace('ard-cli')">ard-cli</div>
+        </div>
+      </div>
+
+      <div class="ctx-wrap">
+        <button class="ctx-btn ${state.openTopMenu === 'mode' ? 'open' : ''}" onclick="toggleTopMenu(event,'mode')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09"/>
+          </svg>
+          <span>${esc(state.chatMode)}</span><span>▾</span>
+        </button>
+        <div class="dropdown-panel ${state.openTopMenu === 'mode' ? 'show' : ''}">
+          <div class="dd-opt ${state.chatMode === '创造模式' ? 'selected' : ''}" onclick="pickChatMode('创造模式')">创造模式</div>
+          <div class="dd-opt ${state.chatMode === '标准模式' ? 'selected' : ''}" onclick="pickChatMode('标准模式')">标准模式</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleTopMenu(e, key) {
+    e.stopPropagation();
+    state.todoOpen = false;
+    state.openTopMenu = (state.openTopMenu === key) ? null : key;
+    renderTopContextBar();
+  }
+
+  function toggleSimpleDropdown(e, id) {
+    e.stopPropagation();
+    const el = document.getElementById(id);
+    const willOpen = !el.classList.contains('show');
+    document.querySelectorAll('.dropdown-panel.show').forEach(x => x.classList.remove('show'));
+    state.openTopMenu = null;
+    if (willOpen) el.classList.add('show');
+  }
+
+  function pickWorkspace(ws) {
+    state.workspace = ws;
+    state.openTopMenu = null;
+    renderAll();
+  }
+
+  function pickChatMode(m) {
+    state.chatMode = m;
+    state.openTopMenu = null;
+    renderTopContextBar();
+  }
+
+  function pickPerm(p) {
+    state.permMode = p;
+    document.getElementById('perm-label').textContent = p;
+    document.querySelectorAll('#dd-perm .dd-opt').forEach(el => el.classList.toggle('selected', el.textContent === p));
+    document.getElementById('dd-perm').classList.remove('show');
+  }
+
+  function pickModel(m) {
+    state.model = m;
+    document.getElementById('model-label').textContent = m;
+    document.querySelectorAll('#dd-model .dd-opt').forEach(el => el.classList.toggle('selected', el.textContent === m));
+    document.getElementById('dd-model').classList.remove('show');
+  }
+
+  /* ==================== 8. 右侧伴随工作台渲染（待办胶囊 + 进展看板 + 五域页签） ==================== */
+  function toggleTodoPopover(e) {
+    e.stopPropagation();
+    state.openTopMenu = null;
+    state.todoOpen = !state.todoOpen;
+    renderWorkbenchDrawer();
+  }
+
+  function onSquadChange(sq) {
+    state.squad = sq;
+    renderWorkbenchDrawer();
+    showToast(`已切换分队范围：${sq}`);
+  }
+
+  function renderWorkbenchDrawer() {
+    const inner = document.getElementById('wb-inner');
+    const sData = getSquadData();
+    const totalTodos = sData.todos.reduce((acc, t) => acc + t.count, 0);
+
+    // 进展模块过滤与激活页签校准
+    const ALL_PROG_DEFS = [
+      { key: 'req', label: '需求进展' },
+      { key: 'impl', label: '实施进展' },
+      { key: 'proj', label: '项目进展' }
+    ];
+    const activeProgs = ALL_PROG_DEFS.filter(p => state.enabledProgress.includes(p.key));
+    if (activeProgs.length && !activeProgs.some(p => p.key === state.activeProgressTab)) {
+      state.activeProgressTab = activeProgs[0].key;
+    }
+
+    // 业务域页签过滤与激活页签校准
+    const visDomains = state.domains.filter(d => d.visible);
+    if (visDomains.length && !visDomains.some(d => d.key === state.activeDomain)) {
+      state.activeDomain = visDomains[0].key;
+    }
+
+    inner.innerHTML = `
+      <!-- 1. 工作台顶栏：待办[N]▾ + 分队下拉 | ⚙定制 + × -->
+      <div class="wb-topbar">
+        <div class="wb-top-left">
+          <div class="todo-pill-wrap">
+            <button class="btn-todo-capsule ${state.todoOpen ? 'open' : ''}" onclick="toggleTodoPopover(event)" title="点击查看跨平台待处理事项">
+              <span>待办</span>
+              <span class="todo-badge-num">${totalTodos}</span>
+              <span style="font-size:10px;">▾</span>
+            </button>
+
+            <div class="todo-popover ${state.todoOpen ? 'show' : ''}" onclick="event.stopPropagation()">
+              <div class="todo-pop-head">
+                <span>我的待处理事项（点击直跳对应平台）</span>
+                <span style="color:var(--dsh-blue);">共 ${totalTodos} 项</span>
+              </div>
+              <div class="todo-pop-list">
+                ${sData.todos.map(t => `
+                  <div class="todo-row" onclick="triggerSsoJump('${esc(t.name)}${t.badge ? '（' + esc(t.badge) + '）' : ''}','${esc(t.url)}')">
+                    <div class="todo-row-left">
+                      <span>${esc(t.name)}</span>
+                      ${t.badge ? `<span class="tag ${t.badgeClass}">${esc(t.badge)}</span>` : ''}
+                    </div>
+                    <div class="todo-row-right">
+                      <span class="todo-num ${t.count > 0 ? 'has' : 'zero'}">${t.count}</span>
+                      <span class="todo-jump-ico">↗</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="squad-select-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3B6CF5" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <select onchange="onSquadChange(this.value)" title="切换归属或支援分队">
+              <option value="智能工程分队" ${state.squad === '智能工程分队' ? 'selected' : ''}>智能工程分队 (主归属)</option>
+              <option value="理财业务分队" ${state.squad === '理财业务分队' ? 'selected' : ''}>理财业务分队 (支援)</option>
+              <option value="支付清算分队" ${state.squad === '支付清算分队' ? 'selected' : ''}>支付清算分队 (支援)</option>
+              <option value="全部分队" ${state.squad === '全部分队' ? 'selected' : ''}>全部分队</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="wb-top-right">
+          <button class="btn-wb-custom" onclick="openCustomModal()" title="按角色预设或自定义进展看板与业务域页签">⚙ 定制</button>
+          <button class="btn-wb-close" onclick="toggleWorkbenchDrawer()" title="收起原效工作台">✕</button>
+        </div>
+      </div>
+
+      <!-- 2. 进展展示看板卡片（风格一：极简双色轻轨风 · 位于业务域页签上方，支持胶囊切换与收起） -->
+      ${activeProgs.length ? `
+        <div class="progress-section">
+          <div class="progress-card">
+            <div class="prog-header">
+              <div class="prog-pills">
+                ${activeProgs.map(p => `
+                  <button class="prog-pill-btn ${state.activeProgressTab === p.key ? 'active' : ''}" onclick="state.activeProgressTab='${p.key}';state.progressCollapsed=false;renderWorkbenchDrawer()">${p.label}</button>
+                `).join('')}
+              </div>
+              <button class="btn-prog-collapse" onclick="state.progressCollapsed=!state.progressCollapsed;renderWorkbenchDrawer()">
+                ${state.progressCollapsed ? '展开 ▾' : '收起 ▴'}
+              </button>
+            </div>
+            <div class="prog-body ${state.progressCollapsed ? 'collapsed' : ''}">
+              ${buildProgressBodyHTML(state.activeProgressTab, sData)}
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- 3. 五个两字业务域页签 -->
+      <div class="wb-tabs">
+        ${visDomains.map(d => `
+          <button class="wb-tab ${state.activeDomain === d.key ? 'active' : ''}" onclick="state.activeDomain='${d.key}';renderWorkbenchDrawer()">${d.label}</button>
+        `).join('')}
+      </div>
+
+      <!-- 4. 当前业务域内容流 -->
+      <div class="wb-body">
+        ${buildDomainTabHTML(state.activeDomain)}
+      </div>
+    `;
+    bindCicdLogScroll();
+  }
+
+  /* 双色微图标工厂（风格一：极简双色轻轨风） */
+  function duotoneSvg(name, tone = 'blue') {
+    const palette = {
+      blue: '#3B6CF5',
+      red: '#DC2626',
+      cyan: '#0284C7',
+      amber: '#D97706',
+      green: '#059669',
+      muted: '#94A3B8'
+    };
+    const c = palette[tone] || palette.blue;
+    const shapes = {
+      docTotal: `<rect x="4" y="3" width="12" height="15" rx="2" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.7"/><path d="M8 7h5M8 11h5M8 15h3" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+      alertTri: `<path d="M10 3L18 17H2L10 3Z" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 8v4M10 14.5h.01" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+      clock: `<circle cx="10" cy="10" r="7" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.7"/><path d="M10 6.5V10l2.5 1.5" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/>`,
+      searchDoc: `<circle cx="9" cy="9" r="5.5" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.7"/><path d="M13.5 13.5L17 17" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+      inbox: `<path d="M3 12l2-7h10l2 7v5H3v-5z" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 12h4l1.5 2h3L13 12h4" stroke="${c}" stroke-width="1.5"/>`,
+      clipboard: `<rect x="5" y="4" width="10" height="13" rx="2" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6"/><path d="M8 4V3h4v1M7.5 10l2 2 3.5-3.5" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+      shield: `<path d="M10 2.5L16.5 5v5c0 4.2-2.8 6.8-6.5 7.8C6.3 16.8 3.5 14.2 3.5 10V5L10 2.5z" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6"/><path d="M7.5 10l1.8 1.8 3.5-3.5" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+      gear: `<circle cx="10" cy="10" r="3" fill="${c}" fill-opacity="0.24" stroke="${c}" stroke-width="1.6"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.1 5.1l1.4 1.4M13.5 13.5l1.4 1.4M14.9 5.1l-1.4 1.4M6.5 13.5l-1.4 1.4" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+      rocket: `<path d="M10 3c3.5 1.5 5 5 5 8.5l-2.5 2.5h-5L5 11.5C5 8 6.5 4.5 10 3z" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="9" r="1.4" fill="${c}"/>`,
+      calendar: `<rect x="3.5" y="4.5" width="13" height="12" rx="2" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6"/><path d="M7 3v3M13 3v3M3.5 8.5h13" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+      plane: `<path d="M16.5 4.5L3.5 9.5l4.5 2 2 4.5 6.5-11.5z" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+      flame: `<path d="M10.5 3c1.5 2.5 4.5 4.2 4.5 8a5 5 0 0 1-10 0c0-2.2 1.2-4 2.5-5.2-.2 1.5.8 2.4 1.8 2.4.8 0 1.2-.8 1.2-2.2V3z" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+      refresh: `<path d="M4.5 9.5A5.5 5.5 0 0 1 14 6l1.5 1.5M15.5 10.5A5.5 5.5 0 0 1 6 14l-1.5-1.5" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="10" r="2.2" fill="${c}" fill-opacity="0.22"/>`,
+      radio: `<circle cx="10" cy="10" r="2.2" fill="${c}"/><path d="M6.2 6.2a5.4 5.4 0 0 0 0 7.6M13.8 6.2a5.4 5.4 0 0 1 0 7.6M3.8 3.8a8.8 8.8 0 0 0 0 12.4M16.2 3.8a8.8 8.8 0 0 1 0 12.4" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+      folderProj: `<path d="M3 6a2 2 0 0 1 2-2h3.5l1.8 2H15a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.7"/>`,
+      filePlus: `<rect x="4.5" y="3" width="11" height="14" rx="2" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6"/><path d="M10 7.5v5M7.5 10h5" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+      compass: `<circle cx="10" cy="10" r="6.8" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6"/><polygon points="12.5,7.5 11,11 7.5,12.5 9,9" fill="${c}"/>`,
+      codeBox: `<rect x="3.5" y="4" width="13" height="12" rx="2" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6"/><path d="M8 8l-2 2 2 2M12 8l2 2-2 2" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+      flask: `<path d="M8 3h4M9 3v4.5L5.5 14.5A1.5 1.5 0 0 0 6.8 16.5h6.4a1.5 1.5 0 0 0 1.3-2L11 7.5V3" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/>`,
+      checkCircle: `<circle cx="10" cy="10" r="6.8" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="1.6"/><path d="M7.2 10.2l1.9 1.9 3.8-4" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+      repeat: `<path d="M4 8h11l-2.5-2.5M16 12H5l2.5 2.5" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="8" width="8" height="4" rx="1" fill="${c}" fill-opacity="0.18"/>`,
+      flag: `<path d="M5 3v14M5 4h9.5l-1.8 3 1.8 3H5" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`
+    };
+    return `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">${shapes[name] || shapes.docTotal}</svg>`;
+  }
+
+  /* 构建三大进展模块内容（风格一：极简双色轻轨风 · 严格对称 U 型流） */
+  function buildProgressBodyHTML(tabKey, sData) {
+    // 1. 需求进展（2 + 1 + 2 严格对称 U 型流）
+    if (tabKey === 'req') {
+      const m = sData.reqProg[state.reqProgRole];
+      const uNodeHtml = (val, label, icon, gridStyle, url) => {
+        const lit = val > 0;
+        return `
+          <div class="u-node ${lit ? 'lit' : ''}" style="${gridStyle}" onclick="triggerSsoJump('原效需求列表 · ${label}（${val}）','${url}')">
+            <div class="u-node-top">
+              ${duotoneSvg(icon, lit ? 'blue' : 'muted')}
+              <span class="u-node-num">${val}</span>
+            </div>
+            <span class="u-node-name">${label}</span>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="prog-sub-bar">
+          <span>统计口径</span>
+          <div class="seg-toggle">
+            <button class="seg-btn ${state.reqProgRole === '业务经理' ? 'active' : ''}" onclick="state.reqProgRole='业务经理';renderWorkbenchDrawer()">业务经理</button>
+            <button class="seg-btn ${state.reqProgRole === '需求经理' ? 'active' : ''}" onclick="state.reqProgRole='需求经理';renderWorkbenchDrawer()">需求经理</button>
+          </div>
+        </div>
+
+        <div class="kpi-strip-4">
+          <div class="kpi-lite" onclick="triggerSsoJump('原效需求列表（${state.reqProgRole} · 总数 ${m.total}）','https://devops.corp.example/dop/asd/listmode?type=req')">
+            <div class="kpi-lite-top">${duotoneSvg('docTotal', 'blue')}<span class="kpi-lite-val">${m.total}</span></div>
+            <span class="kpi-lite-lbl">需求总数</span>
+          </div>
+          <div class="kpi-lite ${m.abnormal > 0 ? 'danger' : ''}" onclick="triggerSsoJump('原效异常需求列表（异常 ${m.abnormal} 条）','https://devops.corp.example/dop/asd/listmode?type=req&abnormal=1')">
+            <div class="kpi-lite-top">${duotoneSvg('alertTri', m.abnormal > 0 ? 'red' : 'muted')}<span class="kpi-lite-val">${m.abnormal}</span></div>
+            <span class="kpi-lite-lbl">异常需求</span>
+          </div>
+          <div class="kpi-lite" onclick="triggerSsoJump('原效需求受理时效明细','https://devops.corp.example/dop/asd/metrics/req-accept')">
+            <div class="kpi-lite-top">${duotoneSvg('clock', 'cyan')}<span class="kpi-lite-val" style="font-size:13px;">${m.acceptDays}</span></div>
+            <span class="kpi-lite-lbl">平均受理</span>
+          </div>
+          <div class="kpi-lite" onclick="triggerSsoJump('原效需求分析时效明细','https://devops.corp.example/dop/asd/metrics/req-analyze')">
+            <div class="kpi-lite-top">${duotoneSvg('searchDoc', 'amber')}<span class="kpi-lite-val" style="font-size:13px;">${m.analyzeDays}</span></div>
+            <span class="kpi-lite-lbl">平均分析</span>
+          </div>
+        </div>
+
+        <!-- 2 + 1 + 2 严格对称 U 型流：待受理与上线完成对齐、已受理与实施中对齐、已评审居中位于右侧弯折顶点 -->
+        <div class="sym-u-wrap">
+          <div class="inprog-pill" onclick="triggerSsoJump('原效进行中需求列表（${m.inProgress} 条）','https://devops.corp.example/dop/asd/listmode?type=req&status=in_progress')">
+            <span class="inprog-num">${m.inProgress}</span>
+            <span class="inprog-txt">进行中</span>
+          </div>
+
+          <div class="u-track-212">
+            <svg class="u-rail-svg" viewBox="0 0 280 106" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M 46 25 H 214 C 234 25 244 37 244 53 C 244 69 234 81 214 81 H 46" stroke="#CBD8F0" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <polyline points="96,21.5 101,25 96,28.5" stroke="#93B4F5" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="101,77.5 96,81 101,84.5" stroke="#93B4F5" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            ${uNodeHtml(m.s1, '待受理', 'inbox', 'grid-column:1;grid-row:1;', 'https://devops.corp.example/dop/asd/listmode?stage=pending_accept')}
+            ${uNodeHtml(m.s2, '已受理', 'clipboard', 'grid-column:2;grid-row:1;', 'https://devops.corp.example/dop/asd/listmode?stage=accepted')}
+            ${uNodeHtml(m.s3, '已评审', 'shield', 'grid-column:3;grid-row:1 / 3;justify-self:center;width:72px;', 'https://devops.corp.example/dop/asd/listmode?stage=reviewed')}
+            ${uNodeHtml(m.s4, '实施中', 'gear', 'grid-column:2;grid-row:2;', 'https://devops.corp.example/dop/asd/listmode?stage=in_operation')}
+            ${uNodeHtml(m.s5, '上线完成', 'rocket', 'grid-column:1;grid-row:2;', 'https://devops.corp.example/dop/asd/listmode?stage=launched')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. 实施进展（排期5列双色微图标轻轨 + 故事健康度比例条）
+    if (tabKey === 'impl') {
+      const d = sData.implProg[state.implProgScope];
+      const relDefs = [
+        { lbl: '待排期', icon: 'calendar', warn: false },
+        { lbl: '未上线', icon: 'plane', warn: false },
+        { lbl: '延期', icon: 'flame', warn: true },
+        { lbl: '变更中', icon: 'refresh', warn: false },
+        { lbl: '上线中', icon: 'radio', warn: false }
+      ];
+      const storyDefs = [
+        { lbl: '正常', color: '#10B981' },
+        { lbl: '暂停', color: '#94A3B8' },
+        { lbl: '延期预警', color: '#F59E0B' },
+        { lbl: '延期超期', color: '#EF4444' }
+      ];
+      const storyTotal = d.story.reduce((a, b) => a + b, 0);
+
+      return `
+        <div class="prog-sub-bar">
+          <span>统计范围</span>
+          <div class="seg-toggle">
+            ${['我负责', '我参与', '我创建'].map(sc => `
+              <button class="seg-btn ${state.implProgScope === sc ? 'active' : ''}" onclick="state.implProgScope='${sc}';renderWorkbenchDrawer()">${sc}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="impl-sec-label"><span>排期进行时</span></div>
+          <div class="rail-5">
+            ${relDefs.map((rd, i) => {
+              const val = d.rel[i];
+              const litCls = val > 0 ? (rd.warn ? 'lit-warn' : 'lit') : '';
+              const tone = val > 0 ? (rd.warn ? 'red' : 'blue') : 'muted';
+              return `
+                <div class="rail-tile ${litCls}" onclick="triggerSsoJump('原效排期列表 · ${rd.lbl}（${val}）','https://devops.corp.example/dop/asd/listmode?type=release&status=${encodeURIComponent(rd.lbl)}')">
+                  <div class="rail-tile-top">
+                    ${duotoneSvg(rd.icon, tone)}
+                    <span class="rail-tile-num">${val}</span>
+                  </div>
+                  <span class="rail-tile-lbl">${rd.lbl}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="impl-sec-label">
+            <span>故事进行时</span>
+            <span style="font-family:var(--font-mono);">共 ${storyTotal}</span>
+          </div>
+          <div class="health-bar-track">
+            ${storyDefs.map((sd, i) => {
+              const pct = storyTotal > 0 ? ((d.story[i] / storyTotal) * 100).toFixed(1) : 0;
+              return d.story[i] > 0 ? `<div class="hb-seg" style="width:${pct}%;background:${sd.color};"></div>` : '';
+            }).join('')}
+          </div>
+          <div class="health-legend-4">
+            ${storyDefs.map((sd, i) => `
+              <div class="hl-item" onclick="triggerSsoJump('原效用户故事列表 · ${sd.lbl}（${d.story[i]}）','https://devops.corp.example/dop/asd/listmode?type=story&health=${encodeURIComponent(sd.lbl)}')">
+                <div class="hl-top">
+                  <span class="hl-dot" style="background:${sd.color};"></span>
+                  <span class="hl-num">${d.story[i]}</span>
+                </div>
+                <span class="hl-lbl">${sd.lbl}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. 项目进展（4 + 1 + 4 严格对称 U 型流）
+    const p = sData.projProg[state.projProgScope];
+    const pNodeHtml = (idx, label, icon, gridStyle) => {
+      const val = p.stages[idx];
+      const lit = val > 0;
+      return `
+        <div class="u-node ${lit ? 'lit' : ''}" style="${gridStyle}" onclick="triggerSsoJump('原效项目列表 · ${label}（${val}）','https://devops.corp.example/dop/asd/listmode?type=project&stage=${encodeURIComponent(label)}')">
+          <div class="u-node-top">
+            ${duotoneSvg(icon, lit ? 'blue' : 'muted')}
+            <span class="u-node-num">${val}</span>
+          </div>
+          <span class="u-node-name">${label}</span>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="prog-sub-bar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600;color:var(--text-primary);" onclick="triggerSsoJump('原效项目列表 · 总数 ${p.total}','https://devops.corp.example/dop/asd/listmode?type=project')">
+            ${duotoneSvg('folderProj', 'blue')}
+            <span>总数</span>
+            <strong style="color:var(--dsh-blue);font-family:var(--font-mono);font-size:13.5px;">${p.total}</strong>
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600;color:${p.delay > 0 ? 'var(--red)' : 'var(--text-muted)'};" onclick="triggerSsoJump('原效延期项目列表（${p.delay}）','https://devops.corp.example/dop/asd/listmode?type=project&delay=1')">
+            ${duotoneSvg('flame', p.delay > 0 ? 'red' : 'muted')}
+            <span>延期</span>
+            <strong style="font-family:var(--font-mono);font-size:13.5px;">${p.delay}</strong>
+          </span>
+        </div>
+        <div class="seg-toggle">
+          ${['我负责', '我参与'].map(sc => `
+            <button class="seg-btn ${state.projProgScope === sc ? 'active' : ''}" onclick="state.projProgScope='${sc}';renderWorkbenchDrawer()">${sc}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- 4 + 1 + 4 严格对称 U 型流：上行4列(新建→需求分析→立项申请→项目规划) ➔ 右侧顶点(设计开发) ➔ 下行4列(投产实施←回归测试←验收测试←系统测试) -->
+      <div class="u-track-414">
+        <svg class="u-rail-svg" viewBox="0 0 360 106" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 36 25 H 302 C 322 25 332 37 332 53 C 332 69 322 81 302 81 H 36" stroke="#CBD8F0" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <polyline points="148,21.5 153,25 148,28.5" stroke="#93B4F5" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="153,77.5 148,81 153,84.5" stroke="#93B4F5" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <!-- 上行 4 列（左 -> 右） -->
+        ${pNodeHtml(0, '新建', 'filePlus', 'grid-column:1;grid-row:1;')}
+        ${pNodeHtml(1, '需求分析', 'searchDoc', 'grid-column:2;grid-row:1;')}
+        ${pNodeHtml(2, '立项申请', 'clipboard', 'grid-column:3;grid-row:1;')}
+        ${pNodeHtml(3, '项目规划', 'compass', 'grid-column:4;grid-row:1;')}
+
+        <!-- 右侧弯折顶点（垂直居中） -->
+        ${pNodeHtml(4, '设计开发', 'codeBox', 'grid-column:5;grid-row:1 / 3;justify-self:center;width:62px;')}
+
+        <!-- 下行 4 列（右 -> 左，与上行 4 列严格垂直对齐） -->
+        ${pNodeHtml(8, '投产实施', 'flag', 'grid-column:1;grid-row:2;')}
+        ${pNodeHtml(7, '回归测试', 'repeat', 'grid-column:2;grid-row:2;')}
+        ${pNodeHtml(6, '验收测试', 'checkCircle', 'grid-column:3;grid-row:2;')}
+        ${pNodeHtml(5, '系统测试', 'flask', 'grid-column:4;grid-row:2;')}
+      </div>
+    `;
+  }
+
+
+  /* ==================== 交付（CICD）域 ==================== */
+  /* ==================== 交付（CICD）域 ==================== */
+  const CICD_STATUS_TEXT = { success: '成功', failed: '失败', running: '运行中', skipped: '已跳过', canceled: '已取消' };
+  const CICD_STATUS_CLS = { success: 'st-ok', failed: 'st-err', running: 'st-run', skipped: 'st-cancel', canceled: 'st-cancel' };
+  const CICD_LOG_CHUNK = 60;
+
+  // CI 与 CD 分属不同平台：平台名、外链域名、字段口径各自独立
+  const CICD_PLATFORM = {
+    ci: { name: '企业 CI 平台', short: 'CI', host: 'https://ci.corp.example', api: 'ci' },
+    cd: { name: 'DOP 交付平台', short: 'CD', host: 'https://devops.corp.example', api: 'cd' }
+  };
+
+  function cicdList(kind) {
+    return kind === 'cd' ? state.cdPipelines : state.ciPipelines;
+  }
+
+  function cicdStatusTextClass(status) {
+    return status === 'success' ? 'st-ok-t' : status === 'failed' ? 'st-err-t' : status === 'running' ? 'st-run-t' : 'st-cancel-t';
+  }
+
+  function setCicdTab(kind) {
+    state.cicdSubTab = kind;
+    state.cicdFilter = 'all';
+    state.cicdView = 'list';
+    state.cicdId = null;
+    state.cicdNode = null;
+    state.cicdLogShown = 0;
+    renderWorkbenchDrawer();
+  }
+
+  function setCicdFilter(f) {
+    state.cicdFilter = f;
+    renderWorkbenchDrawer();
+  }
+
+  function openCicdDetail(kind, id) {
+    state.cicdView = 'detail';
+    state.cicdId = id;
+    const p = cicdList(kind).find(x => x.id === id);
+    state.cicdNode = p && p.nodes.length ? p.nodes[0].name : null;
+    state.cicdLogShown = 0;
+    renderWorkbenchDrawer();
+  }
+
+  function backCicdList() {
+    state.cicdView = 'list';
+    state.cicdId = null;
+    state.cicdNode = null;
+    state.cicdLogShown = 0;
+    renderWorkbenchDrawer();
+  }
+
+  function selectCicdNode(name) {
+    state.cicdNode = name;
+    state.cicdLogShown = 0;
+    renderWorkbenchDrawer();
+  }
+
+  /* 日志全文：按节点确定性生成，滚动到底部继续加载下一段 */
+  function cicdNodeLogs(pipeline, node) {
+    const total = node.logLines || 60;
+    const fail = node.status === 'failed';
+    const run = node.status === 'running';
+    const skip = node.status === 'skipped';
+    const kindLabel = state.cicdSubTab === 'cd' ? '部署' : '构建';
+    const failAt = Math.floor(total * 0.68);
+    const lines = [];
+    for (let i = 0; i < total; i++) {
+      const sec = 10 * 3600 + 42 * 60 + i * (3 + (i % 5));
+      const hh = String(Math.floor(sec / 3600) % 24).padStart(2, '0');
+      const mm = String(Math.floor(sec / 60) % 60).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      const ts = '2026-12-17 ' + hh + ':' + mm + ':' + ss;
+      let lvl = 'INFO';
+      let msg = '';
+      if (skip) {
+        lvl = i === 0 ? 'INFO' : 'DEBUG';
+        msg = i === 0 ? '节点被前置节点阻断，跳过执行' : 'skipped by upstream node failure';
+      } else if (i === 0) {
+        msg = '进入节点：' + node.name + '（' + kindLabel + '）';
+      } else if (i === 1) {
+        msg = '工作区已就绪，' + (state.cicdSubTab === 'cd' ? '目标环境 ' + pipeline.env + ' · 制品 ' + pipeline.artifact : '分支 ' + pipeline.branch + ' @ ' + pipeline.commit);
+      } else if (i === 2) {
+        lvl = 'DEBUG';
+        msg = 'runner: linux-' + (i % 2 ? 'x64' : 'arm64') + '-8c · 并发 4 · 缓存命中 ' + (60 + (i * 7) % 40) + '%';
+      } else if (node.name.indexOf('测试') >= 0) {
+        const cases = ['TransferLimitServiceTest#checkLimit', 'RedemptionQuoteTest#calcFee', 'AccountAuthTest#verify', 'ChannelRouteTest#dispatch', 'SettleServiceTest#post'];
+        msg = '用例 ' + cases[i % cases.length] + ' 执行中 …';
+        if (i % 37 === 0) { lvl = 'WARN'; msg = '用例 ' + cases[i % cases.length] + ' 耗时 ' + (1 + i % 9) + 's，接近阈值'; }
+      } else if (node.name.indexOf('健康') >= 0) {
+        msg = '探针 ' + (i % 6 + 1) + '/6 · 依赖 ' + ['mysql', 'redis', 'mq', 'gateway', 'iam', 'config'][i % 6] + ' 状态 ' + (i % 17 === 0 ? 'SLOW' : 'OK');
+      } else if (node.name.indexOf('部署') >= 0 || node.name.indexOf('流量') >= 0) {
+        msg = '实例 ' + (i % 4 + 1) + '/4 · ' + ['拉取制品', '执行部署脚本', '校验配置', '预热连接', '摘除旧实例'][i % 5];
+      } else if (node.name.indexOf('依赖') >= 0) {
+        msg = '下载依赖 ' + ['spring-boot-starter', 'mybatis-plus', 'guava', 'jackson', 'netty'][i % 5] + ':' + (3 + i % 9) + '.x.x';
+      } else {
+        msg = '编译模块 ' + ['core', 'api', 'service', 'dal', 'web'][i % 5] + ' 编译完成，用时 ' + (1 + i % 12) + 's';
+      }
+      if (fail && i === failAt) {
+        lvl = 'ERROR';
+        msg = 'ERROR: 步骤 ' + node.name + ' 失败，退出码 1';
+      } else if (fail && i === failAt + 1) {
+        lvl = 'ERROR';
+        msg = 'caused by: TransferLimitService.check(limit=500000, amount=520000) 断言失败';
+      } else if (fail && i === failAt + 2) {
+        lvl = 'WARN';
+        msg = '保留最近 3 次构建产物用于排查';
+      } else if (run && i === total - 1) {
+        msg = '仍在执行中，已运行 ' + total + ' 行输出…';
+      }
+      lines.push({ ts: ts, lvl: lvl, msg: msg });
+    }
+    return lines;
+  }
+
+  function cicdLogLineHTML(l, idx) {
+    return '<div class="log-line"><span class="log-ln">' + (idx + 1) + '</span>' +
+      '<span class="log-ts">' + l.ts + '</span>' +
+      '<span class="log-lvl log-' + l.lvl + '">' + l.lvl + '</span>' +
+      '<span class="log-msg">' + esc(l.msg) + '</span></div>';
+  }
+
+  function cicdKpiRow(list) {
+    const ok = list.filter(p => p.status === 'success').length;
+    const bad = list.filter(p => p.status === 'failed').length;
+    const run = list.filter(p => p.status === 'running').length;
+    return '<div class="cicd-kpis">' +
+      '<div class="cicd-kpi"><div class="v">' + list.length + '</div><div class="l">可见流水线</div></div>' +
+      '<div class="cicd-kpi"><div class="v" style="color:var(--green)">' + ok + '</div><div class="l">成功</div></div>' +
+      '<div class="cicd-kpi"><div class="v" style="color:var(--red)">' + bad + '</div><div class="l">失败</div></div>' +
+      '<div class="cicd-kpi"><div class="v" style="color:var(--dsh-blue)">' + run + '</div><div class="l">运行中</div></div>' +
+      '</div>';
+  }
+
+  /* CI 与 CD 卡片字段各自独立 */
+  function cicdPipeCard(p, kind) {
+    const strip = p.nodes.map(n => '<i class="' + (n.status === 'success' ? 'ok' : n.status === 'failed' ? 'err' : n.status === 'running' ? 'run' : '') + '"></i>').join('');
+    const meta = kind === 'ci'
+      ? '<span class="tag tag-gray">' + esc(p.project) + '</span><span class="tag tag-blue">' + esc(p.branch) + '</span><span style="font-family:var(--font-mono)">' + p.commit + '</span>'
+      : '<span class="tag tag-gray">' + esc(p.app) + '</span><span class="tag cd-env">' + esc(p.env) + '</span><span style="font-family:var(--font-mono)">' + p.artifact + '</span>';
+    return '<div class="pipe-card" onclick="openCicdDetail(\'' + kind + '\',\'' + p.id + '\')">' +
+      '<div class="pipe-top"><span class="pipe-no">' + p.id + '</span>' +
+        '<span class="pipe-meta"><span class="st-dot ' + CICD_STATUS_CLS[p.status] + '"></span>' +
+        '<span class="' + cicdStatusTextClass(p.status) + '" style="font-weight:600">' + CICD_STATUS_TEXT[p.status] + '</span>' +
+        '<span style="font-family:var(--font-mono)">' + p.duration + '</span></span></div>' +
+      '<div class="pipe-title">' + esc(p.title) + '</div>' +
+      '<div class="pipe-meta">' + meta + '</div>' +
+      '<div class="node-strip">' + strip + '</div>' +
+      '<div class="pipe-foot"><span>' + esc(p.startedAt) + ' · ' + esc(p.trigger) + ' 触发</span>' +
+        '<span>' + p.nodes.length + ' 个节点 ›</span></div>' +
+      '</div>';
+  }
+
+  function buildCicdTabHTML() {
+    const kind = state.cicdSubTab;
+    if (state.cicdView === 'detail') return buildCicdDetailHTML(kind);
+    const plat = CICD_PLATFORM[kind];
+    const list = cicdList(kind);
+    const f = state.cicdFilter;
+    const shown = list.filter(p =>
+      f === 'all' ? true :
+      f === 'success' ? p.status === 'success' :
+      f === 'failed' ? p.status === 'failed' : p.status === 'running');
+    const count = st => list.filter(p => p.status === st).length;
+    const chips = [
+      { k: 'all', l: '全部', n: list.length },
+      { k: 'success', l: '成功', n: count('success') },
+      { k: 'failed', l: '失败', n: count('failed') },
+      { k: 'running', l: '运行中', n: count('running') }
+    ].map(c => '<button class="cicd-chip ' + (f === c.k ? 'on' : '') + '" onclick="setCicdFilter(\'' + c.k + '\')">' + c.l + '<span class="n">' + c.n + '</span></button>').join('');
+    return '<div class="cicd-sub">' +
+      '<div class="wb-subtabs">' +
+        '<button class="wb-subtab ' + (kind === 'ci' ? 'active' : '') + '" onclick="setCicdTab(\'ci\')">CI 持续集成</button>' +
+        '<button class="wb-subtab ' + (kind === 'cd' ? 'active' : '') + '" onclick="setCicdTab(\'cd\')">CD 持续交付</button>' +
+      '</div>' +
+      '<div class="cicd-src"><span>数据来源</span><b>' + plat.name + '</b><span>· 独立接口与字段口径</span></div>' +
+      cicdKpiRow(list) +
+      '<div class="cicd-filters">' + chips +
+        '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
+      '<div class="cicd-identity"><span class="ico">🛡</span><span>列表由 ' + plat.name + ' 按当前 <b>IAM 身份</b> 过滤后返回；工作台不做仓库级二次筛选，只透传身份。</span></div>' +
+      (shown.length ? shown.map(p => cicdPipeCard(p, kind)).join('') : '<div class="cicd-empty">当前筛选下没有流水线</div>') +
+      '<div class="cicd-note">只读视图：点击任意流水线查看节点与日志全文。不提供重跑、终止、发布与回滚操作。</div>' +
+      '</div>';
+  }
+
+  function buildCicdDetailHTML(kind) {
+    const p = cicdList(kind).find(x => x.id === state.cicdId);
+    if (!p) return buildCicdTabHTML();
+    const plat = CICD_PLATFORM[kind];
+    const sel = p.nodes.find(n => n.name === state.cicdNode) || p.nodes[0];
+    const all = cicdNodeLogs(p, sel);
+    const shown = Math.min(state.cicdLogShown || CICD_LOG_CHUNK, all.length);
+    state.cicdLogShown = shown;
+    const nodeRows = p.nodes.map(n => {
+      const cls = n.status === 'success' ? 'st-ok' : n.status === 'failed' ? 'st-err' : n.status === 'running' ? 'st-run' : 'st-cancel';
+      const ico = n.status === 'success' ? '✓' : n.status === 'failed' ? '✕' : n.status === 'running' ? '…' : '–';
+      return '<div class="node-row ' + (sel && sel.name === n.name ? 'sel' : '') + '" onclick="selectCicdNode(\'' + n.name + '\')">' +
+        '<span class="node-ico ' + cls + '">' + ico + '</span>' +
+        '<span class="node-main"><span class="node-name">' + esc(n.name) + '</span>' +
+        '<span class="node-sub">' + CICD_STATUS_TEXT[n.status] + ' · ' + n.duration + '</span></span>' +
+        '<span class="node-dur">' + n.logLines + ' 行</span></div>';
+    }).join('');
+    const logHtml = all.slice(0, shown).map(cicdLogLineHTML).join('');
+    const more = shown < all.length
+      ? '<button class="log-more" id="cicd-log-more" onclick="loadMoreCicdLogs()">继续加载（还有 ' + (all.length - shown) + ' 行）</button>'
+      : '<div class="log-end">— 已显示全部 ' + all.length + ' 行 —</div>';
+    const fields = kind === 'ci'
+      ? [["流水线", p.pipeline], ["项目 / 仓库", p.project], ["分支", p.branch], ["提交版本", p.commit],
+         ["触发人", p.trigger], ["总耗时", p.duration]]
+      : [["应用 / 版本", p.app], ["环境", p.env], ["发布批次", p.batch], ["制品版本", p.artifact],
+         ["触发人", p.trigger], ["总耗时", p.duration]];
+    const fieldHtml = fields.map(f => '<div class="det-field"><div class="k">' + f[0] + '</div><div class="v">' + esc(f[1]) + '</div></div>').join('');
+    return '<div class="cicd-sub">' +
+      '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button>' +
+        '<span class="det-title">' + p.id + '</span>' +
+        '<span class="st-dot ' + CICD_STATUS_CLS[p.status] + '"></span>' +
+        '<span class="' + cicdStatusTextClass(p.status) + '" style="font-size:11.5px;font-weight:600">' + CICD_STATUS_TEXT[p.status] + '</span>' +
+        '<span style="margin-left:auto;font-size:10px;color:var(--text-light)">' + plat.name + '</span></div>' +
+      '<div class="pipe-title" style="margin:0">' + esc(p.title) + '</div>' +
+      '<div class="det-grid">' + fieldHtml + '</div>' +
+      '<div class="log-bar"><span class="log-title">节点</span><span class="log-count">' + p.nodes.length + ' 个节点</span></div>' +
+      '<div class="node-list">' + nodeRows + '</div>' +
+      '<div class="log-bar"><span class="log-title">节点日志 · ' + esc(sel ? sel.name : '') + '</span>' +
+        '<span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span></div>' +
+      '<div class="log-box" id="cicd-log-box">' + logHtml + '</div>' + more +
+      '<div class="entity-actions">' +
+        '<button class="btn-sm primary" onclick="triggerAction(\'' + (kind === 'ci' ? 'cicd_ci_analysis' : 'cicd_cd_analysis') + '\',{id:\'' + p.id + '\'})">' + (kind === 'ci' ? '发起构建失败排查' : '发起部署失败排查') + '</button>' +
+        '<button class="btn-sm" onclick="triggerAction(\'cicd_log_explain\',{id:\'' + p.id + '\'})">解释日志</button>' +
+        '<button class="btn-sso-link" onclick="triggerSsoJump(\'' + (kind === 'ci' ? '流水线详情' : '部署详情') + '\',\'' + plat.host + '/' + plat.api + '/' + p.id + '\')">平台 ↗</button>' +
+      '</div>' +
+      '<div class="cicd-note">节点与日志来自 ' + plat.name + ' 只读接口；「排查」「解释」只把上下文填入对话草稿箱，不自动发送，也不执行重跑、终止、发布与回滚。</div>' +
+      '</div>';
+  }
+
+  /* 日志滚动翻页：滚动到底部自动续载，无需整页重绘 */
+  function loadMoreCicdLogs() {
+    const kind = state.cicdSubTab;
+    const p = cicdList(kind).find(x => x.id === state.cicdId);
+    if (!p) return;
+    const sel = p.nodes.find(n => n.name === state.cicdNode);
+    if (!sel) return;
+    const all = cicdNodeLogs(p, sel);
+    const from = state.cicdLogShown || 0;
+    const to = Math.min(from + CICD_LOG_CHUNK, all.length);
+    if (to <= from) return;
+    state.cicdLogShown = to;
+    const box = document.getElementById('cicd-log-box');
+    if (box) {
+      const html = all.slice(from, to).map(cicdLogLineHTML).join('');
+      box.insertAdjacentHTML('beforeend', html);
+      box.scrollTop = box.scrollHeight;
+    }
+    const counter = document.getElementById('cicd-log-count');
+    if (counter) counter.textContent = '已加载 ' + to + ' / ' + all.length + ' 行';
+    const btn = document.getElementById('cicd-log-more');
+    if (btn) {
+      if (to >= all.length) {
+        btn.outerHTML = '<div class="log-end">— 已显示全部 ' + all.length + ' 行 —</div>';
+      } else {
+        btn.textContent = '继续加载（还有 ' + (all.length - to) + ' 行）';
+      }
+    }
+  }
+
+  function bindCicdLogScroll() {
+    const box = document.getElementById('cicd-log-box');
+    if (!box) return;
+    box.addEventListener('scroll', function () {
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 24) {
+        const btn = document.getElementById('cicd-log-more');
+        if (btn) loadMoreCicdLogs();
+      }
+    });
+  }
+
+  /* 构建五个业务域页签内容（需求 / 项目 / 研发 / 效能 / 测试） */
+  function buildDomainTabHTML(dom) {
+    if (dom === 'cicd') return buildCicdTabHTML();
+
+    if (dom === 'req') {
+      const reqs = state.requirements.filter(matchSquad);
+      const sts = state.stories.filter(matchSquad);
+
+      const listHtml = (state.reqSubTab === 'reqs')
+        ? reqs.map(r => `
+            <div class="entity-card ${r.flash ? 'flash-ok' : ''}">
+              <div class="entity-top">
+                <span class="entity-id">${r.id}</span>
+                <span class="tag tag-gray">${esc(r.squad)}</span>
+              </div>
+              <div class="entity-title">${esc(r.title)}</div>
+              <div class="entity-meta">
+                <span class="tag ${r.storyCount > 0 ? 'tag-green' : 'tag-gray'}">已拆故事：${r.storyCount}</span>
+              </div>
+              <div class="entity-actions">
+                <button class="btn-sm primary" onclick="triggerAction('req_split',{id:'${r.id}'})">批量拆故事</button>
+                <button class="btn-sm" onclick="triggerAction('req_qa',{id:'${r.id}'})">需求问答</button>
+                <button class="btn-sso-link" onclick="triggerSsoJump('原效需求详情 · ${r.id}','https://devops.corp.example/dop/asd/req/${r.id}')">原效 ↗</button>
+              </div>
+            </div>
+          `).join('')
+        : sts.map(s => `
+            <div class="entity-card ${s.flash ? 'flash-ok' : ''}">
+              <div class="entity-top">
+                <span class="entity-id">${s.id}</span>
+                <span class="tag tag-gray">${esc(s.squad)}</span>
+              </div>
+              <div class="entity-title">${esc(s.title)}</div>
+              <div class="entity-meta">
+                <span class="tag ${s.acStatus === 'AC已澄清' ? 'tag-green' : 'tag-amber'}">${esc(s.acStatus)}</span>
+                ${s.flow ? `<span class="tag ${s.flow === '安全' ? 'tag-purple' : 'tag-red'}">${esc(s.flow)}</span>` : ''}
+              </div>
+              <div class="entity-actions">
+                <button class="btn-sm primary" onclick="triggerAction('story_ac',{id:'${s.id}'})">澄清故事 AC</button>
+                <button class="btn-sso-link" onclick="triggerSsoJump('原效故事详情 · ${s.id}','https://devops.corp.example/dop/asd/story/${s.id}')">原效 ↗</button>
+              </div>
+            </div>
+          `).join('');
+
+      return `
+        <div class="wb-quick-grid">
+          <button class="wb-quick-btn" onclick="triggerAction('req_new')">+ 一句话新建需求</button>
+          <button class="wb-quick-btn" onclick="openDocModal()">已有文档澄清</button>
+        </div>
+        <div class="wb-subtabs">
+          <button class="wb-subtab ${state.reqSubTab === 'reqs' ? 'active' : ''}" onclick="state.reqSubTab='reqs';renderWorkbenchDrawer()">我的需求 (${reqs.length})</button>
+          <button class="wb-subtab ${state.reqSubTab === 'stories' ? 'active' : ''}" onclick="state.reqSubTab='stories';renderWorkbenchDrawer()">我的用户故事 (${sts.length})</button>
+        </div>
+        ${listHtml || '<div style="text-align:center;padding:20px;font-size:12px;color:var(--text-light);">当前分队暂无需求数据</div>'}
+      `;
+    }
+
+    if (dom === 'proj') {
+      const schs = state.schedules.filter(matchSquad);
+      const prjs = state.projects.filter(matchSquad);
+
+      const listHtml = (state.projSubTab === 'schedules')
+        ? schs.map(s => `
+            <div class="entity-card ${s.flash ? 'flash-ok' : ''}">
+              <div class="entity-top">
+                <span class="entity-id">${esc(s.id)}</span>
+                <span class="tag tag-gray">${esc(s.squad)}</span>
+              </div>
+              <div class="entity-title">${esc(s.title)}</div>
+              <div class="entity-meta">
+                <span class="tag ${s.specPassed < s.specTotal ? 'tag-red' : 'tag-green'}">软需评审 ${s.specPassed}/${s.specTotal}</span>
+                <span class="tag ${s.specPassed < s.specTotal ? 'tag-amber' : 'tag-blue'}">${esc(s.envStage)}</span>
+              </div>
+              <div class="entity-actions">
+                <button class="btn-sm solid" onclick="triggerAction('sched_deploy',{id:'${s.id}'})">测试发版</button>
+                <button class="btn-sm" onclick="triggerAction('sched_qa',{id:'${s.id}'})">排期问答</button>
+                <button class="btn-sso-link" onclick="triggerSsoJump('原效排期详情 · ${esc(s.id)}','https://devops.corp.example/dop/asd/release/${esc(s.id)}')">原效 ↗</button>
+              </div>
+            </div>
+          `).join('')
+        : prjs.map(p => `
+            <div class="entity-card">
+              <div class="entity-top">
+                <span class="entity-id">${p.id}</span>
+                <span class="tag tag-gray">${esc(p.squad)}</span>
+              </div>
+              <div class="entity-title">${esc(p.title)}</div>
+              <div class="entity-meta">
+                <span class="tag tag-blue">纳管需求 ${p.reqCount} 个</span>
+              </div>
+              <div class="entity-actions">
+                <button class="btn-sm solid" onclick="triggerAction('proj_new_sched',{id:'${p.id}'})">+ 新建排期</button>
+                <button class="btn-sm" onclick="triggerAction('proj_qa',{id:'${p.id}'})">项目问答</button>
+                <button class="btn-sso-link" onclick="triggerSsoJump('原效项目详情 · ${p.id}','https://devops.corp.example/dop/asd/project/${p.id}')">原效 ↗</button>
+              </div>
+            </div>
+          `).join('');
+
+      return `
+        <div class="wb-subtabs">
+          <button class="wb-subtab ${state.projSubTab === 'schedules' ? 'active' : ''}" onclick="state.projSubTab='schedules';renderWorkbenchDrawer()">项目排期 (${schs.length})</button>
+          <button class="wb-subtab ${state.projSubTab === 'projects' ? 'active' : ''}" onclick="state.projSubTab='projects';renderWorkbenchDrawer()">我的项目 (${prjs.length})</button>
+        </div>
+        ${listHtml || '<div style="text-align:center;padding:20px;font-size:12px;color:var(--text-light);">当前分队暂无项目数据</div>'}
+      `;
+    }
+
+    if (dom === 'dev') {
+      const chgs = state.changes.filter(matchSquad);
+      return chgs.map(c => `
+        <div class="entity-card ${c.flash ? 'flash-ok' : ''}">
+          <div class="entity-top">
+            <span class="entity-id">${c.id}</span>
+            <span class="tag tag-gray">${esc(c.squad)}</span>
+          </div>
+          <div class="entity-title">${esc(c.title)}</div>
+          <div class="entity-meta">
+            <span class="tag tag-blue">关联故事 ${c.storyId}</span>
+            <span class="tag ${c.acStatus === '变更AC已回填' ? 'tag-green' : 'tag-amber'}">${esc(c.acStatus)}</span>
+          </div>
+          <div class="entity-actions">
+            <button class="btn-sm primary" onclick="triggerAction('dev_ac',{id:'${c.id}'})">验收标准澄清与交付</button>
+            <button class="btn-sso-link" onclick="triggerSsoJump('原效系统变更详情 · ${c.id}','https://devops.corp.example/dop/asd/change/${c.id}')">原效 ↗</button>
+          </div>
+        </div>
+      `).join('') || '<div style="text-align:center;padding:20px;font-size:12px;color:var(--text-light);">当前分队暂无系统变更</div>';
+    }
+
+    if (dom === 'eff') {
+      const card = state.efficiencyCards[0];
+      return `
+        <div class="entity-card">
+          <div class="entity-top"><span class="tag tag-blue">效能洞察</span><span class="tag tag-gray">${esc(state.squad)}</span></div>
+          <div class="entity-title">${esc(card.title)}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${esc(card.desc)}</div>
+          <div class="entity-actions">
+            <button class="btn-sm primary" onclick="triggerAction('eff_insight')">发起效能洞察问答</button>
+            <button class="btn-sso-link" onclick="triggerSsoJump('研发效能洞察平台','https://metrics.corp.example/sso/dashboard')">洞察平台 ↗</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const tcard = state.testCards[0];
+    return `
+      <div class="entity-card">
+        <div class="entity-top"><span class="tag tag-green">测试管理预留</span><span class="tag tag-gray">${esc(state.squad)}</span></div>
+        <div class="entity-title">${esc(tcard.title)}</div>
+        <div style="font-size:12px;color:var(--text-muted);">${esc(tcard.desc)}</div>
+        <div class="entity-actions">
+          <button class="btn-sm primary" onclick="triggerAction('test_query')">发起业务 UAT 验收核查</button>
+          <button class="btn-sso-link" onclick="triggerSsoJump('测试管理平台','https://test.corp.example/sso/workbench')">测试平台 ↗</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== 9. 对话消息流与拟真 AI 回复 ==================== */
+  function autoResizeTextarea() {
+    const ta = document.getElementById('composer-textarea');
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(Math.max(ta.scrollHeight, 68), 220) + 'px';
+  }
+
+  function onComposerKeydown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  }
+
+  function renderChatBody() {
+    const sess = getActiveSession();
+    const body = document.getElementById('chat-body');
+    const hero = document.getElementById('welcome-hero');
+    const scroll = document.getElementById('messages-scroll');
+    const inner = document.getElementById('messages-inner');
+
+    if (sess.isNew) {
+      body.classList.add('is-new');
+      body.classList.remove('is-active');
+      hero.style.display = 'flex';
+      scroll.style.display = 'none';
+      return;
+    }
+
+    body.classList.remove('is-new');
+    body.classList.add('is-active');
+    hero.style.display = 'none';
+    scroll.style.display = 'block';
+
+    inner.innerHTML = sess.messages.map((m, idx) => {
+      if (m.role === 'user') {
+        const attsHtml = (m.attachments && m.attachments.length)
+          ? `<div class="user-att-list">${m.attachments.map(a => `
+              <div class="att-pill" style="background:#FFFFFF;">
+                <span class="att-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                <span class="att-info"><span class="att-name">${esc(a.name)}</span><span class="att-meta">${esc(a.sizeText)}</span></span>
+              </div>
+            `).join('')}</div>`
+          : '';
+        return `
+          <div class="msg-row user">
+            <div class="user-bubble-wrap">
+              ${attsHtml}
+              <div class="user-bubble">${esc(m.text)}</div>
+            </div>
+          </div>
+        `;
+      }
+      if (m.typing) {
+        return `
+          <div class="msg-row">
+            <div class="ai-avatar">${whaleSvg()}</div>
+            <div class="typing-pill"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>正在调用原效技能与上下文工具...</span></div>
+          </div>
+        `;
+      }
+      const isLast = idx === sess.messages.length - 1;
+      const qrHtml = (isLast && m.quickReplies && m.quickReplies.length)
+        ? `<div class="qr-row">${m.quickReplies.map((q, qi) => `<button class="qr-chip" onclick="clickQuickReply(${idx},${qi})">${esc(q.label)}</button>`).join('')}</div>`
+        : '';
+      return `
+        <div class="msg-row">
+          <div class="ai-avatar">${whaleSvg()}</div>
+          <div class="ai-body">${m.html}${qrHtml}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function handleSend(directText = null) {
+    const ta = document.getElementById('composer-textarea');
+    const text = (directText !== null ? directText : ta.value).trim();
+    const sentAtts = directText === null ? [...state.attachments] : [];
+
+    if (!text && !sentAtts.length) {
+      showToast('请先输入内容或从右侧原效工作台选择单据', 'warn');
+      return;
+    }
+
+    state.todoOpen = false;
+    state.openTopMenu = null;
+    const sess = getActiveSession();
+
+    if (sess.isNew) {
+      sess.isNew = false;
+      if (sess.pendingSpec) {
+        sess.title = sess.pendingSpec.sessionTitle;
+        sess.bound = sess.pendingSpec.boundLabel;
+        sess.ctx = { scenario: sess.pendingSpec.scenario, entity: sess.pendingSpec.entity };
+      } else if (sentAtts.length) {
+        sess.title = `文档澄清 · ${sentAtts[0].name.slice(0, 14)}`;
+        sess.bound = `文档：${sentAtts[0].name}`;
+        sess.ctx = { scenario: 'req_doc', entity: { id: sentAtts[0].id, name: sentAtts[0].name, origin: 'local' } };
+      } else {
+        sess.title = text.slice(0, 16) + (text.length > 16 ? '...' : '');
+        sess.bound = null;
+        sess.ctx = { scenario: 'free' };
+      }
+      sess.turn = 0;
+    }
+
+    sess.messages.push({ role: 'user', text: text || `请体检并澄清已加载文档《${sentAtts[0].name}》`, attachments: sentAtts });
+    if (directText === null) {
+      ta.value = '';
+      state.activeSkillPill = null;
+      state.attachments = [];
+      autoResizeTextarea();
+    }
+
+    sess.messages.push({ role: 'ai', typing: true });
+    renderAll();
+    scrollBottom();
+
+    const targetId = sess.id;
+    setTimeout(() => {
+      const s = state.sessions.find(x => x.id === targetId);
+      if (!s) return;
+      s.messages.pop();
+      const reply = buildAiReply(s, text);
+      s.messages.push({ role: 'ai', ...reply });
+      if (state.activeSessionId === targetId) {
+        renderAll();
+        scrollBottom();
+      }
+    }, 420);
+  }
+
+  function clickQuickReply(msgIdx, qIdx) {
+    const sess = getActiveSession();
+    const m = sess.messages[msgIdx];
+    if (m && m.quickReplies && m.quickReplies[qIdx]) {
+      handleSend(m.quickReplies[qIdx].text);
+    }
+  }
+
+  function scrollBottom() {
+    const el = document.getElementById('messages-scroll');
+    requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+  }
+
+  function buildAiReply(sess, userText) {
+    const sc = sess.ctx.scenario;
+    sess.turn += 1;
+    const t = sess.turn;
+
+    /* 1. 研发：系统变更 AC 澄清与交付（优先取关联故事 AC -> 列变更级缺口 -> 确认回填原效变更单） */
+    if (sc === 'dev_ac') {
+      const chg = sess.ctx.entity || state.changes[0];
+      if (t === 1) {
+        return {
+          html: `
+            <div class="ai-lead">已调用 <code>forge_devops_change_context</code> 读取变更 <strong>${chg.id}（${esc(chg.title)}）</strong> 及关联故事 <strong>${chg.storyId}</strong>：</div>
+            <div class="eng-card">
+              <div class="eng-head"><span>已提取故事级 AC 与变更级缺口</span><span class="tag tag-amber">2 项缺口待对齐</span></div>
+              <div class="eng-body">
+                <div class="eng-note">
+                  <strong>已提取关联故事 AC（${chg.storyId}）：</strong><br/>
+                  • 输入有效赎回份额后，实时试算并返回预计到账本金、重算利息与扣收违约金；<br/>
+                  • 赎回份额 ≤ 0 或超可用份额时，实时拦截并返回明确错误提示。
+                </div>
+                <div class="eng-note warn">
+                  <strong>变更单缺少的系统变更级 AC 缺口（请确认，未编造）：</strong><br/>
+                  1. <strong>入参精度校验</strong>：赎回份额小数位超过 2 位时，接口直接返回参数错误码，还是按向下截断处理？<br/>
+                  2. <strong>日终清算窗口（16:00-17:30）处理</strong>：记账接口是返回预约排队码 <code>BIZ_SETTLE_QUEUE</code> 供渠道转预约，还是统一拒绝？
+                </div>
+              </div>
+            </div>
+          `,
+          quickReplies: [
+            { label: '1) 超2位小数返回参数错不截断；2) 清算期返回 BIZ_SETTLE_QUEUE 转预约', text: '1. 超2位小数直接返回 ERR_SCALE_INVALID，不做隐式截断；2. 16:00-17:30 清算期返回 BIZ_SETTLE_QUEUE 引导前端转预约排队。' }
+          ]
+        };
+      }
+      const uid = 'devac_' + Date.now();
+      state.cards[uid] = { chgId: chg.id };
+      return {
+        html: `
+          <div class="ai-lead">已根据对齐结果生成 <strong>系统变更级验收标准（AC）</strong>，确认后将回填至原效变更单并继续建 Issue/PR 交付：</div>
+          <div class="eng-card">
+            <div class="eng-head"><span>系统变更级 AC · ${chg.id}</span><span class="tag tag-blue">待二次确认回填</span></div>
+            <div class="eng-body" style="padding:0;">
+              <table class="md-tbl">
+                <thead><tr><th style="width:18%;">编号</th><th style="width:28%;">验收场景</th><th>系统变更级验收标准（AC）</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>AC-01</strong></td><td>正常试算与记账</td><td>有效份额调用接口 200ms 内返回本金/利息/违约金及净到账金额，记账分录借贷平衡。</td></tr>
+                  <tr><td><strong>AC-02</strong></td><td>入参精度拦截</td><td>小数位 &gt; 2 位或 ≤ 0 时拒绝请求并返回 <code>ERR_SCALE_INVALID</code>，禁止隐式截断。</td></tr>
+                  <tr><td><strong>AC-03</strong></td><td>日终清算窗口</td><td>16:00-17:30 调用返回 <code>BIZ_SETTLE_QUEUE</code> 及预计次日清算时间。</td></tr>
+                  <tr><td><strong>AC-04</strong></td><td>工程交付规范</td><td>按 <code>feat/${chg.id}</code> 分支交付，补齐单测并跑通检查，建 PR 关联同编号 Issue。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="eng-foot">
+              <span style="font-size:12px;color:var(--text-muted);">回填原效需二次确认；提交说明不以 # 开头</span>
+              <button id="btn-${uid}" class="btn-sm solid" onclick="confirmFillDevAc('${uid}')">确认回填至原效变更单</button>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    /* 2. 需求：一句话新建需求 -> 多轮澄清 -> Word 下载 + 保存到需求管理平台 */
+    if (sc === 'req_new') {
+      if (t === 1) {
+        const idea = userText.replace(/^[\s\S]*我的初步想法：/m, '').trim() || userText;
+        sess.ctx.idea = idea;
+        return {
+          html: `
+            <div class="ai-lead">已收到初步想法「${esc(idea)}」。为把业务规则与合规边界写清晰，请确认以下 3 个问题：</div>
+            <div class="eng-card">
+              <div class="eng-body">
+                <div><strong>1. 适用渠道：</strong>A. 企业手机银行 &nbsp; B. 企业手机银行 + 企业网银 &nbsp; C. 柜面与线上同步</div>
+                <div><strong>2. 资金与账务影响：</strong>A. 涉及手续费/利息重算与账务记账 &nbsp; B. 仅信息查询，无账务变动</div>
+                <div><strong>3. 审批与清算边界：</strong>A. 单笔超 500 万需双人复核、清算期支持预约 &nbsp; B. 无金额复核门槛</div>
+              </div>
+            </div>
+          `,
+          quickReplies: [
+            { label: '快速确认：1B、2A、3A', text: '1B、2A、3A，异常冻结账户统一拦截并记录风控操作审计日志。' }
+          ]
+        };
+      }
+      const uid = 'newprd_' + Date.now();
+      const rawTitle = (sess.ctx.idea || '新建业务需求').replace(/[。！？，、\s]/g, '').slice(0, 16);
+      const docName = `${rawTitle}_需求文档_v1.0.docx`;
+      state.cards[uid] = { docName, idea: sess.ctx.idea || '', ans: userText };
+      return {
+        html: `
+          <div class="ai-lead">澄清已收敛！已为您生成符合行内标准模板的需求文档预览：</div>
+          <div class="eng-card">
+            <div class="eng-head"><span>${esc(docName)}</span><span class="tag tag-green">已生成需求文档</span></div>
+            <div class="eng-body">
+              <div class="eng-note"><strong>一、业务目标：</strong>围绕“${esc(state.cards[uid].idea)}”构建标准化线上服务能力。</div>
+              <div class="eng-note"><strong>二、澄清确认规则：</strong>${esc(userText)}</div>
+              <div class="eng-note"><strong>三、合规与异常兜底：</strong>涉账交易挂接会计核算与风控留痕，异常账户状态统一拦截提示。</div>
+            </div>
+            <div class="eng-foot">
+              <span style="font-size:12px;color:var(--text-muted);">支持下载本地 Word 或保存至需求管理平台</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-sm" onclick="downloadNewPrd('${uid}')">下载 Word (.docx)</button>
+                <button id="btn-${uid}" class="btn-sm solid" onclick="confirmSaveToRmp('${uid}')">保存到需求管理平台</button>
+              </div>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    /* 3. 需求：已有文档澄清 -> 体检 -> 修订对比 + 下载 Word / 更新回平台 */
+    if (sc === 'req_doc') {
+      const doc = sess.ctx.entity || { name: '需求初稿.docx' };
+      if (t === 1) {
+        return {
+          html: `
+            <div class="ai-lead">已读取文档 <strong>《${esc(doc.name)}》</strong> 并对照行内模板规范完成体检，发现 3 处缺口：</div>
+            <div class="eng-card">
+              <div class="eng-head"><span>需求文档体检报告</span><span class="tag tag-amber">3 处待澄清</span></div>
+              <div class="eng-body">
+                <div class="eng-note warn">
+                  1. <strong>章节缺失</strong>：缺少「非功能性能指标」与「业务连续性/应急降级」章节；<br/>
+                  2. <strong>口径模糊</strong>：文中“大额需适当复核”未给出明确金额阈值与复核角色；<br/>
+                  3. <strong>异常遗漏</strong>：未说明账户止付冻结及日终清算期间的系统处理方式。
+                </div>
+                <div>请确认：<strong>Q1</strong> 大额复核阈值是多少？<strong>Q2</strong> 日终清算期是否支持预约排队？</div>
+              </div>
+            </div>
+          `,
+          quickReplies: [
+            { label: 'Q1 单笔超500万双人复核；Q2 清算期支持预约排队', text: 'Q1：单笔超500万元触发企业主管双人复核；Q2：16:00-17:30清算期支持预约排队，接口响应要求≤500ms。' }
+          ]
+        };
+      }
+      const uid = 'docrev_' + Date.now();
+      const revName = doc.name.replace(/\.[^.]+$/, '') + '_修订版.docx';
+      state.cards[uid] = { docName: revName, originName: doc.name };
+      return {
+        html: `
+          <div class="ai-lead">已将澄清结果融合回原文档，<strong>修订对照摘要</strong>如下：</div>
+          <div class="eng-card">
+            <div class="eng-body" style="padding:0;">
+              <table class="md-tbl">
+                <thead><tr><th>修订章节</th><th>原稿表述</th><th>修订后内容</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>审批规则</strong></td><td style="color:var(--text-muted);">大额需适当复核</td><td>单笔超 <strong>500 万元</strong>触发企业主管双人复核</td></tr>
+                  <tr><td><strong>清算边界</strong></td><td style="color:var(--text-muted);">未说明</td><td>16:00-17:30 清算窗口支持预约排队次日执行</td></tr>
+                  <tr><td><strong>非功能指标</strong></td><td style="color:var(--text-muted);">缺失</td><td>补齐响应 ≤500ms 及止付账户阻断审计要求</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="eng-foot">
+              <span style="font-size:12px;color:var(--text-muted);">确认后可下载修订版或更新回平台</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-sm" onclick="downloadWordBlob('${esc(revName)}','${esc(revName)}',[{h:'修订说明',p:'已补齐500万双人复核门槛、清算窗口预约及500ms性能约束。'}])">下载 Word (.docx)</button>
+                <button id="btn-${uid}" class="btn-sm solid" onclick="confirmSaveToRmp('${uid}')">保存到需求管理平台</button>
+              </div>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    /* 4. 需求：批量拆故事（带交互安全/会计复选框 + 确认写入原效实时更新） */
+    if (sc === 'req_split') {
+      const req = sess.ctx.entity || state.requirements[0];
+      const uid = 'split_' + Date.now();
+      state.cards[uid] = {
+        reqId: req.id,
+        squad: req.squad,
+        stories: [
+          { title: '提前赎回条件校验与费息实时试算', sec: false, acc: true, reason: '涉及违约金与利息重算' },
+          { title: '提前赎回交易提交与T+0实时记账', sec: true, acc: true, reason: '涉及渠道鉴权与资金划转记账' },
+          { title: '大额赎回企业主管双人复核', sec: true, acc: false, reason: '涉及权限审批控制与操作留痕' },
+          { title: '赎回明细查询与电子回单下载', sec: false, acc: false, reason: '纯查询展示，无资金与鉴权变动' }
+        ]
+      };
+      return {
+        html: `
+          <div class="ai-lead">已读取 <strong>${req.id}（${esc(req.title)}）</strong>，为您拆解 4 条用户故事（可直接勾选调整安全/会计流程）：</div>
+          <div class="eng-card">
+            <div class="eng-head"><span>用户故事批量拆分预览</span><span class="tag tag-blue">4 条待确认</span></div>
+            <div class="eng-body" style="padding:0;">
+              <table class="md-tbl">
+                <thead><tr><th>#</th><th>故事标题</th><th>安全</th><th>会计</th><th>合规判定依据</th></tr></thead>
+                <tbody>
+                  ${state.cards[uid].stories.map((s, i) => `
+                    <tr>
+                      <td>${i + 1}</td>
+                      <td><strong>${esc(s.title)}</strong></td>
+                      <td><input type="checkbox" ${s.sec ? 'checked' : ''} style="accent-color:var(--dsh-blue);" onchange="state.cards['${uid}'].stories[${i}].sec=this.checked"/></td>
+                      <td><input type="checkbox" ${s.acc ? 'checked' : ''} style="accent-color:var(--dsh-blue);" onchange="state.cards['${uid}'].stories[${i}].acc=this.checked"/></td>
+                      <td style="font-size:12px;color:var(--text-muted);">${esc(s.reason)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="eng-foot">
+              <span style="font-size:12px;color:var(--amber);">写入原效留痕不可删除，请核对后二次确认</span>
+              <button id="btn-${uid}" class="btn-sm solid" onclick="confirmBatchWriteStories('${uid}')">确认批量写入原效 (4条)</button>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    /* 5. 需求：故事 AC 澄清 */
+    if (sc === 'story_ac') {
+      const st = sess.ctx.entity || state.stories[0];
+      if (t === 1) {
+        return {
+          html: `
+            <div class="ai-lead">正在核查用户故事 <strong>${st.id}（${esc(st.title)}）</strong>，发现 2 处验收边界待明确：</div>
+            <div class="eng-card">
+              <div class="eng-body">
+                <div>1. 触发单笔超限拦截后，是否仅页面弹窗引导去“限额管理”，不额外下发短信？</div>
+                <div>2. 限额校验接口超时（&gt;2s）时，是否按安全优先原则阻断交易并落库风控日志？</div>
+              </div>
+            </div>
+          `,
+          quickReplies: [
+            { label: '仅弹窗引导不发短信；超时严格阻断并写风控日志', text: '仅弹窗提示并附调整限额入口，不发短信；超时严格阻断交易并写入风控审计日志。' }
+          ]
+        };
+      }
+      const uid = 'stac_' + Date.now();
+      state.cards[uid] = { storyId: st.id };
+      return {
+        html: `
+          <div class="eng-card">
+            <div class="eng-head"><span>结构化故事 AC 预览 · ${st.id}</span><span class="tag tag-blue">待二次确认</span></div>
+            <div class="eng-body">
+              <div class="eng-note"><strong>Given</strong> 单笔限额 5 万元；<strong>When</strong> 发起 6 万元跨行转账；<strong>Then</strong> 实时阻断并弹窗提示，提供「前往调整限额」入口，不下发短信。</div>
+              <div class="eng-note"><strong>Given</strong> 限额服务超时 &gt;2s；<strong>When</strong> 提交交易；<strong>Then</strong> 阻断交易提示稍后重试，并全量记录风控审计日志。</div>
+            </div>
+            <div class="eng-foot">
+              <span style="font-size:12px;color:var(--text-muted);">确认后回写原效并将故事标记为「AC已澄清」</span>
+              <button id="btn-${uid}" class="btn-sm solid" onclick="confirmWriteStoryAc('${uid}')">确认回写原效</button>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    /* 6. 项目：新建排期 */
+    if (sc === 'proj_new_sched') {
+      const prj = sess.ctx.entity || state.projects[0];
+      const uid = 'newsch_' + Date.now();
+      state.cards[uid] = {
+        projectId: prj.id,
+        squad: prj.squad,
+        branchId: 'release_20261205',
+        stories: prj.candidateStories.map(s => ({ ...s }))
+      };
+      return {
+        html: `
+          <div class="ai-lead">已拉取项目 <strong>${prj.id}（${esc(prj.title)}）</strong> 待排期用户故事，建议创建排期 <code>release_20261205</code>：</div>
+          <div class="eng-card">
+            <div class="eng-head"><span>新建排期预览单 · 投产日 2026-12-05</span><span class="tag tag-purple" style="font-family:var(--font-mono);">release_20261205</span></div>
+            <div class="eng-body" style="padding:0;">
+              <table class="md-tbl">
+                <thead><tr><th style="width:46px;">纳管</th><th>故事号</th><th>待交付用户故事</th></tr></thead>
+                <tbody>
+                  ${state.cards[uid].stories.map((s, i) => `
+                    <tr>
+                      <td><input type="checkbox" ${s.checked ? 'checked' : ''} style="accent-color:var(--dsh-blue);" onchange="state.cards['${uid}'].stories[${i}].checked=this.checked"/></td>
+                      <td style="font-family:var(--font-mono);color:var(--dsh-blue);font-weight:600;">${s.id}</td>
+                      <td>${esc(s.title)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="eng-foot">
+              <span style="font-size:12px;color:var(--text-muted);">确认后将实时新增至「项目排期」列表</span>
+              <button id="btn-${uid}" class="btn-sm solid" onclick="confirmCreateSchedule('${uid}')">确认创建排期</button>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    /* 7. 项目：测试发版（release_20261118 放行可选 U8/U6 vs release_20261125 红色刚性阻断） */
+    if (sc === 'sched_deploy') {
+      const sch = sess.ctx.entity || state.schedules[0];
+      const specOk = sch.specPassed >= sch.specTotal;
+      const canDeploy = specOk && sch.aiGateOk && sch.sitReportOk;
+      const uid = 'dep_' + Date.now();
+      state.cards[uid] = { schedId: sch.id, targetEnv: 'U8 (UAT)' };
+
+      return {
+        html: `
+          <div class="ai-lead">已完成排期 <strong>${esc(sch.id)}（${esc(sch.title)}）</strong> 的测试发版准出核查：</div>
+          <div class="eng-card">
+            <div class="eng-head">
+              <span>发版准出校验 · ${esc(sch.id)}</span>
+              <span class="tag ${canDeploy ? 'tag-green' : 'tag-red'}">${canDeploy ? '全部门禁达标' : '存在阻断项'}</span>
+            </div>
+            <div class="eng-body">
+              <table class="md-tbl">
+                <tbody>
+                  <tr><td style="width:36%;"><strong>软需评审门禁</strong></td><td>${specOk ? `<span class="tag tag-green">通过 (${sch.specPassed}/${sch.specTotal})</span>` : `<span class="tag tag-red">未通过 (${sch.specPassed}/${sch.specTotal})</span>`}</td></tr>
+                  <tr><td><strong>AI 严格质量门禁</strong></td><td><span class="tag tag-green">通过（单测覆盖率 / 重复率达标）</span></td></tr>
+                  <tr><td><strong>前置测试报告</strong></td><td>${sch.sitReportOk ? `<span class="tag tag-green">SIT 阶段测试报告已准出</span>` : `<span class="tag tag-red">未获取到 SIT 阶段测试报告</span>`}</td></tr>
+                  ${canDeploy ? `
+                    <tr>
+                      <td><strong>目标晋级环境</strong></td>
+                      <td>
+                        <select style="height:26px;padding:0 8px;border:1px solid var(--border-default);border-radius:6px;font-size:12px;" onchange="state.cards['${uid}'].targetEnv=this.value">
+                          <option value="U8 (UAT)">U8 (UAT)</option>
+                          <option value="U6 (回归)">U6 (回归)</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ` : ''}
+                </tbody>
+              </table>
+              ${!specOk && sch.blockers.length ? `
+                <div class="eng-note danger">
+                  <strong>刚性阻断报告（存在未过软需评审的变更，严禁晋级发版）：</strong><br/>
+                  ${sch.blockers.map(b => `• <code>${b.chg}</code> ${esc(b.title)} — 待审批人：${esc(b.owner)}`).join('<br/>')}
+                </div>
+              ` : ''}
+            </div>
+            <div class="eng-foot">
+              <span style="font-size:12px;color:${canDeploy ? 'var(--green)' : 'var(--red)'};">
+                ${canDeploy ? '满足全部准出条件，选择目标环境后可发起发版' : '不满足准出条件，发版入口已自动禁用'}
+              </span>
+              <button id="btn-${uid}" class="btn-sm solid" ${canDeploy ? '' : 'disabled'} onclick="confirmStartEnvDeploy('${uid}')">确认发起发版</button>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    /* 8. 效能洞察 / 测试协同 / 定向问答 */
+    const ent = sess.ctx.entity;
+    if (sc === 'eff_insight') {
+      return {
+        html: `
+          <div class="eng-card">
+            <div class="eng-head"><span>组织交付效能洞察 · ${esc(state.squad)}</span><span class="tag tag-green">交付周期缩短 18%</span></div>
+            <div class="eng-body">
+              <div class="eng-note">• <strong>端到端平均交付周期</strong>：15.8 天（环比缩短 3.4 天）；<br/>• <strong>AI 严格质量门禁一次通过率</strong>：89.4%，主要拦截原因为增量单测覆盖率不足（占比 58%）；<br/>• <strong>生产复盘</strong>：近 30 天内变更关联生产事件 0 起。</div>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    if (sc === 'test_query') {
+      return {
+        html: `
+          <div class="eng-card">
+            <div class="eng-head"><span>业务 UAT 验收协同 · ${esc(state.squad)}</span><span class="tag tag-green">SIT 已准出</span></div>
+            <div class="eng-body">
+              <div class="eng-note">• <strong>SIT 测试报告</strong>：已准出归档（48/48 案例通过）；<br/>• <strong>U8 业务验收</strong>：业务人员已确认 11/12 项核心验收场景，剩余 1 项回单样式核对预计今日闭环。</div>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    return {
+      html: `
+        <div class="eng-card">
+          <div class="eng-head"><span>定向上下文解答${ent ? ' · ' + esc(ent.id) : ''}</span><span class="tag tag-blue">只读查询</span></div>
+          <div class="eng-body">
+            <div class="eng-note">已读取原效对应单据上下文：涉及企业手机银行与企业网银双渠道，单笔超 500 万元触发双人复核，涉账流程强制关联会计与安全审批节点，无其他未闭环冲突。</div>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  /* ==================== 10. 二次确认回写动作（实时更新右侧工作台卡片状态） ==================== */
+  function confirmFillDevAc(uid) {
+    const d = state.cards[uid];
+    const btn = document.getElementById('btn-' + uid);
+    if (!d || !btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add('done');
+    btn.textContent = '✓ 已回填至原效变更单';
+    const chg = state.changes.find(c => c.id === d.chgId);
+    if (chg) { chg.acStatus = '变更AC已回填'; chg.flash = true; }
+    renderWorkbenchDrawer();
+    showToast(`变更 ${d.chgId} 的系统变更级 AC 已回填原效`, 'success');
+  }
+
+  function confirmBatchWriteStories(uid) {
+    const d = state.cards[uid];
+    const btn = document.getElementById('btn-' + uid);
+    if (!d || !btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add('done');
+    btn.textContent = `✓ 已批量写入原效 (${d.stories.length}条)`;
+
+    const req = state.requirements.find(r => r.id === d.reqId);
+    if (req) { req.storyCount += d.stories.length; req.flash = true; }
+
+    d.stories.slice().reverse().forEach(s => {
+      state.stories.unshift({
+        id: 'US-2026-' + (state.storySeq++),
+        title: s.title,
+        reqId: d.reqId,
+        squad: d.squad,
+        acStatus: 'AC待补充',
+        flow: s.sec ? '安全' : (s.acc ? '会计' : ''),
+        flash: true
+      });
+    });
+    renderWorkbenchDrawer();
+    showToast(`已将 ${d.stories.length} 条用户故事批量写入原效并同步更新列表`, 'success');
+  }
+
+  function confirmWriteStoryAc(uid) {
+    const d = state.cards[uid];
+    const btn = document.getElementById('btn-' + uid);
+    if (!d || !btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add('done');
+    btn.textContent = '✓ 已回写原效';
+    const st = state.stories.find(s => s.id === d.storyId);
+    if (st) { st.acStatus = 'AC已澄清'; st.flash = true; }
+    renderWorkbenchDrawer();
+    showToast(`用户故事 ${d.storyId} 已更新为「AC已澄清」`, 'success');
+  }
+
+  function downloadNewPrd(uid) {
+    const d = state.cards[uid];
+    if (!d) return;
+    downloadWordBlob(d.docName, d.docName, [
+      { h: '一、业务目标', p: d.idea },
+      { h: '二、澄清确认规则', p: d.ans },
+      { h: '三、合规与异常兜底', p: '涉账交易挂接会计核算与风控审计日志，异常账户状态统一拦截提示。' }
+    ]);
+  }
+
+  function confirmSaveToRmp(uid) {
+    const d = state.cards[uid];
+    const btn = document.getElementById('btn-' + uid);
+    if (!d || !btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add('done');
+    btn.textContent = '✓ 已保存到需求管理平台';
+    const newId = 'RMP-2026-0' + (state.rmpSeq++);
+    state.rmpDocs.unshift({
+      id: newId,
+      name: d.docName,
+      sizeText: '28.4 KB',
+      status: '已保存草稿',
+      updated: '刚刚'
+    });
+    showToast(`已保存《${d.docName}》至需求管理平台（可在「已有文档澄清」中查看）`, 'success');
+  }
+
+  function confirmCreateSchedule(uid) {
+    const d = state.cards[uid];
+    const btn = document.getElementById('btn-' + uid);
+    if (!d || !btn || btn.disabled) return;
+    const chosen = d.stories.filter(s => s.checked);
+    if (!chosen.length) { showToast('请至少勾选 1 条纳管的用户故事', 'warn'); return; }
+    btn.disabled = true;
+    btn.classList.add('done');
+    btn.textContent = `✓ 已创建排期 ${d.branchId}`;
+
+    state.schedules.unshift({
+      id: d.branchId,
+      title: '12月初新增投产排期',
+      projectId: d.projectId,
+      squad: d.squad,
+      specPassed: 0,
+      specTotal: chosen.length,
+      aiGateOk: true,
+      sitReportOk: false,
+      envStage: `阻断（软需 0/${chosen.length} 未全过）`,
+      targetEnv: 'SIT',
+      blockers: chosen.map((s, i) => ({ chg: `ARD3851${i + 1}`, title: s.title, owner: '系统负责人（待审批）' })),
+      flash: true
+    });
+    state.projSubTab = 'schedules';
+    renderWorkbenchDrawer();
+    showToast(`新排期 ${d.branchId} 已创建并同步到「项目排期」列表`, 'success');
+  }
+
+  function confirmStartEnvDeploy(uid) {
+    const d = state.cards[uid];
+    const btn = document.getElementById('btn-' + uid);
+    if (!d || !btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add('done');
+    btn.textContent = `✓ 已发起 ${d.targetEnv} 发版`;
+    const sch = state.schedules.find(s => s.id === d.schedId);
+    if (sch) {
+      sch.envStage = `${d.targetEnv} 发版中`;
+      sch.flash = true;
+    }
+    renderWorkbenchDrawer();
+    showToast(`已发起 ${d.schedId} → ${d.targetEnv} 自动化部署，排期状态已实时更新`, 'success');
+  }
+
+  /* ==================== 11. `定制` 弹窗与 `已有文档澄清` 弹窗 ==================== */
+  function openCustomModal() {
+    state.todoOpen = false;
+    state.draftConfig = {
+      rolePreset: state.rolePreset,
+      enabledProgress: [...state.enabledProgress],
+      domains: state.domains.map(d => ({ ...d }))
+    };
+    renderCustomModal();
+    document.getElementById('modal-custom').classList.add('show');
+  }
+
+  function applyRolePresetInModal(roleName) {
+    const preset = ROLE_PRESETS[roleName];
+    if (!preset) return;
+    state.draftConfig.rolePreset = roleName;
+    state.draftConfig.enabledProgress = [...preset.progModules];
+    const newDomains = [];
+    preset.domainOrder.forEach(k => {
+      const found = state.draftConfig.domains.find(d => d.key === k);
+      if (found) {
+        newDomains.push({ ...found, visible: preset.visibleDomains.includes(k) });
+      }
+    });
+    state.draftConfig.domains = newDomains;
+    renderCustomModal();
+  }
+
+  function toggleDraftProgress(key, checked) {
+    let arr = state.draftConfig.enabledProgress;
+    if (checked && !arr.includes(key)) arr.push(key);
+    if (!checked) arr = arr.filter(k => k !== key);
+    state.draftConfig.enabledProgress = arr;
+    state.draftConfig.rolePreset = '自定义';
+    renderCustomModal();
+  }
+
+  function toggleDraftDomain(idx, checked) {
+    const visCount = state.draftConfig.domains.filter(d => d.visible).length;
+    if (!checked && visCount <= 1) {
+      showToast('至少需要保留 1 个业务域页签', 'warn');
+      renderCustomModal();
+      return;
+    }
+    state.draftConfig.domains[idx].visible = checked;
+    state.draftConfig.rolePreset = '自定义';
+    renderCustomModal();
+  }
+
+  function moveDraftDomain(idx, delta) {
+    const target = idx + delta;
+    const arr = state.draftConfig.domains;
+    if (target < 0 || target >= arr.length) return;
+    const tmp = arr[idx];
+    arr[idx] = arr[target];
+    arr[target] = tmp;
+    state.draftConfig.rolePreset = '自定义';
+    renderCustomModal();
+  }
+
+  function renderCustomModal() {
+    const cfg = state.draftConfig;
+    document.getElementById('custom-role-hint').textContent = `当前：${cfg.rolePreset}`;
+
+    const presetNames = ['需求经理', '研发人员', '项目经理 (PMO)', '部门领导', '自定义'];
+    document.getElementById('role-preset-grid').innerHTML = presetNames.map(r => `
+      <button class="role-chip ${cfg.rolePreset === r ? 'active' : ''}" onclick="${r === '自定义' ? "state.draftConfig.rolePreset='自定义';renderCustomModal()" : `applyRolePresetInModal('${r}')`}">${r}</button>
+    `).join('');
+
+    const progItems = [
+      { key: 'req', label: '需求进展' },
+      { key: 'impl', label: '实施进展' },
+      { key: 'proj', label: '项目进展' }
+    ];
+    document.getElementById('custom-prog-grid').innerHTML = progItems.map(p => `
+      <label class="prog-chk-item">
+        <input type="checkbox" ${cfg.enabledProgress.includes(p.key) ? 'checked' : ''} onchange="toggleDraftProgress('${p.key}',this.checked)" />
+        <span>${p.label}</span>
+      </label>
+    `).join('');
+
+    document.getElementById('custom-domains-list').innerHTML = cfg.domains.map((d, idx) => `
+      <div class="custom-dom-row">
+        <label class="custom-dom-label">
+          <input type="checkbox" ${d.visible ? 'checked' : ''} onchange="toggleDraftDomain(${idx},this.checked)" />
+          <span>${d.label}</span>
+        </label>
+        <div class="order-btns">
+          <button class="order-btn" title="上移" ${idx === 0 ? 'disabled' : ''} onclick="moveDraftDomain(${idx},-1)">↑</button>
+          <button class="order-btn" title="下移" ${idx === cfg.domains.length - 1 ? 'disabled' : ''} onclick="moveDraftDomain(${idx},1)">↓</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function saveCustomConfig() {
+    const cfg = state.draftConfig;
+    state.rolePreset = cfg.rolePreset;
+    state.enabledProgress = [...cfg.enabledProgress];
+    state.domains = cfg.domains.map(d => ({ ...d }));
+    closeModal('modal-custom');
+    renderWorkbenchDrawer();
+    showToast(`已保存工作台定制配置（角色：${state.rolePreset}）`, 'success');
+  }
+
+  function openDocModal() {
+    state.todoOpen = false;
+    state.docModalTab = 'rmp';
+    switchDocModalTab('rmp');
+    document.getElementById('rmp-search-input').value = '';
+    renderRmpDocList();
+    document.getElementById('modal-doc').classList.add('show');
+  }
+
+  function switchDocModalTab(tab) {
+    state.docModalTab = tab;
+    document.getElementById('doc-tab-rmp').classList.toggle('active', tab === 'rmp');
+    document.getElementById('doc-tab-local').classList.toggle('active', tab === 'local');
+    document.getElementById('doc-pane-rmp').style.display = tab === 'rmp' ? 'flex' : 'none';
+    document.getElementById('doc-pane-local').style.display = tab === 'local' ? 'flex' : 'none';
+    document.getElementById('btn-confirm-rmp').style.display = tab === 'rmp' ? 'inline-flex' : 'none';
+  }
+
+  function renderRmpDocList() {
+    const q = (document.getElementById('rmp-search-input').value || '').trim().toLowerCase();
+    const list = state.rmpDocs.filter(d => !q || d.name.toLowerCase().includes(q));
+    if (list.length && !list.some(d => d.id === state.selectedRmpId)) {
+      state.selectedRmpId = list[0].id;
+    }
+    document.getElementById('rmp-doc-list').innerHTML = list.map(d => `
+      <div class="doc-row ${state.selectedRmpId === d.id ? 'selected' : ''}" onclick="state.selectedRmpId='${d.id}';renderRmpDocList()">
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary);">${esc(d.name)}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">需求管理平台 · ${esc(d.sizeText)} · 更新于 ${esc(d.updated)}</div>
+        </div>
+        <span class="tag tag-blue">${esc(d.status)}</span>
+      </div>
+    `).join('') || '<div style="text-align:center;padding:18px;font-size:12px;color:var(--text-light);">未找到匹配草稿文档</div>';
+  }
+
+  function confirmSelectRmpDoc() {
+    const doc = state.rmpDocs.find(d => d.id === state.selectedRmpId);
+    if (!doc) { showToast('请选择一份需求管理平台文档', 'warn'); return; }
+    closeModal('modal-doc');
+    mountDocAndPrompt({
+      id: 'att_' + Date.now(),
+      docId: doc.id,
+      name: doc.name,
+      sizeText: doc.sizeText,
+      source: '需求管理平台'
+    }, 'rmp');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  /* ==================== 12. 启动初始化 ==================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    renderAll();
+  });
+</script>
+</body>
+</html>

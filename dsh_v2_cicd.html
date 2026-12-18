@@ -2369,6 +2369,7 @@
     .log-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
     .log-title { font-size:11.5px; font-weight:600; color:var(--text-secondary); }
     .log-box {
+      position:relative;
       background:#0F172A; color:#CBD5E1; border-radius:9px; padding:9px 10px;
       font-family:var(--font-mono); font-size:10.5px; line-height:1.7; max-height:250px; overflow:auto;
     }
@@ -2396,6 +2397,106 @@
     .log-more:hover { border-color:var(--dsh-blue-border); color:var(--dsh-blue); }
     .log-end { text-align:center; font-size:10px; color:var(--text-light); padding:8px 0 2px; }
     .cd-env { background:var(--purple-soft); border:1px solid var(--purple-border); color:var(--purple); }
+    .cd-tree { display:flex; flex-direction:column; gap:6px; }
+    .cd-sub {
+      border:1px solid var(--border-default); border-radius:10px; background:#FFFFFF;
+    }
+    .cd-sub-hd {
+      display:flex; align-items:center; gap:7px; padding:8px 10px; cursor:pointer; transition:background .13s;
+    }
+    .cd-sub-hd:hover { background:var(--wb-bg); }
+    .cd-sub-hd.sel { background:var(--dsh-blue-soft); }
+    .cd-caret { width:12px; color:var(--text-light); font-size:10px; flex-shrink:0; }
+    .cd-sub-name { flex:1; min-width:0; font-size:12px; font-weight:600; color:var(--text-primary); }
+    .cd-sub-meta { font-size:10px; color:var(--text-muted); font-family:var(--font-mono); flex-shrink:0; }
+    .cd-sub-body { border-top:1px solid var(--border-soft); padding:6px 8px 8px; background:var(--wb-bg); }
+    .cd-grp { margin-bottom:5px; }
+    .cd-grp-hd {
+      display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:8px; cursor:pointer;
+      background:#FFFFFF; border:1px solid var(--border-soft); transition:all .13s;
+    }
+    .cd-grp-hd:hover { border-color:var(--dsh-blue-border); }
+    .cd-grp-name { flex:1; font-size:11.5px; font-weight:600; color:var(--text-secondary); }
+    .cd-grp-meta { font-size:10px; color:var(--text-muted); font-family:var(--font-mono); }
+    .cd-srv {
+      display:flex; align-items:center; gap:7px; padding:5px 9px; margin:4px 0 0 14px;
+      border-radius:7px; background:#FFFFFF; border:1px solid var(--border-soft); cursor:pointer; transition:all .13s;
+    }
+    .cd-srv:hover { border-color:var(--dsh-blue-border); }
+    .cd-srv.sel { border-color:var(--dsh-blue-border); background:var(--dsh-blue-soft); }
+    .cd-srv-name { flex:1; min-width:0; font-family:var(--font-mono); font-size:11px; color:var(--text-primary); }
+    .cd-srv-meta { font-size:10px; color:var(--text-muted); font-family:var(--font-mono); flex-shrink:0; }
+    .cd-sub-strip { display:flex; gap:3px; margin-top:6px; }
+    .cd-sub-strip i { height:4px; flex:1; border-radius:99px; background:var(--border-default); }
+    .cd-sub-strip i.ok { background:var(--green); }
+    .cd-sub-strip i.err { background:var(--red); }
+    .cd-sub-strip i.run { background:var(--dsh-blue); }
+    .cd-count { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); }
+    .cd-srv { position:relative; }
+    .cd-srv-tip {
+      position:absolute; left:0; right:0; top:100%; margin-top:4px; z-index:40; display:none;
+      background:#FFFFFF; border:1px solid var(--dsh-blue-border); border-radius:9px; padding:7px 9px;
+      box-shadow:var(--shadow-popover); text-align:left;
+    }
+    .cd-srv:hover .cd-srv-tip { display:block; }
+    .cd-tip-hd { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10px; color:var(--text-muted); margin-bottom:5px; }
+    .cd-tip-step { display:flex; align-items:center; gap:6px; font-size:11px; padding:2.5px 0; color:var(--text-secondary); }
+    .cd-tip-step .nm { flex:1; }
+    .cd-tip-step .en { font-family:var(--font-mono); font-size:9.5px; color:var(--text-light); }
+    .cd-tip-step .du { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); }
+    .cd-steps-hint { font-size:9.5px; color:var(--text-light); }
+    .cd-grp-hd { cursor:pointer; }
+    .cd-grp-hd:hover { border-color:var(--dsh-blue-border); }
+    .cd-grp-caret { width:12px; color:var(--text-light); font-size:10px; flex-shrink:0; }
+    .cd-srv { align-items:flex-start; padding:7px 9px; }
+    .cd-srv-main { flex:1; min-width:0; }
+    .cd-srv-line1 { display:flex; align-items:center; gap:7px; }
+    .cd-srv-line2 { font-size:9.5px; color:var(--text-light); margin-top:3px; font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cd-step-btn {
+      width:21px; height:21px; border-radius:6px; border:1px solid var(--border-default); background:#FFFFFF;
+      color:var(--text-muted); cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+      font-size:11px; flex-shrink:0; line-height:1; position:static;
+    }
+    .cd-step-btn:hover { border-color:var(--dsh-blue-border); color:var(--dsh-blue); background:var(--dsh-blue-soft); }
+    .cd-flow {
+      position:absolute; left:0; right:0; top:100%; margin-top:6px; z-index:45; display:none;
+      min-width:300px;
+      background:#FFFFFF; border:1px solid var(--dsh-blue-border); border-radius:10px; padding:9px 9px 10px;
+      box-shadow:var(--shadow-popover);
+    }
+    .cd-step-btn:hover .cd-flow { display:block; }
+    .cd-flow-title { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10px; color:var(--text-muted); margin-bottom:8px; }
+    .cd-flow-title b { color:var(--text-secondary); font-weight:600; }
+    .cd-flow-track { display:flex; align-items:stretch; gap:0; overflow-x:auto; padding-bottom:2px; }
+    .cd-flow-step {
+      flex:1 1 0; min-width:52px; background:var(--wb-bg); border:1px solid var(--border-soft); border-radius:8px;
+      padding:6px 3px; text-align:center;
+    }
+    .cd-flow-step .ico { width:15px; height:15px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center; color:#FFFFFF; font-size:8px; font-weight:700; }
+    .cd-flow-step .nm { font-size:9.5px; margin-top:4px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cd-flow-step .du { font-family:var(--font-mono); font-size:9px; color:var(--text-muted); margin-top:1px; }
+    .cd-flow-step.err { border-color:var(--red-border); background:var(--red-soft); }
+    .cd-flow-step.err .nm { color:var(--red); font-weight:700; }
+    .cd-flow-step.skip { opacity:.55; }
+    .cd-flow-arrow { flex-shrink:0; width:11px; display:flex; align-items:center; justify-content:center; color:var(--text-light); font-size:11px; }
+    .cd-flow-err { margin-top:8px; font-size:10px; color:var(--red); background:var(--red-soft); border:1px solid var(--red-border); border-radius:7px; padding:5px 7px; line-height:1.5; }
+    .cd-locate { font-size:10px; color:var(--red); border:1px solid var(--red-border); background:var(--red-soft); border-radius:99px; padding:1px 7px; cursor:pointer; flex-shrink:0; }
+    .cd-locate:hover { background:#FBDCDC; }
+    .cd-srv.flow-open .cd-flow { display:block; }
+    .cd-srv.flow-pinned { border-color:var(--dsh-blue-border); }
+    .cd-srv.flow-pinned .cd-step-btn { background:var(--dsh-blue-soft); border-color:var(--dsh-blue-border); color:var(--dsh-blue); }
+    .cd-flow-step { cursor:pointer; transition:all .12s; }
+    .cd-flow-step:hover { border-color:var(--dsh-blue-border); background:var(--dsh-blue-soft); }
+    .cd-flow-step.focus { border-color:var(--dsh-blue-border); background:var(--dsh-blue-soft); box-shadow:0 0 0 1px var(--dsh-blue-border); }
+    .cd-flow-step .en { display:block; font-family:var(--font-mono); font-size:8.5px; color:var(--text-light); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .cd-kind { font-size:9px; padding:1px 5px; border-radius:99px; border:1px solid var(--purple-border); background:var(--purple-soft); color:var(--purple); flex-shrink:0; }
+    .cd-srv-pod { font-family:var(--font-mono); font-size:11px; color:var(--text-primary); }
+    .cd-flow-hint { font-size:9.5px; color:var(--text-light); margin-top:7px; }    .cicd-step-note { font-size:10.5px; color:var(--dsh-blue); background:var(--dsh-blue-soft); border:1px solid var(--dsh-blue-border); border-radius:7px; padding:4px 8px; margin-bottom:6px; }
+
+
+    .cd-srv-ip { font-family:var(--font-mono); font-size:11px; color:var(--text-primary); }
+
+
 
   </style>
 </head>
@@ -2844,6 +2945,13 @@
     cicdId: null,                // 当前查看的构建号 / 部署单号
     cicdNode: null,              // 当前查看的节点名
     cicdLogShown: 0,             // 日志已加载行数（滚动翻页用）
+    cicdOpenSub: null,           // CD：展开的子部署任务 id
+    cicdOpenGroup: null,         // CD：展开的分组名
+    cicdSelKey: null,            // CD：选中的服务器（子任务/分组/服务器）
+    cicdClosedGroups: {},        // CD：已折叠的分组（默认全部展开）
+    cicdAutoScroll: false,       // CD：选中失败实例后自动定位到出错步骤
+    cicdFlowKey: null,           // CD：被固定展开的步骤面板
+    cicdStepFocus: null,         // CD：日志聚焦的步骤 { key, idx, name }
 
     // ===== CI 平台：企业 CI（与 CD 分属不同平台，接口与字段各自独立） =====
     ciPipelines: [
@@ -2893,37 +3001,78 @@
         ] }
     ],
 
-    // ===== CD 平台：DOP 交付（部署单，独立接口与字段） =====
+    // ===== CD 平台：DOP 交付（部署任务 → 子部署任务 → 分组 → 服务器实例） =====
     cdPipelines: [
       { id: 'DEP-2026-0871', app: '对公理财平台 v2.9.0-rc2', env: '预发布环境', batch: '灰度批次 1 · 20% 流量',
         artifact: 'a3f91c2', title: '灰度批次 1 · 20% 流量', status: 'success', duration: '4m 38s',
         startedAt: '今天 10:55', trigger: '示例用户2',
-        nodes: [
-          { name: '制品拉取', status: 'success', duration: '21s', logLines: 38 },
-          { name: '部署脚本执行', status: 'success', duration: '1m 44s', logLines: 152 },
-          { name: '数据库变更', status: 'success', duration: '48s', logLines: 86 },
-          { name: '健康检查', status: 'success', duration: '1m 05s', logLines: 104 },
-          { name: '流量切换', status: 'success', duration: '40s', logLines: 62 }
+        subTasks: [
+          { id: 'ST-1', name: '批次一 · 预发布校验', status: 'success', duration: '0m 42s', startedAt: '今天 10:55', logLines: 96,
+            groups: [
+              { name: '分组一', status: 'success', duration: '22s', servers: [
+                { name: 'srv-app-01', kind: 'vm', ip: '10.20.31.107', status: 'success', duration: '9s', logLines: 44, host: 'srv-app-01', zone: '可用区 A', os: 'Linux 5.10', startedAt: '10:42:13' },
+                { name: 'srv-app-02', kind: 'vm', ip: '10.20.31.114', status: 'success', duration: '10s', logLines: 41, host: 'srv-app-02', zone: '可用区 B', os: 'Linux 5.10', startedAt: '10:44:26' } ] },
+              { name: '分组二', status: 'success', duration: '18s', servers: [
+                { name: 'srv-app-03', kind: 'vm', ip: '10.20.31.121', status: 'success', duration: '8s', logLines: 39, host: 'srv-app-03', zone: '可用区 A', os: 'Linux 5.10', startedAt: '10:46:39' },
+                { name: 'srv-app-04', kind: 'vm', ip: '10.20.31.128', status: 'success', duration: '9s', logLines: 38, host: 'srv-app-04', zone: '可用区 B', os: 'Linux 5.10', startedAt: '10:48:52' } ] } ] },
+          { id: 'ST-2', name: '批次二 · 灰度 20% 流量', status: 'success', duration: '2m 11s', startedAt: '今天 10:57', logLines: 148,
+            groups: [
+              { name: '分组一', status: 'success', duration: '1m 02s', servers: [
+                { name: 'srv-app-05', kind: 'vm', ip: '10.20.31.135', status: 'success', duration: '14s', logLines: 52, host: 'srv-app-05', zone: '可用区 A', os: 'Linux 5.10', startedAt: '10:50:05' },
+                { name: 'srv-app-06', kind: 'vm', ip: '10.20.31.142', status: 'success', duration: '15s', logLines: 50, host: 'srv-app-06', zone: '可用区 B', os: 'Linux 5.10', startedAt: '10:52:18' } ] },
+              { name: '分组二', status: 'success', duration: '1m 05s', servers: [
+                { name: 'srv-app-07', kind: 'vm', ip: '10.20.31.149', status: 'success', duration: '16s', logLines: 49, host: 'srv-app-07', zone: '可用区 A', os: 'Linux 5.10', startedAt: '10:54:31' },
+                { name: 'srv-app-08', kind: 'vm', ip: '10.20.31.156', status: 'success', duration: '16s', logLines: 47, host: 'srv-app-08', zone: '可用区 B', os: 'Linux 5.10', startedAt: '10:56:44' } ] } ] },
+          { id: 'ST-3', name: '批次三 · 容器云滚动更新', status: 'success', duration: '1m 12s', startedAt: '今天 10:59', logLines: 132,
+            groups: [
+              { name: '分组一 · core-banking', status: 'success', duration: '38s', servers: [
+                { name: 'web-7d9f8c-x2k1p', kind: 'pod', pod: 'web-7d9f8c-x2k1p', ns: 'core-banking', replica: '1/4', image: 'app:2.9.0-rc2', restarts: 0, status: 'success', duration: '11s', logLines: 46 },
+                { name: 'web-7d9f8c-h7m2q', kind: 'pod', pod: 'web-7d9f8c-h7m2q', ns: 'core-banking', replica: '2/4', image: 'app:2.9.0-rc2', restarts: 0, status: 'success', duration: '12s', logLines: 44 } ] },
+              { name: '分组二 · core-banking', status: 'success', duration: '31s', servers: [
+                { name: 'web-5b3c9d-p9w4z', kind: 'pod', pod: 'web-5b3c9d-p9w4z', ns: 'core-banking', replica: '3/4', image: 'app:2.9.0-rc2', restarts: 0, status: 'success', duration: '15s', logLines: 42 },
+                { name: 'web-5b3c9d-t6k8v', kind: 'pod', pod: 'web-5b3c9d-t6k8v', ns: 'core-banking', replica: '4/4', image: 'app:2.9.0-rc2', restarts: 1, status: 'success', duration: '16s', logLines: 40 } ] } ] }
         ] },
       { id: 'DEP-2026-0870', app: '对公理财平台 v2.9.0', env: '生产环境', batch: '全量发布 · 理财业务分队',
         artifact: 'c04d9a1', title: '全量发布 · 理财业务分队', status: 'failed', duration: '2m 16s',
         startedAt: '今天 09:26', trigger: '示例用户1',
-        nodes: [
-          { name: '制品拉取', status: 'success', duration: '19s', logLines: 36 },
-          { name: '部署脚本执行', status: 'failed', duration: '1m 12s', logLines: 198 },
-          { name: '数据库变更', status: 'skipped', duration: '-', logLines: 12 },
-          { name: '健康检查', status: 'skipped', duration: '-', logLines: 12 },
-          { name: '流量切换', status: 'skipped', duration: '-', logLines: 12 }
+        subTasks: [
+          { id: 'ST-1', name: '批次一 · 生产预检', status: 'success', duration: '0m 38s', startedAt: '今天 09:26', logLines: 88,
+            groups: [
+              { name: '分组一', status: 'success', duration: '20s', servers: [
+                { name: 'srv-core-01', kind: 'vm', ip: '10.24.8.107', status: 'success', duration: '9s', logLines: 42, host: 'srv-core-01', zone: '核心区 A', os: 'Linux 5.10', startedAt: '10:42:13' },
+                { name: 'srv-core-02', kind: 'vm', ip: '10.24.8.114', status: 'success', duration: '10s', logLines: 40, host: 'srv-core-02', zone: '核心区 B', os: 'Linux 5.10', startedAt: '10:44:26' } ] },
+              { name: '分组二', status: 'success', duration: '17s', servers: [
+                { name: 'srv-core-03', kind: 'vm', ip: '10.24.8.121', status: 'success', duration: '8s', logLines: 38, host: 'srv-core-03', zone: '核心区 A', os: 'Linux 5.10', startedAt: '10:46:39' },
+                { name: 'srv-core-04', kind: 'vm', ip: '10.24.8.128', status: 'success', duration: '8s', logLines: 37, host: 'srv-core-04', zone: '核心区 B', os: 'Linux 5.10', startedAt: '10:48:52' } ] } ] },
+          { id: 'ST-2', name: '批次二 · 生产灰度 50%', status: 'failed', duration: '1m 24s', startedAt: '今天 09:28', logLines: 186,
+            groups: [
+              { name: '分组一', status: 'success', duration: '31s', servers: [
+                { name: 'srv-core-05', kind: 'vm', ip: '10.24.8.135', status: 'success', duration: '12s', logLines: 54, host: 'srv-core-05', zone: '核心区 A', os: 'Linux 5.10', startedAt: '10:50:05' },
+                { name: 'srv-core-06', kind: 'vm', ip: '10.24.8.142', status: 'success', duration: '11s', logLines: 50, host: 'srv-core-06', zone: '核心区 B', os: 'Linux 5.10', startedAt: '10:52:18' } ] },
+              { name: '分组二', status: 'failed', duration: '42s', servers: [
+                { name: 'srv-core-07', kind: 'vm', ip: '10.24.8.149', status: 'success', duration: '13s', logLines: 48, host: 'srv-core-07', zone: '核心区 A', os: 'Linux 5.10', startedAt: '10:54:31' },
+                { name: 'srv-core-08', kind: 'vm', ip: '10.24.8.156', status: 'failed', duration: '22s', logLines: 132, host: 'srv-core-08', zone: '核心区 B', os: 'Linux 5.10', startedAt: '10:56:44' },
+                { name: 'srv-core-09', kind: 'vm', ip: '10.24.8.163', status: 'skipped', duration: '-', logLines: 12, host: 'srv-core-09', zone: '核心区 A', os: 'Linux 5.10', startedAt: '10:40:57' },
+                { name: 'srv-core-10', kind: 'vm', ip: '10.24.8.170', status: 'skipped', duration: '-', logLines: 12, host: 'srv-core-10', zone: '核心区 B', os: 'Linux 5.10', startedAt: '10:42:10' } ] } ] },
+          { id: 'ST-3', name: '批次三 · 全量放开', status: 'skipped', duration: '-', startedAt: '-', logLines: 12,
+            groups: [
+              { name: '分组一', status: 'skipped', duration: '-', servers: [
+                { name: 'srv-core-11', kind: 'vm', ip: '10.24.8.177', status: 'skipped', duration: '-', logLines: 12, host: 'srv-core-11', zone: '核心区 A', os: 'Linux 5.10', startedAt: '10:44:23' },
+                { name: 'srv-core-12', kind: 'vm', ip: '10.24.8.184', status: 'skipped', duration: '-', logLines: 12, host: 'srv-core-12', zone: '核心区 B', os: 'Linux 5.10', startedAt: '10:46:36' } ] } ] }
         ] },
       { id: 'DEP-2026-0868', app: '手机银行 v2.8.6', env: '集成环境', batch: '集成回归部署',
         artifact: '9f8e5b2', title: '集成回归部署', status: 'success', duration: '3m 02s',
         startedAt: '昨天 21:40', trigger: '示例用户3',
-        nodes: [
-          { name: '制品拉取', status: 'success', duration: '17s', logLines: 35 },
-          { name: '部署脚本执行', status: 'success', duration: '1m 06s', logLines: 141 },
-          { name: '数据库变更', status: 'success', duration: '32s', logLines: 78 },
-          { name: '健康检查', status: 'success', duration: '42s', logLines: 96 },
-          { name: '流量切换', status: 'success', duration: '25s', logLines: 58 }
+        subTasks: [
+          { id: 'ST-1', name: '批次一 · 集成环境', status: 'success', duration: '2m 48s', startedAt: '昨天 21:40', logLines: 172,
+            groups: [
+              { name: '分组一', status: 'success', duration: '1m 22s', servers: [
+                { name: 'srv-it-01', kind: 'vm', ip: '10.18.5.107', status: 'success', duration: '20s', logLines: 46, host: 'srv-it-01', zone: '集成区 A', os: 'Linux 5.15', startedAt: '10:42:13' },
+                { name: 'srv-it-02', kind: 'vm', ip: '10.18.5.114', status: 'success', duration: '21s', logLines: 44, host: 'srv-it-02', zone: '集成区 A', os: 'Linux 5.15', startedAt: '10:44:26' },
+                { name: 'srv-it-03', kind: 'vm', ip: '10.18.5.121', status: 'success', duration: '22s', logLines: 45, host: 'srv-it-03', zone: '集成区 A', os: 'Linux 5.15', startedAt: '10:46:39' } ] },
+              { name: '分组二', status: 'success', duration: '1m 20s', servers: [
+                { name: 'srv-it-04', kind: 'vm', ip: '10.18.5.128', status: 'success', duration: '19s', logLines: 43, host: 'srv-it-04', zone: '集成区 A', os: 'Linux 5.15', startedAt: '10:48:52' },
+                { name: 'srv-it-05', kind: 'vm', ip: '10.18.5.135', status: 'success', duration: '20s', logLines: 42, host: 'srv-it-05', zone: '集成区 A', os: 'Linux 5.15', startedAt: '10:50:05' } ] } ] }
         ] }
     ],
 
@@ -3622,6 +3771,10 @@
       state.activeDomain = visDomains[0].key;
     }
 
+    const prevBody = inner.querySelector('.wb-body');
+    const prevScroll = prevBody ? prevBody.scrollTop : 0;
+    const prevLogBox = inner.querySelector('#cicd-log-box');
+    const prevLogScroll = prevLogBox ? prevLogBox.scrollTop : 0;
     inner.innerHTML = `
       <!-- 1. 工作台顶栏：待办[N]▾ + 分队下拉 | ⚙定制 + × -->
       <div class="wb-topbar">
@@ -3708,6 +3861,10 @@
         ${buildDomainTabHTML(state.activeDomain)}
       </div>
     `;
+    const newBody = inner.querySelector('.wb-body');
+    if (newBody && prevScroll) newBody.scrollTop = prevScroll;
+    const newLogBox = inner.querySelector('#cicd-log-box');
+    if (newLogBox && prevLogScroll) newLogBox.scrollTop = prevLogScroll;
     bindCicdLogScroll();
   }
 
@@ -3963,10 +4120,27 @@
   const CICD_STATUS_CLS = { success: 'st-ok', failed: 'st-err', running: 'st-run', skipped: 'st-cancel', canceled: 'st-cancel' };
   const CICD_LOG_CHUNK = 60;
 
-  // CI 与 CD 分属不同平台：平台名、外链域名、字段口径各自独立
   const CICD_PLATFORM = {
     ci: { name: '企业 CI 平台', short: 'CI', host: 'https://ci.corp.example', api: 'ci' },
     cd: { name: 'DOP 交付平台', short: 'CD', host: 'https://devops.corp.example', api: 'cd' }
+  };
+
+  // 部署目标类型：虚拟机（有 IP） / 容器实例（无 IP）
+  const CICD_STEPS = {
+    vm: [
+      { name: '下载部署包', en: 'download', duration: '8s' },
+      { name: '备份配置', en: 'backup', duration: '3s' },
+      { name: '停止服务', en: 'stop', duration: '6s' },
+      { name: '启动服务', en: 'start', duration: '7s' },
+      { name: '健康检查', en: 'healthcheck', duration: '11s' }
+    ],
+    pod: [
+      { name: '拉取镜像', en: 'image pull', duration: '12s' },
+      { name: '应用清单', en: 'apply manifest', duration: '4s' },
+      { name: '滚动更新', en: 'rollout', duration: '18s' },
+      { name: '就绪探针', en: 'readiness', duration: '9s' },
+      { name: '流量切换', en: 'traffic switch', duration: '5s' }
+    ]
   };
 
   function cicdList(kind) {
@@ -3977,6 +4151,15 @@
     return status === 'success' ? 'st-ok-t' : status === 'failed' ? 'st-err-t' : status === 'running' ? 'st-run-t' : 'st-cancel-t';
   }
 
+  function cicdCount(p) {
+    let servers = 0, groups = 0;
+    (p.subTasks || []).forEach(st => {
+      groups += (st.groups || []).length;
+      (st.groups || []).forEach(g => { servers += (g.servers || []).length; });
+    });
+    return { sub: (p.subTasks || []).length, groups: groups, servers: servers };
+  }
+
   function setCicdTab(kind) {
     state.cicdSubTab = kind;
     state.cicdFilter = 'all';
@@ -3984,6 +4167,12 @@
     state.cicdId = null;
     state.cicdNode = null;
     state.cicdLogShown = 0;
+    state.cicdOpenSub = null;
+    state.cicdSelKey = null;
+    state.cicdClosedGroups = {};
+    state.cicdAutoScroll = false;
+    state.cicdFlowKey = null;
+    state.cicdStepFocus = null;
     renderWorkbenchDrawer();
   }
 
@@ -3996,8 +4185,22 @@
     state.cicdView = 'detail';
     state.cicdId = id;
     const p = cicdList(kind).find(x => x.id === id);
-    state.cicdNode = p && p.nodes.length ? p.nodes[0].name : null;
     state.cicdLogShown = 0;
+    state.cicdClosedGroups = {};
+    state.cicdAutoScroll = false;
+    state.cicdFlowKey = null;
+    state.cicdStepFocus = null;
+    if (kind === 'cd' && p && p.subTasks && p.subTasks.length) {
+      const st = p.subTasks[0];
+      state.cicdNode = null;
+      state.cicdOpenSub = st.id;
+      const g = st.groups && st.groups[0];
+      state.cicdSelKey = (g && g.servers && g.servers.length) ? (st.id + '/' + g.name + '/' + g.servers[0].name) : null;
+    } else {
+      state.cicdNode = p && p.nodes.length ? p.nodes[0].name : null;
+      state.cicdOpenSub = null;
+      state.cicdSelKey = null;
+    }
     renderWorkbenchDrawer();
   }
 
@@ -4006,6 +4209,12 @@
     state.cicdId = null;
     state.cicdNode = null;
     state.cicdLogShown = 0;
+    state.cicdOpenSub = null;
+    state.cicdSelKey = null;
+    state.cicdClosedGroups = {};
+    state.cicdAutoScroll = false;
+    state.cicdFlowKey = null;
+    state.cicdStepFocus = null;
     renderWorkbenchDrawer();
   }
 
@@ -4015,13 +4224,194 @@
     renderWorkbenchDrawer();
   }
 
-  /* 日志全文：按节点确定性生成，滚动到底部继续加载下一段 */
+  // ===== CD 三级结构交互 =====
+  function toggleCdSub(subId) {
+    state.cicdOpenSub = (state.cicdOpenSub === subId) ? null : subId;
+    state.cicdLogShown = 0;
+    renderWorkbenchDrawer();
+  }
+
+  function toggleCdGroup(subId, groupName) {
+    const key = subId + '|' + groupName;
+    if (state.cicdClosedGroups[key]) delete state.cicdClosedGroups[key];
+    else state.cicdClosedGroups[key] = true;
+    renderWorkbenchDrawer();
+  }
+
+  function selectCdServer(subId, groupName, srvName) {
+    state.cicdFlowKey = null;
+    state.cicdOpenSub = subId;
+    state.cicdSelKey = subId + '/' + groupName + '/' + srvName;
+    state.cicdLogShown = 0;
+    state.cicdStepFocus = null;
+    const p = cicdList('cd').find(x => x.id === state.cicdId);
+    const srv = p ? cicdCdFindServer(p, state.cicdSelKey) : null;
+    state.cicdAutoScroll = !!(srv && srv.status === 'failed');
+    renderWorkbenchDrawer();
+  }
+
+  function cicdCdFindServer(p, key) {
+    const subs = p.subTasks || [];
+    for (let i = 0; i < subs.length; i++) {
+      const st = subs[i];
+      const gs = st.groups || [];
+      for (let j = 0; j < gs.length; j++) {
+        const g = gs[j];
+        const ss = g.servers || [];
+        for (let k = 0; k < ss.length; k++) {
+          if (st.id + '/' + g.name + '/' + ss[k].name === key) return ss[k];
+        }
+      }
+    }
+    return null;
+  }
+
+  function locateCdFailure(subId) {
+    const p = cicdList('cd').find(x => x.id === state.cicdId);
+    if (!p) return;
+    const st = (p.subTasks || []).find(x => x.id === subId);
+    if (!st) return;
+    for (let j = 0; j < (st.groups || []).length; j++) {
+      const g = st.groups[j];
+      for (let k = 0; k < (g.servers || []).length; k++) {
+        const s = g.servers[k];
+        if (s.status === 'failed') {
+          state.cicdOpenSub = subId;
+          state.cicdSelKey = subId + '/' + g.name + '/' + s.name;
+          state.cicdLogShown = 0;
+          state.cicdAutoScroll = true;
+          state.cicdFlowKey = null;
+          state.cicdStepFocus = null;
+          renderWorkbenchDrawer();
+          return;
+        }
+      }
+    }
+  }
+
+  /* 步骤面板：仅由图标点击固定展开（点击其他行或再次点击图标收起） */
+  function cicdToggleFlow(el, key) {
+    if (!el) return;
+    const pinned = state.cicdFlowKey === key;
+    state.cicdFlowKey = pinned ? null : key;
+    const row = el.closest ? el.closest('.cd-srv') : null;
+    if (row) {
+      row.classList.toggle('flow-pinned', !pinned);
+      row.classList.toggle('flow-open', !pinned);
+    }
+  }
+
+  /* 点击流水线中的某一步：日志定位到该步骤 */
+  function cicdFocusStep(key, idx, name) {
+    state.cicdStepFocus = { key: key, idx: idx, name: name };
+    renderWorkbenchDrawer();
+  }
+
+  function cicdServerSteps(srv) {
+    const kind = srv.kind === 'pod' ? 'pod' : 'vm';
+    const base = CICD_STEPS[kind];
+    if (srv.status === 'skipped') {
+      return base.map(s => ({ name: s.name, en: s.en, duration: '-', status: 'skipped' }));
+    }
+    if (srv.status === 'failed') {
+      const failIdx = kind === 'pod' ? 3 : 4;
+      return base.map((s, i) => ({
+        name: s.name, en: s.en,
+        duration: i === failIdx ? (kind === 'pod' ? '45s' : '30s') : s.duration,
+        status: i === failIdx ? 'failed' : 'success'
+      }));
+    }
+    if (srv.status === 'running') {
+      return base.map((s, i) => ({ name: s.name, en: s.en, duration: i === 2 ? '…' : s.duration, status: i <= 1 ? 'success' : 'running' }));
+    }
+    return base.map(s => ({ name: s.name, en: s.en, duration: s.duration, status: 'success' }));
+  }
+
+  function cicdTargetLabel(srv) {
+    return srv.kind === 'pod' ? (srv.pod || srv.name) : (srv.ip || srv.name);
+  }
+
+  /* 流水线式步骤面板（可点击） */
+  function cdFlowHTML(srv, key) {
+    const steps = cicdServerSteps(srv);
+    const failed = steps.find(s => s.status === 'failed');
+    const focus = state.cicdStepFocus && state.cicdStepFocus.key === key ? state.cicdStepFocus.idx : -1;
+    const track = steps.map((s, i) => {
+      const cls = s.status === 'failed' ? ' err' : s.status === 'skipped' ? ' skip' : '';
+      const ico = s.status === 'success' ? '✓' : s.status === 'failed' ? '✕' : s.status === 'running' ? '…' : '–';
+      const arrow = i < steps.length - 1 ? '<span class="cd-flow-arrow">›</span>' : '';
+      const isFail = s.status === 'failed';
+      return '<div class="cd-flow-step' + cls + (focus === i ? ' focus' : '') + '" title="查看该步骤日志" ' +
+        'onclick="event.stopPropagation();cicdFocusStep(\'' + key + '\',' + i + ',\'' + s.name + '\')">' +
+        '<span class="ico ' + CICD_STATUS_CLS[s.status] + '">' + ico + '</span>' +
+        '<div class="nm">' + esc(s.name) + '</div><div class="du">' + s.duration + '</div>' +
+        '<span class="en">' + esc(s.en) + '</span></div>' + arrow;
+    }).join('');
+    const errBar = failed
+      ? '<div class="cd-flow-err">失败步骤：' + esc(failed.name) + '（' + failed.en + '）· ' + failed.duration +
+        '，' + (srv.kind === 'pod' ? '实例 ' + esc(srv.pod || srv.name) : '实例 ' + esc(srv.ip || srv.name)) + ' 未在窗口内通过</div>'
+      : '';
+    const head = srv.kind === 'pod'
+      ? '<span>部署步骤 · <b>' + esc(srv.pod || srv.name) + '</b></span><span>' + esc(srv.ns || '') + ' · ' + steps.length + ' 步</span>'
+      : '<span>部署步骤 · <b>' + esc(srv.host || srv.name) + '</b></span><span>' + esc(srv.ip || '') + ' · ' + steps.length + ' 步</span>';
+    return '<div class="cd-flow" onclick="event.stopPropagation()"><div class="cd-flow-title">' + head + '</div>' +
+      '<div class="cd-flow-track">' + track + '</div>' + errBar +
+      '<div class="cd-flow-hint">点击任一步骤可让下方日志定位到该步骤 · 再次点击 ≡ 收起</div></div>';
+  }
+
+  function cicdMakeLogs(label, status, total, ctxText, steps) {
+    const fail = status === 'failed';
+    const run = status === 'running';
+    const skip = status === 'skipped';
+    const list = steps || CICD_STEPS.vm;
+    const failIdx = fail ? (list.length - 1) : -1;
+    let failAt = Math.floor((total - 3) / list.length) * list.length + Math.max(0, failIdx);
+    if (failAt > total - 3) failAt -= list.length;
+    const lines = [];
+    for (let i = 0; i < total; i++) {
+      const sec = 10 * 3600 + 42 * 60 + i * (3 + (i % 5));
+      const hh = String(Math.floor(sec / 3600) % 24).padStart(2, '0');
+      const mm = String(Math.floor(sec / 60) % 60).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      const ts = '2026-12-17 ' + hh + ':' + mm + ':' + ss;
+      const st = list[i % list.length];
+      let lvl = 'INFO';
+      let msg = '';
+      if (skip) {
+        lvl = i === 0 ? 'INFO' : 'DEBUG';
+        msg = i === 0 ? '前置分组未通过，本实例跳过部署' : 'skipped by upstream group failure';
+      } else if (i === 0) {
+        msg = '开始部署对象：' + label;
+      } else if (i === 1) {
+        msg = ctxText;
+      } else if (i === 2) {
+        lvl = 'DEBUG';
+        msg = 'runner: linux-' + (i % 2 ? 'x64' : 'arm64') + '-8c · 并发 4 · 缓存命中 ' + (60 + (i * 7) % 40) + '%';
+      } else {
+        msg = '实例 ' + label + ' · ' + st.name + ' ' + (st.en) + ' …';
+      }
+      if (fail && i === failAt) {
+        lvl = 'ERROR';
+        msg = 'ERROR: 部署 ' + label + ' 失败于 ' + st.name + '（' + st.en + '），退出码 1';
+      } else if (fail && i === failAt + 1) {
+        lvl = 'ERROR';
+        msg = 'caused by: HealthCheckTimeout(healthy=2/4, timeout=30s) 未在窗口内通过';
+      } else if (fail && i === failAt + 2) {
+        lvl = 'WARN';
+        msg = '已保留该实例日志与现场快照，等待人工确认';
+      } else if (run && i === total - 1) {
+        msg = '仍在执行中，已输出 ' + total + ' 行…';
+      }
+      lines.push({ ts: ts, lvl: lvl, msg: msg });
+    }
+    return lines;
+  }
+
   function cicdNodeLogs(pipeline, node) {
     const total = node.logLines || 60;
     const fail = node.status === 'failed';
     const run = node.status === 'running';
     const skip = node.status === 'skipped';
-    const kindLabel = state.cicdSubTab === 'cd' ? '部署' : '构建';
     const failAt = Math.floor(total * 0.68);
     const lines = [];
     for (let i = 0; i < total; i++) {
@@ -4036,9 +4426,9 @@
         lvl = i === 0 ? 'INFO' : 'DEBUG';
         msg = i === 0 ? '节点被前置节点阻断，跳过执行' : 'skipped by upstream node failure';
       } else if (i === 0) {
-        msg = '进入节点：' + node.name + '（' + kindLabel + '）';
+        msg = '进入节点：' + node.name + '（构建）';
       } else if (i === 1) {
-        msg = '工作区已就绪，' + (state.cicdSubTab === 'cd' ? '目标环境 ' + pipeline.env + ' · 制品 ' + pipeline.artifact : '分支 ' + pipeline.branch + ' @ ' + pipeline.commit);
+        msg = '工作区已就绪，分支 ' + pipeline.branch + ' @ ' + pipeline.commit;
       } else if (i === 2) {
         lvl = 'DEBUG';
         msg = 'runner: linux-' + (i % 2 ? 'x64' : 'arm64') + '-8c · 并发 4 · 缓存命中 ' + (60 + (i * 7) % 40) + '%';
@@ -4048,8 +4438,6 @@
         if (i % 37 === 0) { lvl = 'WARN'; msg = '用例 ' + cases[i % cases.length] + ' 耗时 ' + (1 + i % 9) + 's，接近阈值'; }
       } else if (node.name.indexOf('健康') >= 0) {
         msg = '探针 ' + (i % 6 + 1) + '/6 · 依赖 ' + ['mysql', 'redis', 'mq', 'gateway', 'iam', 'config'][i % 6] + ' 状态 ' + (i % 17 === 0 ? 'SLOW' : 'OK');
-      } else if (node.name.indexOf('部署') >= 0 || node.name.indexOf('流量') >= 0) {
-        msg = '实例 ' + (i % 4 + 1) + '/4 · ' + ['拉取制品', '执行部署脚本', '校验配置', '预热连接', '摘除旧实例'][i % 5];
       } else if (node.name.indexOf('依赖') >= 0) {
         msg = '下载依赖 ' + ['spring-boot-starter', 'mybatis-plus', 'guava', 'jackson', 'netty'][i % 5] + ':' + (3 + i % 9) + '.x.x';
       } else {
@@ -4072,8 +4460,54 @@
     return lines;
   }
 
+  function cicdCdTarget(p) {
+    const subs = p.subTasks || [];
+    if (state.cicdSelKey) {
+      for (let i = 0; i < subs.length; i++) {
+        const st = subs[i];
+        const gs = st.groups || [];
+        for (let j = 0; j < gs.length; j++) {
+          const g = gs[j];
+          const ss = g.servers || [];
+          for (let k = 0; k < ss.length; k++) {
+            if (st.id + '/' + g.name + '/' + ss[k].name === state.cicdSelKey) {
+              const s = ss[k];
+              const label = cicdTargetLabel(s);
+              return {
+                label: label, status: s.status, type: 'server', kind: s.kind || 'vm',
+                lines: cicdMakeLogs(label, s.status, s.logLines || 40,
+                  '目标环境 ' + p.env + ' · 制品版本 ' + p.artifact + ' · 所属 ' + st.name + ' / ' + g.name,
+                  cicdServerSteps(s))
+              };
+            }
+          }
+        }
+      }
+    }
+    if (state.cicdOpenSub) {
+      const st = subs.find(x => x.id === state.cicdOpenSub);
+      if (st) return { label: st.name, status: st.status, type: 'sub',
+        lines: cicdMakeLogs(st.name, st.status, st.logLines || 90,
+          '所属部署 ' + p.id + ' · 应用 ' + p.app + ' · 环境 ' + p.env) };
+    }
+    const st0 = subs[0];
+    if (st0) return { label: st0.name, status: st0.status, type: 'sub',
+      lines: cicdMakeLogs(st0.name, st0.status, st0.logLines || 90,
+        '所属部署 ' + p.id + ' · 应用 ' + p.app + ' · 环境 ' + p.env) };
+    return { label: '—', status: 'skipped', type: 'sub', lines: cicdMakeLogs('—', 'skipped', 12, '') };
+  }
+
+  function cicdLogTarget() {
+    const kind = state.cicdSubTab;
+    const p = cicdList(kind).find(x => x.id === state.cicdId);
+    if (!p) return { label: '—', lines: [] };
+    if (kind === 'cd') return cicdCdTarget(p);
+    const node = p.nodes.find(n => n.name === state.cicdNode) || p.nodes[0];
+    return { label: node ? node.name : '—', lines: cicdNodeLogs(p, node), status: node ? node.status : 'skipped' };
+  }
+
   function cicdLogLineHTML(l, idx) {
-    return '<div class="log-line"><span class="log-ln">' + (idx + 1) + '</span>' +
+    return '<div class="log-line" data-lvl="' + l.lvl + '"><span class="log-ln">' + (idx + 1) + '</span>' +
       '<span class="log-ts">' + l.ts + '</span>' +
       '<span class="log-lvl log-' + l.lvl + '">' + l.lvl + '</span>' +
       '<span class="log-msg">' + esc(l.msg) + '</span></div>';
@@ -4091,13 +4525,10 @@
       '</div>';
   }
 
-  /* CI 与 CD 卡片字段各自独立 */
-  function cicdPipeCard(p, kind) {
+  function cicdPipeCard(p) {
     const strip = p.nodes.map(n => '<i class="' + (n.status === 'success' ? 'ok' : n.status === 'failed' ? 'err' : n.status === 'running' ? 'run' : '') + '"></i>').join('');
-    const meta = kind === 'ci'
-      ? '<span class="tag tag-gray">' + esc(p.project) + '</span><span class="tag tag-blue">' + esc(p.branch) + '</span><span style="font-family:var(--font-mono)">' + p.commit + '</span>'
-      : '<span class="tag tag-gray">' + esc(p.app) + '</span><span class="tag cd-env">' + esc(p.env) + '</span><span style="font-family:var(--font-mono)">' + p.artifact + '</span>';
-    return '<div class="pipe-card" onclick="openCicdDetail(\'' + kind + '\',\'' + p.id + '\')">' +
+    const meta = '<span class="tag tag-gray">' + esc(p.project) + '</span><span class="tag tag-blue">' + esc(p.branch) + '</span><span style="font-family:var(--font-mono)">' + p.commit + '</span>';
+    return '<div class="pipe-card" onclick="openCicdDetail(\'ci\',\'' + p.id + '\')">' +
       '<div class="pipe-top"><span class="pipe-no">' + p.id + '</span>' +
         '<span class="pipe-meta"><span class="st-dot ' + CICD_STATUS_CLS[p.status] + '"></span>' +
         '<span class="' + cicdStatusTextClass(p.status) + '" style="font-weight:600">' + CICD_STATUS_TEXT[p.status] + '</span>' +
@@ -4107,6 +4538,26 @@
       '<div class="node-strip">' + strip + '</div>' +
       '<div class="pipe-foot"><span>' + esc(p.startedAt) + ' · ' + esc(p.trigger) + ' 触发</span>' +
         '<span>' + p.nodes.length + ' 个节点 ›</span></div>' +
+      '</div>';
+  }
+
+  function cdPipeCard(p) {
+    const c = cicdCount(p);
+    const strip = (p.subTasks || []).map(st => '<i class="' + (st.status === 'success' ? 'ok' : st.status === 'failed' ? 'err' : st.status === 'running' ? 'run' : '') + '"></i>').join('');
+    const pods = (p.subTasks || []).reduce((a, st) => a + (st.groups || []).reduce((b, g) => b + (g.servers || []).filter(x => x.kind === 'pod').length, 0), 0);
+    return '<div class="pipe-card" onclick="openCicdDetail(\'cd\',\'' + p.id + '\')">' +
+      '<div class="pipe-top"><span class="pipe-no">' + p.id + '</span>' +
+        '<span class="pipe-meta"><span class="st-dot ' + CICD_STATUS_CLS[p.status] + '"></span>' +
+        '<span class="' + cicdStatusTextClass(p.status) + '" style="font-weight:600">' + CICD_STATUS_TEXT[p.status] + '</span>' +
+        '<span style="font-family:var(--font-mono)">' + p.duration + '</span></span></div>' +
+      '<div class="pipe-title">' + esc(p.title) + '</div>' +
+      '<div class="pipe-meta"><span class="tag tag-gray">' + esc(p.app) + '</span>' +
+        '<span class="tag cd-env">' + esc(p.env) + '</span>' +
+        '<span style="font-family:var(--font-mono)">' + p.artifact + '</span>' +
+        (pods ? '<span class="cd-kind">容器 ' + pods + '</span>' : '') + '</div>' +
+      '<div class="cd-sub-strip">' + strip + '</div>' +
+      '<div class="pipe-foot"><span>' + esc(p.startedAt) + ' · ' + esc(p.trigger) + ' 触发</span>' +
+        '<span class="cd-count">' + c.sub + ' 子任务 · ' + c.groups + ' 分组 · ' + c.servers + ' 台 ›</span></div>' +
       '</div>';
   }
 
@@ -4127,6 +4578,7 @@
       { k: 'failed', l: '失败', n: count('failed') },
       { k: 'running', l: '运行中', n: count('running') }
     ].map(c => '<button class="cicd-chip ' + (f === c.k ? 'on' : '') + '" onclick="setCicdFilter(\'' + c.k + '\')">' + c.l + '<span class="n">' + c.n + '</span></button>').join('');
+    const cards = shown.map(p => kind === 'cd' ? cdPipeCard(p) : cicdPipeCard(p)).join('');
     return '<div class="cicd-sub">' +
       '<div class="wb-subtabs">' +
         '<button class="wb-subtab ' + (kind === 'ci' ? 'active' : '') + '" onclick="setCicdTab(\'ci\')">CI 持续集成</button>' +
@@ -4137,15 +4589,12 @@
       '<div class="cicd-filters">' + chips +
         '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
       '<div class="cicd-identity"><span class="ico">🛡</span><span>列表由 ' + plat.name + ' 按当前 <b>IAM 身份</b> 过滤后返回；工作台不做仓库级二次筛选，只透传身份。</span></div>' +
-      (shown.length ? shown.map(p => cicdPipeCard(p, kind)).join('') : '<div class="cicd-empty">当前筛选下没有流水线</div>') +
-      '<div class="cicd-note">只读视图：点击任意流水线查看节点与日志全文。不提供重跑、终止、发布与回滚操作。</div>' +
+      (shown.length ? cards : '<div class="cicd-empty">当前筛选下没有流水线</div>') +
+      '<div class="cicd-note">只读视图：点击任意' + (kind === 'cd' ? '部署任务可逐层下钻到子部署任务、分组与服务器实例' : '流水线可查看节点与日志全文') + '。不提供重跑、终止、发布与回滚操作。</div>' +
       '</div>';
   }
 
-  function buildCicdDetailHTML(kind) {
-    const p = cicdList(kind).find(x => x.id === state.cicdId);
-    if (!p) return buildCicdTabHTML();
-    const plat = CICD_PLATFORM[kind];
+  function buildCiDetailHTML(p, plat) {
     const sel = p.nodes.find(n => n.name === state.cicdNode) || p.nodes[0];
     const all = cicdNodeLogs(p, sel);
     const shown = Math.min(state.cicdLogShown || CICD_LOG_CHUNK, all.length);
@@ -4163,11 +4612,8 @@
     const more = shown < all.length
       ? '<button class="log-more" id="cicd-log-more" onclick="loadMoreCicdLogs()">继续加载（还有 ' + (all.length - shown) + ' 行）</button>'
       : '<div class="log-end">— 已显示全部 ' + all.length + ' 行 —</div>';
-    const fields = kind === 'ci'
-      ? [["流水线", p.pipeline], ["项目 / 仓库", p.project], ["分支", p.branch], ["提交版本", p.commit],
-         ["触发人", p.trigger], ["总耗时", p.duration]]
-      : [["应用 / 版本", p.app], ["环境", p.env], ["发布批次", p.batch], ["制品版本", p.artifact],
-         ["触发人", p.trigger], ["总耗时", p.duration]];
+    const fields = [["流水线", p.pipeline], ["项目 / 仓库", p.project], ["分支", p.branch], ["提交版本", p.commit],
+                   ["触发人", p.trigger], ["总耗时", p.duration]];
     const fieldHtml = fields.map(f => '<div class="det-field"><div class="k">' + f[0] + '</div><div class="v">' + esc(f[1]) + '</div></div>').join('');
     return '<div class="cicd-sub">' +
       '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button>' +
@@ -4183,22 +4629,117 @@
         '<span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span></div>' +
       '<div class="log-box" id="cicd-log-box">' + logHtml + '</div>' + more +
       '<div class="entity-actions">' +
-        '<button class="btn-sm primary" onclick="triggerAction(\'' + (kind === 'ci' ? 'cicd_ci_analysis' : 'cicd_cd_analysis') + '\',{id:\'' + p.id + '\'})">' + (kind === 'ci' ? '发起构建失败排查' : '发起部署失败排查') + '</button>' +
+        '<button class="btn-sm primary" onclick="triggerAction(\'cicd_ci_analysis\',{id:\'' + p.id + '\'})">发起构建失败排查</button>' +
         '<button class="btn-sm" onclick="triggerAction(\'cicd_log_explain\',{id:\'' + p.id + '\'})">解释日志</button>' +
-        '<button class="btn-sso-link" onclick="triggerSsoJump(\'' + (kind === 'ci' ? '流水线详情' : '部署详情') + '\',\'' + plat.host + '/' + plat.api + '/' + p.id + '\')">平台 ↗</button>' +
+        '<button class="btn-sso-link" onclick="triggerSsoJump(\'流水线详情\',\'' + plat.host + '/' + plat.api + '/' + p.id + '\')">平台 ↗</button>' +
       '</div>' +
       '<div class="cicd-note">节点与日志来自 ' + plat.name + ' 只读接口；「排查」「解释」只把上下文填入对话草稿箱，不自动发送，也不执行重跑、终止、发布与回滚。</div>' +
       '</div>';
   }
 
-  /* 日志滚动翻页：滚动到底部自动续载，无需整页重绘 */
-  function loadMoreCicdLogs() {
-    const kind = state.cicdSubTab;
+  function buildCdDetailHTML(p, plat) {
+    const target = cicdCdTarget(p);
+    const all = target.lines || [];
+    let shown = Math.min(state.cicdLogShown || CICD_LOG_CHUNK, all.length);
+    if (state.cicdAutoScroll && target.status === 'failed') {
+      const errAt = Math.floor(all.length * 0.66) + 3;
+      shown = Math.min(all.length, Math.max(shown, errAt));
+    }
+    state.cicdLogShown = shown;
+    const c = cicdCount(p);
+    const tree = (p.subTasks || []).map(st => {
+      const open = state.cicdOpenSub === st.id;
+      const hasFail = (st.groups || []).some(g => (g.servers || []).some(s => s.status === 'failed'));
+      const groups = (st.groups || []).map(g => {
+        const gkey = st.id + '|' + g.name;
+        const gOpen = !state.cicdClosedGroups[gkey];
+        const servers = (g.servers || []).map(s => {
+          const key = st.id + '/' + g.name + '/' + s.name;
+          const sel = state.cicdSelKey === key;
+          const pinned = state.cicdFlowKey === key;
+          const ico = s.status === 'success' ? '✓' : s.status === 'failed' ? '✕' : s.status === 'running' ? '…' : '–';
+          const isPod = s.kind === 'pod';
+          const primary = isPod
+            ? '<span class="cd-srv-pod">' + esc(s.pod || s.name) + '</span><span class="cd-kind">容器</span>'
+            : '<span class="cd-srv-ip">' + esc(s.ip || s.name) + '</span>';
+          const secondary = isPod
+            ? esc(s.ns || '-') + ' · 副本 ' + esc(s.replica || '-') + ' · 镜像 ' + esc(s.image || '-') +
+              ' · 重启 ' + (s.restarts || 0) + ' 次 · ' + s.logLines + ' 行'
+            : esc(s.host || s.name) + ' · ' + esc(s.zone || '-') + ' · ' + esc(s.os || '-') + ' · ' +
+              esc(s.startedAt || '-') + ' · ' + s.logLines + ' 行';
+          return '<div class="cd-srv ' + (sel ? 'sel ' : '') + (pinned ? 'flow-pinned flow-open' : '') + '" ' +
+            'onclick="selectCdServer(\'' + st.id + '\',\'' + g.name + '\',\'' + s.name + '\')">' +
+            '<span class="node-ico ' + CICD_STATUS_CLS[s.status] + '">' + ico + '</span>' +
+            '<span class="cd-srv-main"><span class="cd-srv-line1">' + primary +
+              '<span class="cd-srv-meta">' + s.duration + '</span></span>' +
+            '<span class="cd-srv-line2">' + secondary + '</span></span>' +
+            '<button class="cd-step-btn" title="查看部署步骤（点击固定浮层，再次点击收起）" onclick="event.stopPropagation();cicdToggleFlow(this,\'' + key + '\')">≡</button>' +
+            cdFlowHTML(s, key) + '</div>';
+        }).join('');
+        const gsrv = (g.servers || []).length;
+        const gok = (g.servers || []).filter(x => x.status === 'success').length;
+        return '<div class="cd-grp">' +
+          '<div class="cd-grp-hd" onclick="toggleCdGroup(\'' + st.id + '\',\'' + g.name + '\')">' +
+            '<span class="cd-grp-caret">' + (gOpen ? '▼' : '▶') + '</span>' +
+            '<span class="st-dot ' + CICD_STATUS_CLS[g.status] + '"></span>' +
+            '<span class="cd-grp-name">' + esc(g.name) + '</span>' +
+            '<span class="cd-grp-meta">' + gok + '/' + gsrv + ' 台 · ' + g.duration + '</span></div>' +
+          (gOpen ? servers : '') + '</div>';
+      }).join('');
+      const stSrv = (st.groups || []).reduce((a, g) => a + (g.servers || []).length, 0);
+      return '<div class="cd-sub">' +
+        '<div class="cd-sub-hd" onclick="toggleCdSub(\'' + st.id + '\')">' +
+          '<span class="cd-caret">' + (open ? '▼' : '▶') + '</span>' +
+          '<span class="st-dot ' + CICD_STATUS_CLS[st.status] + '"></span>' +
+          '<span class="cd-sub-name">' + esc(st.name) + '</span>' +
+          '<span class="cd-sub-meta">' + st.duration + ' · ' + stSrv + ' 台</span>' +
+          (hasFail ? '<span class="cd-locate" onclick="event.stopPropagation();locateCdFailure(\'' + st.id + '\')">定位失败实例</span>' : '') +
+        '</div>' +
+        (open ? '<div class="cd-sub-body">' + groups + '</div>' : '') + '</div>';
+    }).join('');
+    const logHtml = all.slice(0, shown).map(cicdLogLineHTML).join('');
+    const more = shown < all.length
+      ? '<button class="log-more" id="cicd-log-more" onclick="loadMoreCicdLogs()">继续加载（还有 ' + (all.length - shown) + ' 行）</button>'
+      : '<div class="log-end">— 已显示全部 ' + all.length + ' 行 —</div>';
+    const fields = [["应用 / 版本", p.app], ["环境", p.env], ["发布批次", p.batch], ["制品版本", p.artifact],
+                   ["触发人", p.trigger], ["总耗时", p.duration]];
+    const fieldHtml = fields.map(f => '<div class="det-field"><div class="k">' + f[0] + '</div><div class="v">' + esc(f[1]) + '</div></div>').join('');
+    const targetLabel = target.type === 'server' ? (target.kind === 'pod' ? '实例日志' : '服务器日志') : '子部署任务日志';
+    const focusNote = state.cicdStepFocus ? ' · 步骤 ' + esc(state.cicdStepFocus.name) : '';
+    return '<div class="cicd-sub">' +
+      '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button>' +
+        '<span class="det-title">' + p.id + '</span>' +
+        '<span class="st-dot ' + CICD_STATUS_CLS[p.status] + '"></span>' +
+        '<span class="' + cicdStatusTextClass(p.status) + '" style="font-size:11.5px;font-weight:600">' + CICD_STATUS_TEXT[p.status] + '</span>' +
+        '<span style="margin-left:auto;font-size:10px;color:var(--text-light)">' + plat.name + '</span></div>' +
+      '<div class="pipe-title" style="margin:0">' + esc(p.title) + '</div>' +
+      '<div class="det-grid">' + fieldHtml + '</div>' +
+      '<div class="log-bar"><span class="log-title">子部署任务</span>' +
+        '<span class="log-count">' + c.sub + ' 子任务 · ' + c.groups + ' 分组 · ' + c.servers + ' 台</span></div>' +
+      '<div class="cd-tree">' + tree + '</div>' +
+      '<div class="log-bar"><span class="log-title">' + targetLabel + ' · ' + esc(target.label) + focusNote + '</span>' +
+        '<span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span></div>' +
+            (state.cicdStepFocus ? '<div class="cicd-step-note" id="cicd-step-note">已定位到步骤：' + esc(state.cicdStepFocus.name) + '</div>' : '<div class="cicd-step-note" id="cicd-step-note" style="display:none"></div>') +
+'<div class="log-box" id="cicd-log-box">' + logHtml + '</div>' + more +
+      '<div class="entity-actions">' +
+        '<button class="btn-sm primary" onclick="triggerAction(\'cicd_cd_analysis\',{id:\'' + p.id + '\'})">发起部署失败排查</button>' +
+        '<button class="btn-sm" onclick="triggerAction(\'cicd_log_explain\',{id:\'' + p.id + '\'})">解释日志</button>' +
+        '<button class="btn-sso-link" onclick="triggerSsoJump(\'部署详情\',\'' + plat.host + '/' + plat.api + '/' + p.id + '\')">平台 ↗</button>' +
+      '</div>' +
+      '<div class="cicd-note">部署任务、子部署任务、分组与实例均为 ' + plat.name + ' 只读数据；「排查」「解释」只把上下文填入对话草稿箱，不自动发送，也不执行重跑、终止、发布与回滚。</div>' +
+      '</div>';
+  }
+
+  function buildCicdDetailHTML(kind) {
     const p = cicdList(kind).find(x => x.id === state.cicdId);
-    if (!p) return;
-    const sel = p.nodes.find(n => n.name === state.cicdNode);
-    if (!sel) return;
-    const all = cicdNodeLogs(p, sel);
+    if (!p) return buildCicdTabHTML();
+    const plat = CICD_PLATFORM[kind];
+    return kind === 'cd' ? buildCdDetailHTML(p, plat) : buildCiDetailHTML(p, plat);
+  }
+
+  function loadMoreCicdLogs() {
+    const target = cicdLogTarget();
+    const all = target.lines || [];
     const from = state.cicdLogShown || 0;
     const to = Math.min(from + CICD_LOG_CHUNK, all.length);
     if (to <= from) return;
@@ -4221,6 +4762,17 @@
     }
   }
 
+  function cicdScrollLogTo(box, keyword, wantError) {
+    const lines = box.querySelectorAll('.log-line');
+    for (let i = 0; i < lines.length; i++) {
+      const txt = lines[i].textContent || '';
+      const isErr = txt.indexOf('ERROR') >= 0;
+      if (wantError && isErr) { box.scrollTop = Math.max(0, lines[i].offsetTop - 40); return true; }
+      if (!wantError && txt.indexOf(keyword) >= 0) { box.scrollTop = Math.max(0, lines[i].offsetTop - 40); return true; }
+    }
+    return false;
+  }
+
   function bindCicdLogScroll() {
     const box = document.getElementById('cicd-log-box');
     if (!box) return;
@@ -4230,6 +4782,26 @@
         if (btn) loadMoreCicdLogs();
       }
     });
+    // 失败实例 / 指定步骤：自动定位
+    if (state.cicdAutoScroll || (state.cicdStepFocus && state.cicdStepFocus.key === state.cicdSelKey)) {
+      const run = function () {
+        if (state.cicdAutoScroll) {
+          if (cicdScrollLogTo(box, '', true)) state.cicdAutoScroll = false;
+        } else if (state.cicdStepFocus) {
+          const f = state.cicdStepFocus;
+          const srv = cicdCdFindServer(cicdList('cd').find(x => x.id === state.cicdId) || {}, f.key);
+          const steps = srv ? cicdServerSteps(srv) : [];
+          const st = steps[f.idx];
+          const wantErr = !!(st && st.status === 'failed');
+          if (cicdScrollLogTo(box, st ? st.name : f.name, wantErr)) {
+            const note = document.getElementById('cicd-step-note');
+            if (note) note.textContent = '已定位到步骤：' + (st ? st.name : f.name);
+          }
+        }
+      };
+      run();
+      setTimeout(run, 90);
+    }
   }
 
   /* 构建五个业务域页签内容（需求 / 项目 / 研发 / 效能 / 测试） */

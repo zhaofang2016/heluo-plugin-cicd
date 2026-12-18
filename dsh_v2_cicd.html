@@ -2492,6 +2492,64 @@
     .cd-kind { font-size:9px; padding:1px 5px; border-radius:99px; border:1px solid var(--purple-border); background:var(--purple-soft); color:var(--purple); flex-shrink:0; }
     .cd-srv-pod { font-family:var(--font-mono); font-size:11px; color:var(--text-primary); }
     .cd-flow-hint { font-size:9.5px; color:var(--text-light); margin-top:7px; }    .cicd-step-note { font-size:10.5px; color:var(--dsh-blue); background:var(--dsh-blue-soft); border:1px solid var(--dsh-blue-border); border-radius:7px; padding:4px 8px; margin-bottom:6px; }
+    .log-bar { align-items:center; }
+    .log-bar-right { display:flex; align-items:center; gap:6px; }
+    .cicd-fs-btn {
+      height:22px; padding:0 8px; border-radius:6px; border:1px solid var(--border-default); background:#FFFFFF;
+      color:var(--text-muted); font-size:10.5px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;
+    }
+    .cicd-fs-btn:hover { border-color:var(--dsh-blue-border); color:var(--dsh-blue); background:var(--dsh-blue-soft); }
+    .cicd-fs {
+      position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column;
+      background:rgba(10,14,20,.94); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    }
+    .cicd-fs-head { padding:14px 18px; border-bottom:1px solid rgba(255,255,255,.09); flex-shrink:0; }
+    .cicd-fs-row { display:flex; align-items:center; gap:10px; }
+    .cicd-fs-title { font-size:14px; font-weight:700; color:#E6EAF0; }
+    .cicd-fs-meta { font-size:11.5px; color:#8C96A3; font-family:var(--font-mono); }
+    .cicd-fs-close {
+      margin-left:auto; height:26px; padding:0 10px; border-radius:7px; border:1px solid rgba(255,255,255,.16);
+      background:rgba(255,255,255,.06); color:#C8D1DC; font-size:11.5px; cursor:pointer;
+    }
+    .cicd-fs-close:hover { background:rgba(255,255,255,.12); color:#FFFFFF; }
+    .cicd-fs-ctx { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .cicd-fs-chip {
+      font-size:11.5px; padding:3px 10px; border-radius:99px;
+      background:rgba(59,108,245,.16); border:1px solid rgba(59,108,245,.42); color:#9DB9FF;
+    }
+    .cicd-fs-chip.warn { background:rgba(217,119,6,.16); border-color:rgba(217,119,6,.45); color:#F0C27B; }
+    .cicd-fs-chip.danger { background:rgba(220,38,38,.16); border-color:rgba(220,38,38,.45); color:#F6A6A6; }
+    .cicd-fs-body { flex:1; overflow:auto; padding:12px 18px 20px; }
+    .cicd-fs-body .log-box { max-height:none; height:auto; background:transparent; padding:0; }
+    .cicd-fs-main { flex:1; display:flex; min-height:0; }
+    .cicd-fs-side { width:176px; flex-shrink:0; border-right:1px solid rgba(255,255,255,.08); padding:12px 9px; overflow:auto; }
+    .cicd-fs-side-title { font-size:11px; color:#8C96A3; margin-bottom:9px; line-height:1.5; }
+    .cicd-fs-step { display:flex; align-items:flex-start; gap:7px; padding:6px 7px; border-radius:8px; cursor:pointer; }
+    .cicd-fs-step:hover { background:rgba(255,255,255,.07); }
+    .cicd-fs-step.focus { background:rgba(59,108,245,.2); }
+    .cicd-fs-step .ico { width:15px; height:15px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center; color:#FFF; font-size:8px; font-weight:700; flex-shrink:0; margin-top:1px; }
+    .cicd-fs-step .nm { font-size:11.5px; color:#D5DCE5; line-height:1.35; }
+    .cicd-fs-step .du { font-size:10px; color:#7E8896; font-family:var(--font-mono); }
+    .cicd-fs-step.err .nm { color:#F6A6A6; font-weight:600; }
+    .cicd-fs-tools { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .cicd-fs-search {
+      flex:1; min-width:160px; height:28px; border-radius:7px; border:1px solid rgba(255,255,255,.16);
+      background:rgba(255,255,255,.06); color:#E6EAF0; padding:0 10px; font-size:12.5px; outline:none;
+    }
+    .cicd-fs-search::placeholder { color:#6E7885; }
+    .cicd-fs-search:focus { border-color:rgba(59,108,245,.65); background:rgba(255,255,255,.1); }
+    .cicd-fs-lvl { height:26px; padding:0 11px; border-radius:99px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#B7C0CC; font-size:11px; cursor:pointer; }
+    .cicd-fs-lvl.on { background:rgba(59,108,245,.22); border-color:rgba(59,108,245,.5); color:#9DB9FF; }
+    .cicd-fs-count { font-size:11px; color:#8C96A3; font-family:var(--font-mono); }
+    .cicd-fs-body { flex:1; overflow:auto; padding:12px 18px 24px; }
+    .cicd-fs-body .log-box { max-height:none; height:auto; background:transparent; padding:0; font-size:14.5px; line-height:1.9; }
+    .cicd-fs-body .log-line { gap:10px; }
+    .cicd-fs-body .log-ln { min-width:30px; }
+    .cicd-fs-body .log-lvl { width:54px; }
+    .cicd-fs-hit { background:rgba(250,204,21,.30); color:#FDE68A; border-radius:3px; padding:0 2px; }
+    .cicd-fs-empty { font-size:12.5px; color:#7E8896; padding:18px; text-align:center; }
+
+
 
 
     .cd-srv-ip { font-family:var(--font-mono); font-size:11px; color:var(--text-primary); }
@@ -2952,6 +3010,9 @@
     cicdAutoScroll: false,       // CD：选中失败实例后自动定位到出错步骤
     cicdFlowKey: null,           // CD：被固定展开的步骤面板
     cicdStepFocus: null,         // CD：日志聚焦的步骤 { key, idx, name }
+    cicdFullscreen: false,       // 日志全屏查看
+    cicdFsLevel: 'all',          // 全屏日志级别过滤
+    cicdFsQuery: '',             // 全屏日志搜索词
 
     // ===== CI 平台：企业 CI（与 CD 分属不同平台，接口与字段各自独立） =====
     ciPipelines: [
@@ -4506,6 +4567,192 @@
     return { label: node ? node.name : '—', lines: cicdNodeLogs(p, node), status: node ? node.status : 'skipped' };
   }
 
+  /* ===== 日志全屏查看 ===== */
+  let cicdFsCtx = null;      // 全屏查看器的数据与状态
+
+  function cicdFullscreenContext() {
+    const kind = state.cicdSubTab;
+    const p = cicdList(kind).find(x => x.id === state.cicdId);
+    if (!p) return { title: '日志', chips: [], steps: [], target: { label: '—', lines: [] } };
+    const target = cicdLogTarget();
+    const chips = [];
+    let steps = [];
+    if (kind === 'cd') {
+      const parts = (state.cicdSelKey || '').split('/');
+      const srv = state.cicdSelKey ? cicdCdFindServer(p, state.cicdSelKey) : null;
+      chips.push({ k: '系统', v: p.app });
+      chips.push({ k: '环境', v: p.env });
+      chips.push({ k: '发布批次', v: p.batch });
+      chips.push({ k: '分组', v: parts[1] || '—' });
+      chips.push({
+        k: srv && srv.kind === 'pod' ? '容器实例' : '服务器',
+        v: srv
+          ? (srv.kind === 'pod'
+              ? (srv.pod || srv.name) + (srv.host && srv.host !== srv.pod ? '（宿主机 ' + srv.host + '）' : '')
+              : (srv.ip || srv.name) + '（' + (srv.host || srv.name) + '）')
+          : (target.label || '—')
+      });
+      if (srv && srv.kind === 'pod') {
+        chips.push({ k: '命名空间', v: srv.ns || '—' });
+        chips.push({ k: '副本', v: srv.replica || '—' });
+      } else if (srv) {
+        chips.push({ k: '可用区', v: srv.zone || '—' });
+      }
+      steps = srv ? cicdServerSteps(srv) : [];
+    } else {
+      chips.push({ k: '系统', v: p.project });
+      chips.push({ k: '流水线', v: p.pipeline });
+      chips.push({ k: '分支', v: p.branch });
+      chips.push({ k: '提交版本', v: p.commit });
+      chips.push({ k: '节点', v: target.label || '—' });
+      steps = (p.nodes || []).map(n => ({ name: n.name, en: '', duration: n.duration, status: n.status }));
+    }
+    return { title: (kind === 'cd' ? '部署日志' : '构建日志') + ' · ' + (target.label || ''), chips: chips, steps: steps, target: target };
+  }
+
+  function cicdFsLevelMatch(lvl) {
+    const f = state.cicdFsLevel;
+    return f === 'all' ? true : lvl === f;
+  }
+
+  function cicdFsHighlight(text, q) {
+    const safe = esc(text);
+    if (!q) return safe;
+    const pattern = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      return safe.split(new RegExp('(' + pattern + ')', 'ig'))
+        .map((part, i) => (i % 2 === 1) ? '<mark class="cicd-fs-hit">' + part + '</mark>' : part).join('');
+    } catch (e) {
+      return safe;
+    }
+  }
+
+  function cicdFsRender() {
+    if (!cicdFsCtx) return;
+    const body = document.getElementById('cicd-fs-body');
+    const counter = document.getElementById('cicd-fs-count');
+    if (!body) return;
+    const q = (state.cicdFsQuery || '').trim();
+    const lower = q.toLowerCase();
+    let shown = 0, hits = 0;
+    const html = cicdFsCtx.lines.map((l, i) => {
+      if (!cicdFsLevelMatch(l.lvl)) return '';
+      const isHit = !!q && l.msg.toLowerCase().indexOf(lower) >= 0;
+      if (q && !isHit) return '';
+      shown++;
+      if (isHit) hits++;
+      return '<div class="log-line" data-lvl="' + l.lvl + '"><span class="log-ln">' + (i + 1) + '</span>' +
+        '<span class="log-ts">' + l.ts + '</span>' +
+        '<span class="log-lvl log-' + l.lvl + '">' + l.lvl + '</span>' +
+        '<span class="log-msg">' + cicdFsHighlight(l.msg, q) + '</span></div>';
+    }).join('');
+    body.innerHTML = html ? ('<div class="log-box">' + html + '</div>') : '<div class="cicd-fs-empty">没有匹配的日志行</div>';
+    if (counter) {
+      counter.textContent = '显示 ' + shown + ' / ' + cicdFsCtx.lines.length + ' 行' + (q ? ' · 命中 ' + hits : '');
+    }
+  }
+
+  function cicdFsSetLevel(lvl) {
+    state.cicdFsLevel = lvl;
+    const chips = document.querySelectorAll('#cicd-fs .cicd-fs-lvl');
+    for (let i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('on', chips[i].getAttribute('data-lvl') === lvl);
+    }
+    cicdFsRender();
+  }
+
+  function cicdFsSetQuery(v) {
+    state.cicdFsQuery = v;
+    cicdFsRender();
+  }
+
+  /* 点击侧栏步骤：日志跳到该步骤位置 */
+  function cicdFsJumpStep(idx) {
+    if (!cicdFsCtx) return;
+    const st = cicdFsCtx.steps[idx];
+    if (!st) return;
+    const body = document.getElementById('cicd-fs-body');
+    if (!body) return;
+    const wantErr = st.status === 'failed';
+    const lines = body.querySelectorAll('.log-line');
+    for (let i = 0; i < lines.length; i++) {
+      const txt = lines[i].textContent || '';
+      if (wantErr && txt.indexOf('ERROR') >= 0) { cicdFsScrollTo(lines[i]); cicdFsMarkStep(idx); return; }
+      if (!wantErr && txt.indexOf(st.name) >= 0) { cicdFsScrollTo(lines[i]); cicdFsMarkStep(idx); return; }
+    }
+    cicdFsMarkStep(idx);
+  }
+
+  function cicdFsScrollTo(el) {
+    const body = document.getElementById('cicd-fs-body');
+    if (!body || !el) return;
+    body.scrollTop = Math.max(0, el.offsetTop - body.clientHeight / 3);
+  }
+
+  function cicdFsMarkStep(idx) {
+    const steps = document.querySelectorAll('#cicd-fs .cicd-fs-step');
+    for (let i = 0; i < steps.length; i++) {
+      steps[i].classList.toggle('focus', i === idx);
+    }
+  }
+
+  function openCicdFullscreen() {
+    const old = document.getElementById('cicd-fs');
+    if (old) old.remove();
+    const ctx = cicdFullscreenContext();
+    ctx.lines = ctx.target.lines || [];
+    cicdFsCtx = ctx;
+    state.cicdFsLevel = 'all';
+    state.cicdFsQuery = '';
+    const chips = ctx.chips.map(c => '<span class="cicd-fs-chip">' + esc(c.k) + ' · ' + esc(c.v) + '</span>').join('');
+    const stepHtml = ctx.steps.map((s, i) => {
+      const ico = s.status === 'success' ? '✓' : s.status === 'failed' ? '✕' : s.status === 'running' ? '…' : '–';
+      const cls = s.status === 'failed' ? ' err' : '';
+      return '<div class="cicd-fs-step' + cls + '" onclick="cicdFsJumpStep(' + i + ')">' +
+        '<span class="ico ' + CICD_STATUS_CLS[s.status] + '">' + ico + '</span>' +
+        '<span><span class="nm">' + esc(s.name) + '</span><br><span class="du">' + esc(s.duration || '') + (s.en ? ' · ' + esc(s.en) : '') + '</span></span></div>';
+    }).join('');
+    const el = document.createElement('div');
+    el.className = 'cicd-fs';
+    el.id = 'cicd-fs';
+    el.innerHTML =
+      '<div class="cicd-fs-head">' +
+        '<div class="cicd-fs-row"><span class="cicd-fs-title">' + esc(ctx.title) + '</span>' +
+          '<span class="cicd-fs-meta">' + ctx.lines.length + ' 行</span>' +
+          (ctx.target.status ? '<span class="cicd-fs-meta">' + CICD_STATUS_TEXT[ctx.target.status] + '</span>' : '') +
+          '<button class="cicd-fs-close" onclick="closeCicdFullscreen()">✕ 关闭（Esc）</button></div>' +
+        '<div class="cicd-fs-ctx">' + chips + '</div>' +
+        '<div class="cicd-fs-tools">' +
+          '<input class="cicd-fs-search" id="cicd-fs-search" type="search" placeholder="搜索日志内容…" ' +
+            'oninput="cicdFsSetQuery(this.value)" />' +
+          '<button class="cicd-fs-lvl on" data-lvl="all" onclick="cicdFsSetLevel(\'all\')">全部</button>' +
+          '<button class="cicd-fs-lvl" data-lvl="ERROR" onclick="cicdFsSetLevel(\'ERROR\')">只看 ERROR</button>' +
+          '<button class="cicd-fs-lvl" data-lvl="WARN" onclick="cicdFsSetLevel(\'WARN\')">只看 WARN</button>' +
+          '<span class="cicd-fs-count" id="cicd-fs-count"></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cicd-fs-main">' +
+        (stepHtml ? '<aside class="cicd-fs-side"><div class="cicd-fs-side-title">部署步骤 · 点击定位日志</div>' + stepHtml + '</aside>' : '') +
+        '<div class="cicd-fs-body" id="cicd-fs-body"></div>' +
+      '</div>';
+    document.body.appendChild(el);
+    state.cicdFullscreen = true;
+    document.addEventListener('keydown', cicdFsEsc);
+    cicdFsRender();
+  }
+
+  function cicdFsEsc(e) {
+    if (e && (e.key === 'Escape' || e.key === 'Esc')) closeCicdFullscreen();
+  }
+
+  function closeCicdFullscreen() {
+    const el = document.getElementById('cicd-fs');
+    if (el) el.remove();
+    cicdFsCtx = null;
+    state.cicdFullscreen = false;
+    document.removeEventListener('keydown', cicdFsEsc);
+  }
+
   function cicdLogLineHTML(l, idx) {
     return '<div class="log-line" data-lvl="' + l.lvl + '"><span class="log-ln">' + (idx + 1) + '</span>' +
       '<span class="log-ts">' + l.ts + '</span>' +
@@ -4626,7 +4873,9 @@
       '<div class="log-bar"><span class="log-title">节点</span><span class="log-count">' + p.nodes.length + ' 个节点</span></div>' +
       '<div class="node-list">' + nodeRows + '</div>' +
       '<div class="log-bar"><span class="log-title">节点日志 · ' + esc(sel ? sel.name : '') + '</span>' +
-        '<span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span></div>' +
+        '<span class="log-bar-right"><span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span>' +
+        '<button class="cicd-fs-btn" title="全屏查看日志" onclick="openCicdFullscreen()">' +
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏</button></span></div>' +
       '<div class="log-box" id="cicd-log-box">' + logHtml + '</div>' + more +
       '<div class="entity-actions">' +
         '<button class="btn-sm primary" onclick="triggerAction(\'cicd_ci_analysis\',{id:\'' + p.id + '\'})">发起构建失败排查</button>' +
@@ -4718,7 +4967,9 @@
         '<span class="log-count">' + c.sub + ' 子任务 · ' + c.groups + ' 分组 · ' + c.servers + ' 台</span></div>' +
       '<div class="cd-tree">' + tree + '</div>' +
       '<div class="log-bar"><span class="log-title">' + targetLabel + ' · ' + esc(target.label) + focusNote + '</span>' +
-        '<span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span></div>' +
+        '<span class="log-bar-right"><span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span>' +
+        '<button class="cicd-fs-btn" title="全屏查看日志" onclick="openCicdFullscreen()">' +
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏</button></span></div>' +
             (state.cicdStepFocus ? '<div class="cicd-step-note" id="cicd-step-note">已定位到步骤：' + esc(state.cicdStepFocus.name) + '</div>' : '<div class="cicd-step-note" id="cicd-step-note" style="display:none"></div>') +
 '<div class="log-box" id="cicd-log-box">' + logHtml + '</div>' + more +
       '<div class="entity-actions">' +

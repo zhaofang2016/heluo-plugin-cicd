@@ -5061,8 +5061,7 @@
         '<button class="wb-subtab ' + (kind === 'cd' ? 'active' : '') + '" onclick="setCicdTab(\'cd\')">CD 持续交付</button>' +
         '<button class="wb-subtab ' + (state.cicdSubTab === 'release' ? 'active' : '') + '" onclick="setCicdTab(\'release\')">测试发版</button>' +
       '</div>' +
-      '<div class="cicd-src"><span>数据来源</span><b>' + plat.name + '</b><span>· 独立接口与字段口径</span></div>' +
-      cicdKpiRow(list, kind) +
+      (kind === 'cd' ? '<div class="cicd-src"><span>数据来源</span><b>' + plat.name + '</b><span>· 独立接口与字段口径</span></div>' + cicdKpiRow(list, kind) : '') +
       '<div class="cicd-filters">' + chips +
         '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
       '<div class="cicd-identity"><span class="ico">🛡</span><span>列表由 ' + plat.name + ' 按当前 <b>IAM 身份</b> 过滤后返回；工作台不做仓库级二次筛选，只透传身份。</span></div>' +
@@ -5090,7 +5089,6 @@
       '<div class="pipe-top"><span class="pipe-no">' + releaseShortId(r) + '</span>' +
         '<span class="pipe-meta"><span class="st-dot ' + CICD_STATUS_CLS[st] + '"></span>' +
         '<span class="' + cicdStatusTextClass(st) + '" style="font-weight:600">' + esc(r.deployStatus) + '</span></span></div>' +
-      '<div class="pipe-title">' + esc(r.componentName) + '</div>' +
       '<div class="pipe-meta"><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(r.subSystemCode) + '</span></div>' +
       '<div class="pipe-meta"><span style="color:var(--text-light)">代码库分支</span><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(r.codeSub) + '</span></div>' +
       '<div class="pipe-meta"><span class="tag cd-env">' + esc(r.deployEnv) + '</span><span class="tag tag-blue">' + esc(releaseTypeName(r)) + '</span>' +
@@ -5126,13 +5124,6 @@
         '<button class="wb-subtab" onclick="setCicdTab(\'ci\')">CI 持续集成</button>' +
         '<button class="wb-subtab" onclick="setCicdTab(\'cd\')">CD 持续交付</button>' +
         '<button class="wb-subtab active" onclick="setCicdTab(\'release\')">测试发版</button>' +
-      '</div>' +
-      '<div class="cicd-src"><span>数据来源</span><b>DOP 交付平台</b><span>· 测试发版记录 · FDOP1701 流程归档</span></div>' +
-      '<div class="cicd-kpis">' +
-        '<div class="cicd-kpi"><div class="v">' + list.length + '</div><div class="l">可见发版记录</div></div>' +
-        '<div class="cicd-kpi"><div class="v" style="color:var(--green)">' + count('success') + '</div><div class="l">部署成功</div></div>' +
-        '<div class="cicd-kpi"><div class="v" style="color:var(--dsh-blue)">' + count('running') + '</div><div class="l">进行中</div></div>' +
-        '<div class="cicd-kpi"><div class="v" style="color:var(--red)">' + count('failed') + '</div><div class="l">部署失败</div></div>' +
       '</div>' +
       '<div class="cicd-filters">' + statusChips +
         '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
@@ -5186,29 +5177,13 @@
     if (!r) return buildReleaseTabHTML();
     const plat = CICD_PLATFORM.release;
     const st = releaseStatusKey(r);
-    const prog = releaseProgress(r);
-    const nodeSt = st2 => st2 === 'ok' ? 'st-ok' : st2 === 'err' ? 'st-err' : st2 === 'run' ? 'st-run' : 'st-cancel';
-    const nodeIco = st2 => st2 === 'ok' ? '✓' : st2 === 'err' ? '✕' : st2 === 'run' ? '…' : '–';
     const flowCount = Object.keys(r.flowParams || {}).length;
     const buildEnv = paramValue(r.buildParams, 'deployEnv');
     const buildBranch = paramValue(r.buildParams, 'branchName');
     const buildModule = paramValue(r.buildParams, 'moduleName');
-    const procDefs = [
-      { name: '申请提交', sub: r.userName + ' · ' + r.applyTime },
-      { name: 'FDOP1701 审批归档', sub: flowCount ? '流程归档 params ' + flowCount + ' 项已落库' : '流程归档 params 为空 {}' },
-      { name: '打包构建', sub: r.buildNum ? ('构建 #' + r.buildNum + ' 已关联') : '尚未生成构建号（validateNumber 未命中）' },
-      { name: '部署执行', sub: r.deployEnv + ' 环境 · ' + r.deployStatus }
-    ];
-    const procRows = procDefs.map((n, i) => {
-      const s = prog[i] || '';
-      return '<div class="node-row">' +
-        '<span class="node-ico ' + nodeSt(s) + '">' + nodeIco(s) + '</span>' +
-        '<span class="node-main"><span class="node-name">' + n.name + '</span><span class="node-sub">' + esc(n.sub) + '</span></span>' +
-        '</div>';
-    }).join('');
     const fields = [
-      ['子系统组件', r.componentName], ['子系统', r.subSystemCode],
-      ['所属系统 · 子系统', r.systemName + ' · ' + r.subSystemName], ['部署环境', r.deployEnv],
+      ['子系统', r.subSystemCode],
+      ['系统名称', r.systemName], ['子系统名称', r.subSystemName], ['部署环境', r.deployEnv],
       ['发版类型', releaseTypeName(r) + (r.deployType ? '（' + r.deployType + '）' : '')],
       ['部署类型', releaseDeployTypeName(r)],
       ['部署版本', r.deployVersion || '待打包生成'], ['代码库分支', r.codeSub],
@@ -5234,10 +5209,7 @@
         '<span class="st-dot ' + CICD_STATUS_CLS[st] + '"></span>' +
         '<span class="' + cicdStatusTextClass(st) + '" style="font-size:11.5px;font-weight:600">' + esc(r.deployStatus) + '</span>' +
         '<span style="margin-left:auto;font-size:10px;color:var(--text-light)">' + plat.name + '</span></div>' +
-      '<div class="pipe-title" style="margin:0">' + esc(r.componentName) + '</div>' +
       '<div class="det-grid">' + fieldHtml + '</div>' +
-      '<div class="log-bar"><span class="log-title">发版流程</span><span class="log-count">4 个阶段</span></div>' +
-      '<div class="node-list rel-proc-list">' + procRows + '</div>' +
       '<div class="log-bar"><span class="log-title">触发参数（反推）</span><span class="log-count">' + (r.buildNum ? '构建 #' + r.buildNum : '无构建号') + '</span></div>' +
       flowBox + buildBox +
       '<div class="log-bar"><span class="log-title">发布内容</span><span class="log-count">ReleaseDeployContentInfo</span></div>' +

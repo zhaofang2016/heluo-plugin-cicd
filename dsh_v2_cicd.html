@@ -2312,19 +2312,10 @@
     .cicd-chip:hover { border-color:var(--dsh-blue-border); color:var(--dsh-blue); }
     .cicd-chip.on { background:var(--dsh-blue-soft); border-color:var(--dsh-blue-border); color:var(--dsh-blue); font-weight:600; }
     .cicd-chip .n { font-family:var(--font-mono); margin-left:4px; opacity:.75; }
-    /* 统一筛选维度：系统 / 子系统 / 环境（下拉框） */
-    .cicd-dim-row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
-    .cicd-dim {
-      min-width:0; display:inline-flex; align-items:center; gap:4px;
-      height:28px; padding:0 7px;
-      border-radius:8px; border:1px solid var(--border-default); background:#F8FAFC;
-    }
-    .cicd-dim > span { font-size:10.5px; color:var(--text-muted); flex-shrink:0; }
-    .cicd-dim select {
-      flex:1; min-width:0; border:none; background:transparent; font-size:11.5px; font-weight:600;
-      color:var(--text-primary); cursor:pointer; text-overflow:ellipsis;
-    }
-    .cicd-dim-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .cicd-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .cicd-kpi { background:#FFFFFF; border:1px solid var(--border-default); border-radius:9px; padding:7px 8px; }
+    .cicd-kpi .v { font-family:var(--font-mono); font-size:16px; font-weight:700; line-height:1.25; }
+    .cicd-kpi .l { font-size:10.5px; color:var(--text-muted); margin-top:1px; }
     .cicd-empty { text-align:center; padding:22px 8px; font-size:12px; color:var(--text-light); }
 
     .pipe-card {
@@ -2332,6 +2323,10 @@
       display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:all .15s ease;
     }
     .pipe-card:hover { border-color:var(--dsh-blue-border); box-shadow:0 3px 10px rgba(15,23,42,.05); }
+    .pipe-card.ci-card { position:relative; padding-right:84px; }
+    .ci-corner { position:absolute; top:9px; right:11px; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+    .ci-corner .ci-corner-s { display:flex; align-items:center; gap:4px; white-space:nowrap; }
+    .ci-corner .ci-corner-d { font-family:var(--font-mono); font-size:10px; color:var(--text-light); }
     .pipe-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
     .pipe-no { font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--dsh-blue); }
     .pipe-title { font-size:12.5px; font-weight:600; color:var(--text-primary); line-height:1.42; }
@@ -2390,11 +2385,16 @@
     .log-ERROR { color:#FCA5A5; } .log-DEBUG { color:#94A3B8; }
     .log-msg { flex:1; }
     .cicd-note { font-size:10.5px; color:var(--text-light); line-height:1.6; }
+    .cicd-src { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-muted); }
+    .cicd-src b { font-weight:600; color:var(--text-secondary); }
     .cicd-identity {
       display:flex; align-items:flex-start; gap:6px; padding:7px 9px; border-radius:9px;
       background:var(--dsh-blue-soft); border:1px solid var(--dsh-blue-border); color:var(--text-secondary); font-size:10.5px; line-height:1.55;
     }
     .cicd-identity .ico { color:var(--dsh-blue); flex-shrink:0; }
+    .cicd-query { display:flex; flex-wrap:wrap; align-items:center; gap:5px 9px; padding:7px 9px; border-radius:9px; background:#FFFFFF; border:1px solid var(--border-default); }
+    .cicd-query label { display:flex; align-items:center; gap:4px; font-size:10.5px; color:var(--text-muted); white-space:nowrap; }
+    .cicd-select { height:23px; max-width:132px; padding:0 5px; border-radius:7px; border:1px solid var(--border-default); background:#FFFFFF; color:var(--text-primary); font-size:10.5px; font-family:inherit; }
     .log-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; }
     .log-count { font-family:var(--font-mono); font-size:10px; color:var(--text-light); }
     .log-more {
@@ -3039,11 +3039,15 @@
 
     // ===== 交付（CICD）域状态 =====
     cicdSubTab: 'ci',            // 'ci' | 'cd' | 'release'
-    cicdDim: { sys: '', sub: '', env: '' },  // 系统 / 子系统 / 环境筛选（空串 = 全部）
+    cicdFilter: 'all',           // 'all' | 'success' | 'failed' | 'running'
     cicdView: 'list',            // 'list' | 'detail'
-    cicdId: null,                // 当前查看的构建号 / 部署单号
+    cicdCiLevel: 'pipeline',     // CI 详情层级：'pipeline'（历史构建列表）| 'build'（单次构建详情）
+    cicdId: null,                // 当前查看的流水线 key / 构建号 / 部署单号
     cicdNode: null,              // 当前查看的节点名
     cicdLogShown: 0,             // 日志已加载行数（滚动翻页用）
+    ciSystem: 'all', ciSubSystem: 'all',   // CI 列表查询条件
+    relSystem: 'all', relSubSystem: 'all', relReleaseType: 'all', relApplicant: 'all', relApplyDate: 'all', // 测试发版列表查询条件
+    releaseEnv: 'all',           // 测试发版环境筛选：'all' | 当前数据中出现的 deployEnv 值
     releaseWindow: '30d',        // 测试发版申请时间窗：'30d' | '90d'（接口上限 90 天）
     cicdOpenSub: null,           // CD：展开的子部署任务 id
     cicdOpenGroup: null,         // CD：展开的分组名
@@ -3061,25 +3065,24 @@
     // subSystemCode 取 pipeLine/list 的 subSystemCode（原型脱敏）；名称/域名脱敏。mock 无 commit 标题、无节点执行结果、无日志接口，因此不展示这些元素。
     // pipelineType 取流水线 env（CI 类值 CI / Feature-Build / Database-Modification，见 pipelineEnvironment.json）；
     // mock 当前 CI 流水线 env 均为 CI，#328 用 Database-Modification 演示字典值域（演示值，非 mock 实测）。
-    // 各构建的 env（部署环境：开发/测试/集成）为筛选维度演示补充字段，mock job/runs 未返回该字段，接入时按平台接口口径替换。
     ciRuns: [
-      { buildNum: 336, pipeline: '对公理财平台 · 后端构建', subSystemCode: 'WLT.wealth-backend', pipelineType: 'CI', project: '对公理财平台 / 后端工程', env: '开发环境',
+      { buildNum: 336, pipeline: '对公理财平台 · 后端构建', subSystemCode: 'WLT.wealth-backend', pipelineType: 'CI', project: '对公理财平台 / 后端工程', systemName: '对公理财平台', subSystemName: '后端构建',
         result: 'SUCCESS', state: 'FINISHED', duration: '5m 00s', startedAt: '今天 05:04',
         trigger: 'Started by user dop', branch: 'master', commit: '0386bedf9bb620c8',
         artifacts: [{ name: 'artifact.zip', size: '185885258', path: 'devops/backend/artifact.zip' }],
         failureCauses: [], buildUrl: 'https://ci.corp.example/job/CIP/job/CI/job/backend/336/' },
-      { buildNum: 335, pipeline: '对公理财平台 · 后端构建', subSystemCode: 'WLT.wealth-backend', pipelineType: 'CI', project: '对公理财平台 / 后端工程', env: '测试环境',
+      { buildNum: 335, pipeline: '对公理财平台 · 后端构建', subSystemCode: 'WLT.wealth-backend', pipelineType: 'CI', project: '对公理财平台 / 后端工程', systemName: '对公理财平台', subSystemName: '后端构建',
         result: 'SUCCESS', state: 'FINISHED', duration: '12m 13s', startedAt: '昨天 06:32',
         trigger: 'Started by timer', branch: 'master', commit: '0386bedf4a338273',
         artifacts: [{ name: 'artifact.zip', size: '103253069', path: 'devops/backend/artifact.zip' }],
         failureCauses: [], buildUrl: 'https://ci.corp.example/job/CIP/job/CI/job/backend/335/' },
-      { buildNum: 328, pipeline: '对公理财平台 · 后端构建', subSystemCode: 'WLT.wealth-backend', pipelineType: 'Database-Modification', project: '对公理财平台 / 后端工程', env: '开发环境',
+      { buildNum: 328, pipeline: '对公理财平台 · 后端构建', subSystemCode: 'WLT.wealth-backend', pipelineType: 'Database-Modification', project: '对公理财平台 / 后端工程', systemName: '对公理财平台', subSystemName: '后端构建',
         result: 'FAILURE', state: 'FINISHED', duration: '3m 16s', startedAt: '12-10 05:40',
         trigger: 'Started by user dop', branch: 'master', commit: '0386bedf1fc9ce61',
         artifacts: [{ name: 'artifact.zip', size: '139603419', path: 'devops/backend/artifact.zip' }],
         failureCauses: ['Jenkins pipeline build failed at stage: build'],
         buildUrl: 'https://ci.corp.example/job/CIP/job/CI/job/backend/328/' },
-      { buildNum: 370, pipeline: '消费金融前端 · 构建', subSystemCode: 'CFN.consumer-frontend', pipelineType: 'CI', project: '消费金融 / 前端工程', env: '集成环境',
+      { buildNum: 370, pipeline: '消费金融前端 · 构建', subSystemCode: 'CFN.consumer-frontend', pipelineType: 'CI', project: '消费金融 / 前端工程', systemName: '消费金融', subSystemName: '前端构建',
         result: 'SUCCESS', state: 'FINISHED', duration: '2m 08s', startedAt: '今天 08:16',
         trigger: 'Started by timer', branch: 'master', commit: '281a98862b209202',
         artifacts: [{ name: 'artifact.zip', size: '149475343', path: 'devops/frontend/artifact.zip' }],
@@ -3088,7 +3091,7 @@
 
     // ===== CD 平台：DOP 交付（部署任务 → 子部署任务 → 分组 → 服务器实例） =====
     cdPipelines: [
-      { id: 'DEP-2026-0871', app: '对公理财平台 v2.9.0-rc2', system: '对公理财平台', subSystemCode: 'WLT.wealth-backend', env: '预发布环境', batch: '灰度批次 1 · 20% 流量',
+      { id: 'DEP-2026-0871', app: '对公理财平台 v2.9.0-rc2', env: '预发布环境', batch: '灰度批次 1 · 20% 流量',
         artifact: 'a3f91c2', title: '灰度批次 1 · 20% 流量', status: 'success', duration: '4m 38s',
         startedAt: '今天 10:55', trigger: '示例用户2',
         subTasks: [
@@ -3117,7 +3120,7 @@
                 { name: 'web-5b3c9d-p9w4z', kind: 'pod', pod: 'web-5b3c9d-p9w4z', ns: 'core-banking', replica: '3/4', image: 'app:2.9.0-rc2', restarts: 0, status: 'success', duration: '15s', logLines: 42 },
                 { name: 'web-5b3c9d-t6k8v', kind: 'pod', pod: 'web-5b3c9d-t6k8v', ns: 'core-banking', replica: '4/4', image: 'app:2.9.0-rc2', restarts: 1, status: 'success', duration: '16s', logLines: 40 } ] } ] }
         ] },
-      { id: 'DEP-2026-0870', app: '对公理财平台 v2.9.0', system: '对公理财平台', subSystemCode: 'WLT.wealth-backend', env: '生产环境', batch: '全量发布 · 理财业务分队',
+      { id: 'DEP-2026-0870', app: '对公理财平台 v2.9.0', env: '生产环境', batch: '全量发布 · 理财业务分队',
         artifact: 'c04d9a1', title: '全量发布 · 理财业务分队', status: 'failed', duration: '2m 16s',
         startedAt: '今天 09:26', trigger: '示例用户1',
         subTasks: [
@@ -3145,7 +3148,7 @@
                 { name: 'srv-core-11', kind: 'vm', ip: '10.24.8.177', status: 'skipped', duration: '-', logLines: 12, host: 'srv-core-11', zone: '核心区 A', os: 'Linux 5.10', startedAt: '10:44:23' },
                 { name: 'srv-core-12', kind: 'vm', ip: '10.24.8.184', status: 'skipped', duration: '-', logLines: 12, host: 'srv-core-12', zone: '核心区 B', os: 'Linux 5.10', startedAt: '10:46:36' } ] } ] }
         ] },
-      { id: 'DEP-2026-0868', app: '手机银行 v2.8.6', system: '手机银行', subSystemCode: 'MOB.mobile-core', env: '集成环境', batch: '集成回归部署',
+      { id: 'DEP-2026-0868', app: '手机银行 v2.8.6', env: '集成环境', batch: '集成回归部署',
         artifact: '9f8e5b2', title: '集成回归部署', status: 'success', duration: '3m 02s',
         startedAt: '昨天 21:40', trigger: '示例用户3',
         subTasks: [
@@ -4376,10 +4379,37 @@
     ]
   };
 
+  /* CI 列表按「子系统 code + 流水线类型」聚合，每条只取最新一次构建；详情再展开该流水线的历史构建 */
+  function ciPipelineKey(run) { return run.subSystemCode + '|' + run.pipelineType; }
+
+  function ciPipelineGroups() {
+    const groups = [];
+    const idx = new Map();
+    state.ciRuns.forEach(run => {
+      const key = ciPipelineKey(run);
+      let g = idx.get(key);
+      if (!g) {
+        g = Object.assign({}, run, { key: key, runs: [] });
+        idx.set(key, g);
+        groups.push(g);
+      }
+      g.runs.push(run);
+    });
+    groups.forEach(g => {
+      g.runs.sort((a, b) => b.buildNum - a.buildNum);
+      Object.assign(g, g.runs[0], { key: g.key, runs: g.runs });
+    });
+    return groups;
+  }
+
+  function ciPipelineFind(key) {
+    return ciPipelineGroups().find(g => g.key === String(key)) || null;
+  }
+
   function cicdList(kind) {
     if (kind === 'cd') return state.cdPipelines;
     if (kind === 'release') return state.releaseRecords;
-    return state.ciRuns;
+    return ciPipelineGroups();
   }
 
   function cicdFind(kind, id) {
@@ -4447,11 +4477,16 @@
 
   function setCicdTab(kind) {
     state.cicdSubTab = kind;
-    state.cicdDim = { sys: '', sub: '', env: '' };
+    state.cicdFilter = 'all';
     state.cicdView = 'list';
+    state.cicdCiLevel = 'pipeline';
     state.cicdId = null;
     state.cicdNode = null;
     state.cicdLogShown = 0;
+    state.ciSystem = 'all'; state.ciSubSystem = 'all';
+    state.relSystem = 'all'; state.relSubSystem = 'all'; state.relReleaseType = 'all';
+    state.relApplicant = 'all'; state.relApplyDate = 'all';
+    if (kind === 'release') { state.releaseEnv = 'all'; }
     state.cicdOpenSub = null;
     state.cicdSelKey = null;
     state.cicdClosedGroups = {};
@@ -4461,18 +4496,47 @@
     renderWorkbenchDrawer();
   }
 
-  /* 维度筛选：改动上层维度时，收敛不再可选的下层值 */
-  function setCicdDim(dim, value) {
-    const cur = state.cicdDim;
-    cur[dim] = value || '';
-    const kind = state.cicdSubTab;
-    const opts = cicdDimOptions(kind);
-    if (dim === 'sys') {
-      if (cur.sub && opts.sub.indexOf(cur.sub) === -1) cur.sub = '';
-    }
-    if (dim === 'sys' || dim === 'sub') {
-      if (cur.env && opts.env.indexOf(cur.env) === -1) cur.env = '';
-    }
+  function setCicdFilter(f) {
+    state.cicdFilter = f;
+    renderWorkbenchDrawer();
+  }
+
+  function setCicdQuery(key, value) {
+    state[key] = value;
+    renderWorkbenchDrawer();
+  }
+
+  function querySelect(key, label, options) {
+    return '<label>' + esc(label) + '<select class="cicd-select" onchange="setCicdQuery(\'' + key + '\',this.value)">' +
+      options.map(o => '<option value="' + esc(o[0]) + '"' + (state[key] === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') +
+      '</select></label>';
+  }
+
+  function ciQueryHTML() {
+    const systems = ['all', ...new Set(state.ciRuns.map(r => r.systemName))];
+    const subs = ['all', ...new Set(state.ciRuns.map(r => r.subSystemName))];
+    return '<div class="cicd-query">' +
+      querySelect('ciSystem', '系统', systems.map(v => [v, v === 'all' ? '全部系统' : v])) +
+      querySelect('ciSubSystem', '子系统', subs.map(v => [v, v === 'all' ? '全部子系统' : v])) +
+      '</div>';
+  }
+
+  function releaseQueryHTML() {
+    const list = state.releaseRecords;
+    const uniq = fn => ['all', ...new Set(list.map(fn))];
+    const opts = (vals, allLabel, labelOf) => vals.map(v => [v, v === 'all' ? allLabel : (labelOf ? labelOf(v) : v)]);
+    return '<div class="cicd-query">' +
+      querySelect('relSystem', '系统', opts(uniq(r => r.systemName), '全部系统')) +
+      querySelect('relSubSystem', '子系统', opts(uniq(r => r.subSystemName), '全部子系统')) +
+      querySelect('releaseEnv', '部署环境', opts(uniq(r => r.deployEnv), '全部环境')) +
+      querySelect('relReleaseType', '发版类型', opts(uniq(r => r.deployType), '全部类型', v => DEPLOY_TYPE_NAMES[v] || v)) +
+      querySelect('relApplicant', '申请人', opts(uniq(r => r.userName), '全部申请人')) +
+      querySelect('relApplyDate', '申请日期', opts(uniq(r => r.applyTime.slice(0, 10)), '全部日期')) +
+      '</div>';
+  }
+
+  function setReleaseEnv(env) {
+    state.releaseEnv = env;
     renderWorkbenchDrawer();
   }
 
@@ -4484,6 +4548,7 @@
   function openCicdDetail(kind, id) {
     state.cicdView = 'detail';
     state.cicdId = String(id);
+    if (kind === 'ci') state.cicdCiLevel = 'pipeline';
     const p = cicdFind(kind, id);
     state.cicdLogShown = 0;
     state.cicdClosedGroups = {};
@@ -4504,8 +4569,26 @@
     renderWorkbenchDrawer();
   }
 
+  /* CI 历史构建列表 → 单次构建详情 */
+  function openCicdBuild(buildNum) {
+    state.cicdView = 'detail';
+    state.cicdCiLevel = 'build';
+    state.cicdId = String(buildNum);
+    state.cicdNode = null;
+    renderWorkbenchDrawer();
+  }
+
   function backCicdList() {
+    if (state.cicdSubTab === 'ci' && state.cicdView === 'detail' && state.cicdCiLevel === 'build') {
+      const run = cicdFind('ci', state.cicdId);
+      state.cicdId = run ? ciPipelineKey(run) : null;
+      state.cicdCiLevel = 'pipeline';
+      state.cicdNode = null;
+      renderWorkbenchDrawer();
+      return;
+    }
     state.cicdView = 'list';
+    state.cicdCiLevel = 'pipeline';
     state.cicdId = null;
     state.cicdNode = null;
     state.cicdLogShown = 0;
@@ -4999,23 +5082,33 @@
       '<span class="log-msg">' + esc(l.msg) + '</span></div>';
   }
 
+  function cicdKpiRow(list, kind) {
+    const statusOf = kind === 'ci' ? ciRunStatus : (p => p.status);
+    const ok = list.filter(p => statusOf(p) === 'success').length;
+    const bad = list.filter(p => statusOf(p) === 'failed').length;
+    const run = list.filter(p => statusOf(p) === 'running').length;
+    return '<div class="cicd-kpis">' +
+      '<div class="cicd-kpi"><div class="v">' + list.length + '</div><div class="l">可见流水线</div></div>' +
+      '<div class="cicd-kpi"><div class="v" style="color:var(--green)">' + ok + '</div><div class="l">成功</div></div>' +
+      '<div class="cicd-kpi"><div class="v" style="color:var(--red)">' + bad + '</div><div class="l">失败</div></div>' +
+      '<div class="cicd-kpi"><div class="v" style="color:var(--dsh-blue)">' + run + '</div><div class="l">运行中</div></div>' +
+      '</div>';
+  }
 
-  /* CI 卡片：只展示 job/runs 实际返回的字段（无标题/节点/日志） */
+  /* CI 卡片：一个子系统 + 流水线类型一条，展示最新一次构建；点击展开该流水线的历史构建 */
   function ciCardHTML(p) {
     const key = ciRunStatus(p);
-    return '<div class="pipe-card" onclick="openCicdDetail(\'ci\',' + p.buildNum + ')">' +
-      '<div class="pipe-top"><span class="pipe-no">#' + p.buildNum + '</span>' +
-        '<span class="pipe-meta"><span class="st-dot ' + CICD_STATUS_CLS[key] + '"></span>' +
-        '<span class="' + cicdStatusTextClass(key) + '" style="font-weight:600">' + CICD_STATUS_TEXT[key] + '</span>' +
-        '<span style="font-family:var(--font-mono)">' + esc(p.duration) + '</span></span></div>' +
+    return '<div class="pipe-card ci-card" onclick="openCicdDetail(\'ci\',\'' + p.key + '\')">' +
+      '<div class="ci-corner"><span class="ci-corner-s"><span class="st-dot ' + CICD_STATUS_CLS[key] + '"></span>' +
+        '<span class="' + cicdStatusTextClass(key) + '" style="font-weight:600">' + CICD_STATUS_TEXT[key] + '</span></span>' +
+        '<span class="ci-corner-d">' + esc(p.duration) + '</span></div>' +
       '<div class="pipe-title">' + esc(p.pipeline) + '</div>' +
       '<div class="pipe-meta"><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(p.subSystemCode) + '</span></div>' +
       '<div class="pipe-meta"><span style="color:var(--text-light)">流水线类型</span><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(p.pipelineType) + '</span></div>' +
-      '<div class="pipe-meta"><span class="tag tag-gray">' + esc(p.project) + '</span><span class="tag tag-blue">' + esc(p.branch) + '</span>' +
+      '<div class="pipe-meta"><span class="tag tag-blue">' + esc(p.branch) + '</span>' +
         '<span style="font-family:var(--font-mono)">' + esc(p.commit) + '</span></div>' +
-      '<div class="pipe-meta"><span class="tag cd-env">' + esc(p.env || '未标注环境') + '</span></div>' +
       '<div class="pipe-foot"><span>' + esc(p.startedAt) + ' · ' + esc(p.trigger) + '</span>' +
-        '<span>' + (p.artifacts && p.artifacts.length ? '制品 ' + p.artifacts.length + ' 个' : '无制品') + ' ›</span></div>' +
+        '<span>查看历史 ›</span></div>' +
       '</div>';
   }
 
@@ -5031,7 +5124,6 @@
       '<div class="pipe-title">' + esc(p.title) + '</div>' +
       '<div class="pipe-meta"><span class="tag tag-gray">' + esc(p.app) + '</span>' +
         '<span class="tag cd-env">' + esc(p.env) + '</span>' +
-        '<span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(p.subSystemCode || '') + '</span>' +
         '<span style="font-family:var(--font-mono)">' + p.artifact + '</span>' +
         (pods ? '<span class="cd-kind">容器 ' + pods + '</span>' : '') + '</div>' +
       '<div class="cd-sub-strip">' + strip + '</div>' +
@@ -5040,77 +5132,36 @@
       '</div>';
   }
 
-  /* 三个二级页签：列表与详情共用，详情中也可随时切换 */
-  function cicdSubTabsHTML(active) {
-    const a = active || state.cicdSubTab;
-    return '<div class="wb-subtabs">' +
-      '<button class="wb-subtab ' + (a === 'ci' ? 'active' : '') + '" onclick="setCicdTab(\'ci\')">CI 持续集成</button>' +
-      '<button class="wb-subtab ' + (a === 'cd' ? 'active' : '') + '" onclick="setCicdTab(\'cd\')">CD 持续交付</button>' +
-      '<button class="wb-subtab ' + (a === 'release' ? 'active' : '') + '" onclick="setCicdTab(\'release\')">测试发版</button>' +
-      '</div>';
-  }
-
-  /* 统一筛选维度：系统 / 子系统 / 环境（三个下拉框，CI、CD、测试发版同一口径） */
-  const CICD_DIM_LABELS = { sys: '系统', sub: '子系统', env: '环境' };
-
-  /* 各页签的维度取字段口径：CI 取 job/runs 字段，CD 取部署任务字段，测试发版取发版记录字段 */
-  function cicdDimFields(kind) {
-    if (kind === 'ci') return { sys: p => (p.project || '').split(' / ')[0], sub: p => p.subSystemCode || '', env: p => p.env || '' };
-    if (kind === 'cd') return { sys: p => p.system || '', sub: p => p.subSystemCode || '', env: p => p.env || '' };
-    return { sys: p => p.systemName || '', sub: p => p.subSystemCode || '', env: p => p.deployEnv || '' };
-  }
-
-  function cicdDimState() { return state.cicdDim; }
-
-  /* 选项值域：子系统随所选系统收敛，环境随所选系统+子系统收敛 */
-  function cicdDimOptions(kind) {
-    const list = cicdList(kind);
-    const f = cicdDimFields(kind);
-    const cur = cicdDimState();
-    const uniq = arr => Array.from(new Set(arr.filter(Boolean)));
-    const inSys = list.filter(p => !cur.sys || f.sys(p) === cur.sys);
-    const inSub = inSys.filter(p => !cur.sub || f.sub(p) === cur.sub);
-    return { sys: uniq(list.map(f.sys)), sub: uniq(inSys.map(f.sub)), env: uniq(inSub.map(f.env)) };
-  }
-
-  function cicdApplyDims(kind, list) {
-    const f = cicdDimFields(kind);
-    const cur = cicdDimState();
-    return list.filter(p =>
-      (!cur.sys || f.sys(p) === cur.sys) &&
-      (!cur.sub || f.sub(p) === cur.sub) &&
-      (!cur.env || f.env(p) === cur.env));
-  }
-
-  /* 筛选条：三个下拉框 + 右侧操作区 */
-  function cicdDimBarHTML(kind, extra) {
-    const opts = cicdDimOptions(kind);
-    const cur = cicdDimState();
-    const sel = dim => {
-      const v = cur[dim] || '';
-      const items = ['<option value="">全部</option>'].concat(opts[dim].map(x =>
-        '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>')).join('');
-      return '<label class="cicd-dim"><span>' + CICD_DIM_LABELS[dim] + '</span>' +
-        '<select onchange="setCicdDim(\'' + dim + '\', this.value)">' + items + '</select></label>';
-    };
-    return '<div class="cicd-dim-row">' + sel('sys') + sel('sub') + sel('env') + '</div>' +
-      '<div class="cicd-dim-actions">' + (extra || '') +
-      '<button class="cicd-chip" onclick="renderWorkbenchDrawer()">刷新</button></div>';
-  }
-
   function buildCicdTabHTML() {
     const kind = state.cicdSubTab;
     if (kind === 'release') return state.cicdView === 'detail' ? buildReleaseDetailHTML() : buildReleaseTabHTML();
     if (state.cicdView === 'detail') return buildCicdDetailHTML(kind);
     const plat = CICD_PLATFORM[kind];
     const list = cicdList(kind);
-    const shown = cicdApplyDims(kind, list);
+    const statusOf = kind === 'ci' ? ciRunStatus : (p => p.status);
+    const f = state.cicdFilter;
+    const shown = list.filter(p => f === 'all' ? true : statusOf(p) === f)
+      .filter(p => kind !== 'ci' || state.ciSystem === 'all' || p.systemName === state.ciSystem)
+      .filter(p => kind !== 'ci' || state.ciSubSystem === 'all' || p.subSystemName === state.ciSubSystem);
+    const count = st => list.filter(p => statusOf(p) === st).length;
+    const chips = [
+      { k: 'all', l: '全部', n: list.length },
+      { k: 'success', l: '成功', n: count('success') },
+      { k: 'failed', l: '失败', n: count('failed') },
+      { k: 'running', l: '运行中', n: count('running') }
+    ].map(c => '<button class="cicd-chip ' + (f === c.k ? 'on' : '') + '" onclick="setCicdFilter(\'' + c.k + '\')">' + c.l + '<span class="n">' + c.n + '</span></button>').join('');
     return '<div class="cicd-sub">' +
-      cicdSubTabsHTML(kind) +
-      cicdDimBarHTML(kind) +
-      '<div class="cicd-identity"><span class="ico">🛡</span><span>列表由 ' + plat.name + ' 按当前 <b>IAM 身份</b> 过滤后返回；系统 / 子系统 / 环境筛选条件一并透传给平台，工作台不另设权限口径。</span></div>' +
+      '<div class="wb-subtabs">' +
+        '<button class="wb-subtab ' + (kind === 'ci' ? 'active' : '') + '" onclick="setCicdTab(\'ci\')">CI 持续集成</button>' +
+        '<button class="wb-subtab ' + (kind === 'cd' ? 'active' : '') + '" onclick="setCicdTab(\'cd\')">CD 持续交付</button>' +
+        '<button class="wb-subtab ' + (state.cicdSubTab === 'release' ? 'active' : '') + '" onclick="setCicdTab(\'release\')">测试发版</button>' +
+      '</div>' +
+      (kind === 'cd' ? '<div class="cicd-src"><span>数据来源</span><b>' + plat.name + '</b><span>· 独立接口与字段口径</span></div>' + cicdKpiRow(list, kind) : '') +
+      '<div class="cicd-filters">' + chips +
+        '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
+      (kind === 'ci' ? ciQueryHTML() : '<div class="cicd-identity"><span class="ico">🛡</span><span>列表由 ' + plat.name + ' 按当前 <b>IAM 身份</b> 过滤后返回；工作台不做仓库级二次筛选，只透传身份。</span></div>') +
       (shown.length ? shown.map(p => kind === 'ci' ? ciCardHTML(p) : cdPipeCard(p)).join('') : '<div class="cicd-empty">当前筛选下没有流水线</div>') +
-      '<div class="cicd-note">只读视图：' + (kind === 'ci' ? '点击任意构建查看运行记录、制品与失败原因（job/runs 未返回节点级结果与日志）。' : '点击任意部署任务可逐层下钻到子部署任务、分组与服务器实例。') + '不提供重跑、终止、发布与回滚操作。</div>' +
+      '<div class="cicd-note">只读视图：' + (kind === 'ci' ? '每条为一个子系统 + 流水线类型的最新构建；点击卡片查看该流水线的历史构建记录，再点单条构建查看运行记录、制品与失败原因（job/runs 未返回节点级结果与日志）。' : '点击任意部署任务可逐层下钻到子部署任务、分组与服务器实例。') + '不提供重跑、终止、发布与回滚操作。</div>' +
       '</div>';
   }
 
@@ -5124,6 +5175,12 @@
     if (f === '1') return ['ok', 'ok', 'ok', 'run'];
     if (f === '5') return ['ok', 'run', '', ''];
     return ['ok', 'ok', 'ok', 'run'];
+  }
+
+  /* 排期编号取发布内容 releaseNum，无则回退 deployVersion */
+  function releaseScheduleNo(r) {
+    const fc = (r.releaseContent && r.releaseContent.functionContents) || [];
+    return (fc[0] && fc[0].releaseNum) || r.deployVersion || '-';
   }
 
   function releaseCardHTML(r) {
@@ -5141,19 +5198,44 @@
       '<div class="node-strip">' + strip + '</div>' +
       '<div class="pipe-foot"><span>' + esc(r.applyTime) + ' · 申请人 ' + esc(r.userName) + '</span>' +
         '<span>' + (r.buildNum ? '构建 #' + r.buildNum : '未关联构建') + '</span></div>' +
-      '<div class="pipe-foot"><span>计划上线日期 ' + esc(r.planDate) + '</span></div>' +
+      '<div class="pipe-foot"><span>排期编号 ' + esc(releaseScheduleNo(r)) + ' · 计划上线日期 ' + esc(r.planDate) + '</span></div>' +
       '</div>';
   }
 
   function buildReleaseTabHTML() {
     const list = state.releaseRecords;
-    const shown = cicdApplyDims('release', list);
+    const f = state.cicdFilter;
+    const env = state.releaseEnv;
+    const byStatus = list.filter(r => f === 'all' ? true : releaseStatusKey(r) === f);
+    const shown = byStatus.filter(r => env === 'all' || r.deployEnv === env)
+      .filter(r => state.relSystem === 'all' || r.systemName === state.relSystem)
+      .filter(r => state.relSubSystem === 'all' || r.subSystemName === state.relSubSystem)
+      .filter(r => state.relReleaseType === 'all' || r.deployType === state.relReleaseType)
+      .filter(r => state.relApplicant === 'all' || r.userName === state.relApplicant)
+      .filter(r => state.relApplyDate === 'all' || r.applyTime.slice(0, 10) === state.relApplyDate);
+    const count = st => list.filter(r => releaseStatusKey(r) === st).length;
+    const statusChips = [
+      { k: 'all', l: '全部', n: list.length },
+      { k: 'success', l: '部署成功', n: count('success') },
+      { k: 'running', l: '进行中', n: count('running') },
+      { k: 'failed', l: '部署失败', n: count('failed') }
+    ].map(c => '<button class="cicd-chip ' + (f === c.k ? 'on' : '') + '" onclick="setCicdFilter(\'' + c.k + '\')">' + c.l + '<span class="n">' + c.n + '</span></button>').join('');
+    const envs = ['all', ...new Set(list.map(r => r.deployEnv))].map(e => {
+      const n = e === 'all' ? list.length : list.filter(r => r.deployEnv === e).length;
+      return '<button class="cicd-chip ' + (env === e ? 'on' : '') + '" onclick="setReleaseEnv(\'' + e + '\')">' + (e === 'all' ? '全部环境' : e) + '<span class="n">' + n + '</span></button>';
+    }).join('');
     const win = state.releaseWindow === '90d' ? '近 90 天' : '近 30 天';
-    const winBtn = '<button class="cicd-chip" onclick="setReleaseWindow(\'' + (state.releaseWindow === '90d' ? '30d' : '90d') + '\')" title="getdeploy 申请时间跨度上限 90 天">申请时间 ' + win + ' ↻</button>';
     return '<div class="cicd-sub">' +
-      cicdSubTabsHTML('release') +
-      cicdDimBarHTML('release', winBtn) +
-      '<div class="cicd-identity"><span class="ico">🛡</span><span>列表由 DOP 交付平台按当前 <b>IAM 身份</b> 过滤后返回；查询必带申请时间范围（接口上限 90 天），系统 / 子系统 / 环境筛选条件一并透传。</span></div>' +
+      '<div class="wb-subtabs">' +
+        '<button class="wb-subtab" onclick="setCicdTab(\'ci\')">CI 持续集成</button>' +
+        '<button class="wb-subtab" onclick="setCicdTab(\'cd\')">CD 持续交付</button>' +
+        '<button class="wb-subtab active" onclick="setCicdTab(\'release\')">测试发版</button>' +
+      '</div>' +
+      releaseQueryHTML() +
+      '<div class="cicd-filters">' + statusChips +
+        '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
+      '<div class="rel-env-row" title="按部署环境（deployEnv）筛选">' + envs +
+        '<button class="cicd-chip" style="margin-left:auto" onclick="setReleaseWindow(\'' + (state.releaseWindow === '90d' ? '30d' : '90d') + '\')" title="getdeploy 申请时间跨度上限 90 天">申请时间 ' + win + ' ↻</button></div>' +
       (shown.length ? shown.map(releaseCardHTML).join('') : '<div class="cicd-empty">当前筛选下没有测试发版记录</div>') +
       '<div class="cicd-note">只读视图：点击任意发版记录查看详情、发布内容与触发参数反推。不提供重跑、终止、发布与回滚操作；「带入新发版草稿」仅填入对话草稿箱，不自动发送。</div>' +
       '</div>';
@@ -5228,7 +5310,6 @@
           : '')
       : '<div class="rel-param"><div class="rel-param-head"><span>流水线构建参数（构建侧互证）</span><span class="rel-param-src">getParams</span></div><div class="rel-empty">validateNumber 未返回构建号，暂无构建侧参数可互证。</div></div>';
     return '<div class="cicd-sub">' +
-      cicdSubTabsHTML('release') +
       '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button>' +
         '<span class="det-title">' + releaseShortId(r) + '</span>' +
         '<span class="st-dot ' + CICD_STATUS_CLS[st] + '"></span>' +
@@ -5248,7 +5329,55 @@
       '</div>';
   }
 
-  /* CI 详情：只展示 job/runs 可返回的字段 + 制品 + 失败原因（无节点日志接口） */
+  /* CI 二级详情：某子系统 + 流水线类型的历史构建记录 */
+  function ciHistoryHTML(g) {
+    const rows = g.runs.map(run => {
+      const s = ciRunStatus(run);
+      const ico = s === 'success' ? '✓' : s === 'failed' ? '✕' : s === 'running' ? '…' : '–';
+      return '<div class="node-row" style="cursor:pointer" onclick="openCicdBuild(' + run.buildNum + ')">' +
+        '<span class="node-ico ' + CICD_STATUS_CLS[s] + '">' + ico + '</span>' +
+        '<span class="node-main"><span class="node-name">#' + run.buildNum + ' · ' + CICD_STATUS_TEXT[s] +
+          '<span style="font-family:var(--font-mono);font-weight:400;color:var(--text-light)"> · ' + esc(run.duration) + '</span></span>' +
+        '<span class="node-sub">' + esc(run.startedAt) + ' · ' + esc(run.trigger) + ' · ' + esc(run.branch) + ' · ' + esc(run.commit) + '</span></span>' +
+        '<span style="font-size:10px;color:var(--text-light)">›</span></div>';
+    }).join('');
+    const fields = [
+      ['子系统', g.subSystemCode], ['流水线类型', g.pipelineType]
+    ];
+    const fieldHtml = fields.map(f => '<div class="det-field"><div class="k">' + f[0] + '</div><div class="v">' + esc(f[1]) + '</div></div>').join('');
+    const artifacts = g.artifacts || [];
+    const artifactBox = '<div class="rel-param"><div class="rel-param-head"><span>制品（artifacts）</span><span class="rel-param-src">job/runs · 最新构建</span></div>' +
+      (artifacts.length ? artifacts.map(a => '<div class="rel-change"><span class="code">' + esc(a.name) + '</span>' +
+        '<span style="flex:1">' + esc(a.path) + '</span><span class="story">' + esc(fmtBytes(a.size)) + '</span></div>').join('')
+        : '<div class="rel-empty">最新构建未返回制品（artifacts 为空）</div>') + '</div>';
+    return '<div class="cicd-sub">' +
+      '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button></div>' +
+      '<div class="det-grid">' + fieldHtml + '</div>' +
+      '<div class="log-bar"><span class="log-title">历史构建记录</span><span class="log-count">按构建号倒序</span></div>' +
+      '<div class="node-list">' + rows + '</div>' +
+      '<div class="log-bar"><span class="log-title">构建产物</span><span class="log-count">' + artifacts.length + ' 个制品 · 最新构建</span></div>' +
+      artifactBox +
+      '<div class="entity-actions">' +
+        '<button class="btn-sso-link" onclick="triggerSsoJump(\'流水线详情\',\'' + esc(g.buildUrl) + '\')">平台 ↗</button>' +
+      '</div>' +
+      '<div class="cicd-note">列表按子系统 code + 流水线类型聚合，此处展示该流水线的历史构建记录（job/runs）与最新构建的制品；点击任意构建查看该次运行的字段、构建步骤与失败原因。</div>' +
+      '</div>';
+  }
+
+  /* 原型演示：mock 的 job/runs 未返回节点级结果，此处用固定阶段演示步骤状态与耗时 */
+  function ciDemoSteps(p) {
+    const failed = ciRunStatus(p) === 'failed';
+    const defs = [
+      ['代码检出', '0m 18s'], ['依赖安装', '0m 42s'], ['编译构建', '1m 05s'],
+      ['单元测试', '0m 36s'], ['制品打包', '0m 51s'], ['部署准备', '0m 28s']
+    ];
+    return defs.map((d, i) => ({
+      name: d[0], dur: d[1],
+      st: failed && i === 2 ? 'failed' : (failed && i > 2 ? 'skipped' : 'success')
+    }));
+  }
+
+  /* CI 三级详情：字段 + 构建步骤 + 失败原因（步骤为原型演示数据，非 mock 实测） */
   function ciDetailHTML(p) {
     const plat = CICD_PLATFORM.ci;
     const st = ciRunStatus(p);
@@ -5258,18 +5387,19 @@
       ['结果 / 状态', p.result + ' · ' + p.state]
     ];
     const fieldHtml = fields.map(f => '<div class="det-field"><div class="k">' + f[0] + '</div><div class="v">' + esc(f[1]) + '</div></div>').join('');
-    const artifacts = p.artifacts || [];
-    const artifactBox = '<div class="rel-param"><div class="rel-param-head"><span>制品（artifacts）</span><span class="rel-param-src">job/runs</span></div>' +
-      (artifacts.length ? artifacts.map(a => '<div class="rel-change"><span class="code">' + esc(a.name) + '</span>' +
-        '<span style="flex:1">' + esc(a.path) + '</span><span class="story">' + esc(fmtBytes(a.size)) + '</span></div>').join('')
-        : '<div class="rel-empty">本次构建未返回制品（artifacts 为空）</div>') + '</div>';
+    const steps = ciDemoSteps(p);
+    const stepRows = steps.map(s => {
+      const ico = s.st === 'success' ? '✓' : s.st === 'failed' ? '✕' : '–';
+      return '<div class="node-row"><span class="node-ico ' + CICD_STATUS_CLS[s.st] + '">' + ico + '</span>' +
+        '<span class="node-main"><span class="node-name">' + esc(s.name) + '</span></span>' +
+        '<span style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-light)">' + esc(s.dur) + '</span></div>';
+    }).join('');
     const causes = p.failureCauses || [];
     const causeBox = causes.length
       ? '<div class="log-bar"><span class="log-title">失败原因</span><span class="log-count">foundFailureCauses</span></div>' +
         '<div class="rel-param"><div class="rel-change"><span class="code" style="color:var(--red)">原因</span><span style="flex:1">' + esc(causes.join('；')) + '</span></div></div>'
       : '';
     return '<div class="cicd-sub">' +
-      cicdSubTabsHTML('ci') +
       '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button>' +
         '<span class="det-title">#' + p.buildNum + '</span>' +
         '<span class="st-dot ' + CICD_STATUS_CLS[st] + '"></span>' +
@@ -5277,13 +5407,13 @@
         '<span style="margin-left:auto;font-size:10px;color:var(--text-light)">' + plat.name + '</span></div>' +
       '<div class="pipe-title" style="margin:0">' + esc(p.pipeline) + '</div>' +
       '<div class="det-grid">' + fieldHtml + '</div>' +
-      '<div class="log-bar"><span class="log-title">构建产物</span><span class="log-count">' + artifacts.length + ' 个制品</span></div>' +
-      artifactBox + causeBox +
+      '<div class="log-bar"><span class="log-title">流水线构建过程</span><span class="log-count">演示步骤 · 6 个阶段</span></div>' +
+      '<div class="node-list">' + stepRows + '</div>' + causeBox +
       '<div class="entity-actions">' +
         '<button class="btn-sm primary" onclick="triggerAction(\'cicd_ci_analysis\',{id:\'' + p.buildNum + '\'})">' + (st === 'failed' ? '发起构建失败排查' : '发起构建排查') + '</button>' +
         '<button class="btn-sso-link" onclick="triggerSsoJump(\'流水线详情\',\'' + esc(p.buildUrl) + '\')">平台 ↗</button>' +
       '</div>' +
-      '<div class="cicd-note">构建记录、制品与失败原因来自 ' + plat.name + ' 只读接口（job/runs）；接口未返回节点级执行结果与日志，页面不展示合成日志。不提供重跑、终止、发布与回滚。</div>' +
+      '<div class="cicd-note">构建记录字段与失败原因来自 ' + plat.name + ' 只读接口（job/runs）；构建步骤为原型演示数据，接口未返回节点级执行结果与日志，页面不展示合成日志。不提供重跑、终止、发布与回滚。</div>' +
       '</div>';
   }
 
@@ -5357,7 +5487,6 @@
     const targetLabel = target.type === 'server' ? (target.kind === 'pod' ? '实例日志' : '服务器日志') : '子部署任务日志';
     const focusNote = state.cicdStepFocus ? ' · 步骤 ' + esc(state.cicdStepFocus.name) : '';
     return '<div class="cicd-sub">' +
-      cicdSubTabsHTML('cd') +
       '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button>' +
         '<span class="det-title">' + p.id + '</span>' +
         '<span class="st-dot ' + CICD_STATUS_CLS[p.status] + '"></span>' +
@@ -5384,9 +5513,16 @@
   }
 
   function buildCicdDetailHTML(kind) {
+    if (kind === 'ci') {
+      if (state.cicdCiLevel === 'pipeline') {
+        const g = ciPipelineFind(state.cicdId);
+        return g ? ciHistoryHTML(g) : buildCicdTabHTML();
+      }
+      const run = cicdFind('ci', state.cicdId);
+      return run ? ciDetailHTML(run) : buildCicdTabHTML();
+    }
     const p = cicdFind(kind, state.cicdId);
     if (!p) return buildCicdTabHTML();
-    if (kind === 'ci') return ciDetailHTML(p);
     const plat = CICD_PLATFORM[kind];
     return buildCdDetailHTML(p, plat);
   }
@@ -6419,18 +6555,16 @@
   /* ==================== 12. 启动初始化 ==================== */
   document.addEventListener('DOMContentLoaded', () => {
     // 支持 URL 参数直达（便于评审与预览截图）：
-    // ?domain=cicd&tab=ci|cd|release&view=detail&id=<构建号|applyId|部署单号>&sys=<系统>&sub=<子系统>&env=<环境>&window=90d
+    // ?domain=cicd&tab=ci|cd|release&view=detail&id=<构建号|applyId|部署单号>&env=U8&filter=failed&window=90d
     const qp = new URLSearchParams(location.search);
     const tab = qp.get('tab');
     if (tab === 'ci' || tab === 'cd' || tab === 'release') {
       state.activeDomain = 'cicd';
       state.cicdSubTab = tab;
-      const sys = qp.get('sys');
-      if (sys) state.cicdDim.sys = sys;
-      const sub = qp.get('sub');
-      if (sub) state.cicdDim.sub = sub;
+      const flt = qp.get('filter');
+      if (flt === 'all' || flt === 'success' || flt === 'failed' || flt === 'running') state.cicdFilter = flt;
       const env = qp.get('env');
-      if (env) state.cicdDim.env = env;
+      if (env === 'all' || state.releaseRecords.some(r => r.deployEnv === env)) state.releaseEnv = env;
       const win = qp.get('window');
       if (win === '30d' || win === '90d') state.releaseWindow = win;
       if (qp.get('view') === 'detail') {
@@ -6438,8 +6572,15 @@
         state.cicdView = 'detail';
         state.cicdId = id || null;
         if (tab === 'ci') {
-          const p = cicdFind('ci', id) || state.ciRuns[0];
-          state.cicdId = p ? String(p.buildNum) : null;
+          const g = ciPipelineFind(id);
+          const run = cicdFind('ci', id);
+          if (g) { state.cicdId = g.key; state.cicdCiLevel = 'pipeline'; }
+          else if (run) { state.cicdId = String(run.buildNum); state.cicdCiLevel = 'build'; }
+          else {
+            const first = ciPipelineGroups()[0];
+            state.cicdId = first ? first.key : null;
+            state.cicdCiLevel = 'pipeline';
+          }
           state.cicdNode = null;
         } else if (tab === 'cd') {
           const p = cicdFind('cd', id) || state.cdPipelines[0];

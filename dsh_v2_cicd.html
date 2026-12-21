@@ -2332,7 +2332,8 @@
       display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:all .15s ease;
     }
     .pipe-card:hover { border-color:var(--dsh-blue-border); box-shadow:0 3px 10px rgba(15,23,42,.05); }
-    .pipe-card.ci-card { position:relative; padding-right:84px; }
+    .pipe-card.ci-card { position:relative; }
+    .pipe-card.ci-card .pipe-title { padding-right:78px; }
     .ci-corner { position:absolute; top:9px; right:11px; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
     .ci-corner .ci-corner-s { display:flex; align-items:center; gap:4px; white-space:nowrap; }
     .ci-corner .ci-corner-d { font-family:var(--font-mono); font-size:10px; color:var(--text-light); }
@@ -5162,9 +5163,8 @@
       '<div class="pipe-meta"><span style="color:var(--text-light)">流水线类型</span><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(p.pipelineType) + '</span></div>' +
       '<div class="pipe-meta"><span class="tag tag-blue">' + esc(p.branch) + '</span>' +
         '<span style="font-family:var(--font-mono)">' + esc(p.commit) + '</span></div>' +
-      '<div class="pipe-meta"><span class="tag cd-env">' + esc(p.env || '未标注环境') + '</span></div>' +
       '<div class="pipe-foot"><span>' + esc(p.startedAt) + ' · ' + esc(p.trigger) + '</span>' +
-        '<span>查看历史 ›</span></div>' +
+        '<span style="margin-left:auto">查看历史 ›</span></div>' +
       '</div>';
   }
 
@@ -5267,11 +5267,9 @@
       '<div class="pipe-meta"><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(r.subSystemCode) + '</span></div>' +
       '<div class="pipe-meta"><span style="color:var(--text-light)">代码库分支</span><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(r.codeSub) + '</span></div>' +
       '<div class="pipe-meta"><span class="tag cd-env">' + esc(r.deployEnv) + '</span><span class="tag tag-blue">' + esc(releaseTypeName(r)) + '</span>' +
-        '<span class="tag tag-gray">' + esc(releaseDeployTypeName(r)) + '</span>' +
-        '<span style="font-family:var(--font-mono)">' + esc(r.deployVersion || '待打包生成') + '</span></div>' +
+        '<span class="tag tag-gray">' + esc(releaseDeployTypeName(r)) + '</span></div>' +
       '<div class="node-strip">' + strip + '</div>' +
-      '<div class="pipe-foot"><span>' + esc(r.applyTime) + ' · 申请人 ' + esc(r.userName) + '</span>' +
-        '<span>' + (r.buildNum ? '构建 #' + r.buildNum : '未关联构建') + '</span></div>' +
+      '<div class="pipe-foot"><span>' + esc(r.applyTime) + ' · 申请人 ' + esc(r.userName) + '</span></div>' +
       '<div class="pipe-foot"><span>排期编号 ' + esc(releaseScheduleNo(r)) + ' · 计划上线日期 ' + esc(r.planDate) + '</span></div>' +
       '</div>';
   }
@@ -5409,30 +5407,26 @@
         '<span class="node-ico ' + CICD_STATUS_CLS[s] + '">' + ico + '</span>' +
         '<span class="node-main"><span class="node-name">#' + run.buildNum + ' · ' + CICD_STATUS_TEXT[s] +
           '<span style="font-family:var(--font-mono);font-weight:400;color:var(--text-light)"> · ' + esc(run.duration) + '</span></span>' +
-        '<span class="node-sub">' + esc(run.startedAt) + ' · ' + esc(run.trigger) + ' · ' + esc(run.branch) + ' · ' + esc(run.commit) + '</span></span>' +
+        '<span class="node-sub">' + esc(run.startedAt) + ' · ' + esc(run.trigger) + ' · ' + esc(run.branch) + ' · ' + esc(run.commit) + '</span>' +
+        '<span class="node-sub" style="color:var(--dsh-blue)">制品 ' + ((run.artifacts || []).length
+          ? (run.artifacts || []).map(a => esc(a.name) + ' · ' + esc(fmtBytes(a.size))).join('、')
+          : '无制品') + '</span></span>' +
         '<span style="font-size:10px;color:var(--text-light)">›</span></div>';
     }).join('');
     const fields = [
       ['子系统', g.subSystemCode], ['流水线类型', g.pipelineType]
     ];
     const fieldHtml = fields.map(f => '<div class="det-field"><div class="k">' + f[0] + '</div><div class="v">' + esc(f[1]) + '</div></div>').join('');
-    const artifacts = g.artifacts || [];
-    const artifactBox = '<div class="rel-param"><div class="rel-param-head"><span>制品（artifacts）</span><span class="rel-param-src">job/runs · 最新构建</span></div>' +
-      (artifacts.length ? artifacts.map(a => '<div class="rel-change"><span class="code">' + esc(a.name) + '</span>' +
-        '<span style="flex:1">' + esc(a.path) + '</span><span class="story">' + esc(fmtBytes(a.size)) + '</span></div>').join('')
-        : '<div class="rel-empty">最新构建未返回制品（artifacts 为空）</div>') + '</div>';
     return '<div class="cicd-sub">' +
       cicdSubTabsHTML('ci') +
       '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button></div>' +
       '<div class="det-grid">' + fieldHtml + '</div>' +
       '<div class="log-bar"><span class="log-title">历史构建记录</span><span class="log-count">按构建号倒序</span></div>' +
       '<div class="node-list">' + rows + '</div>' +
-      '<div class="log-bar"><span class="log-title">构建产物</span><span class="log-count">' + artifacts.length + ' 个制品 · 最新构建</span></div>' +
-      artifactBox +
       '<div class="entity-actions">' +
         '<button class="btn-sso-link" onclick="triggerSsoJump(\'流水线详情\',\'' + esc(g.buildUrl) + '\')">平台 ↗</button>' +
       '</div>' +
-      '<div class="cicd-note">列表按子系统 code + 流水线类型聚合，此处展示该流水线的历史构建记录（job/runs）与最新构建的制品；点击任意构建查看该次运行的字段、构建步骤与失败原因。</div>' +
+      '<div class="cicd-note">列表按子系统 code + 流水线类型聚合，此处展示该流水线的历史构建记录（job/runs）及每次构建的制品；点击任意构建查看该次运行的字段、构建步骤与失败原因。</div>' +
       '</div>';
   }
 
@@ -5454,7 +5448,7 @@
     const plat = CICD_PLATFORM.ci;
     const st = ciRunStatus(p);
     const fields = [
-      ['流水线', p.pipeline], ['子系统', p.subSystemCode], ['流水线类型', p.pipelineType], ['项目 / 仓库', p.project], ['分支', p.branch],
+      ['子系统', p.subSystemCode], ['流水线类型', p.pipelineType], ['项目 / 仓库', p.project], ['分支', p.branch],
       ['提交版本', p.commit], ['触发方式', p.trigger], ['开始时间', p.startedAt], ['总耗时', p.duration],
       ['结果 / 状态', p.result + ' · ' + p.state]
     ];
@@ -5478,7 +5472,6 @@
         '<span class="st-dot ' + CICD_STATUS_CLS[st] + '"></span>' +
         '<span class="' + cicdStatusTextClass(st) + '" style="font-size:11.5px;font-weight:600">' + CICD_STATUS_TEXT[st] + '</span>' +
         '<span style="margin-left:auto;font-size:10px;color:var(--text-light)">' + plat.name + '</span></div>' +
-      '<div class="pipe-title" style="margin:0">' + esc(p.pipeline) + '</div>' +
       '<div class="det-grid">' + fieldHtml + '</div>' +
       '<div class="log-bar"><span class="log-title">流水线构建过程</span><span class="log-count">演示步骤 · 6 个阶段</span></div>' +
       '<div class="node-list">' + stepRows + '</div>' + causeBox +

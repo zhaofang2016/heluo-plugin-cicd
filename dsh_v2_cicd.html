@@ -2400,9 +2400,43 @@
       background:var(--dsh-blue-soft); border:1px solid var(--dsh-blue-border); color:var(--text-secondary); font-size:10.5px; line-height:1.55;
     }
     .cicd-identity .ico { color:var(--dsh-blue); flex-shrink:0; }
-    .cicd-query { display:flex; flex-wrap:wrap; align-items:center; gap:5px 9px; padding:7px 9px; border-radius:9px; background:#FFFFFF; border:1px solid var(--border-default); }
-    .cicd-query label { display:flex; align-items:center; gap:4px; font-size:10.5px; color:var(--text-muted); white-space:nowrap; }
-    .cicd-select { height:23px; max-width:132px; padding:0 5px; border-radius:7px; border:1px solid var(--border-default); background:#FFFFFF; color:var(--text-primary); font-size:10.5px; font-family:inherit; }
+    /* 扁平化查询条：无外层容器，控件 pill 化，与主流后台筛选栏一致 */
+    .cicd-query { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:1px 0; }
+    .cicd-pill {
+      display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 8px;
+      border:1px solid var(--border-default); border-radius:7px; background:#FFFFFF;
+      transition:border-color .13s, background .13s;
+    }
+    .cicd-pill:hover { border-color:var(--dsh-blue-border); }
+    .cicd-pill.on { border-color:var(--dsh-blue-border); background:var(--dsh-blue-soft); }
+    .cicd-pill.date-range { flex:1 1 100%; }
+    .cicd-pill .pl { font-size:11px; color:var(--text-muted); white-space:nowrap; }
+    .cicd-pill select, .cicd-pill input[type=date] {
+      border:none; outline:none; background:transparent; cursor:pointer; padding:0;
+      font-family:inherit; font-size:11.5px; font-weight:500; color:var(--text-primary); height:26px;
+    }
+    .cicd-pill select { min-width:58px; max-width:112px; }
+    .cicd-pill input[type=date] { max-width:100px; }
+    .date-mode {
+      display:inline-flex; height:26px; border:1px solid var(--border-default);
+      border-radius:6px; overflow:hidden; background:#F8FAFC;
+    }
+    .date-mode button {
+      border:none; background:transparent; cursor:pointer; padding:0 7px;
+      font-family:inherit; font-size:11px; color:var(--text-muted);
+    }
+    .date-mode button.on { background:var(--dsh-blue-soft); color:var(--dsh-blue); font-weight:600; }
+    .date-sep { color:var(--text-light); font-size:11px; padding:0 1px; }
+    .query-reset {
+      height:28px; padding:0 9px; border:none; border-radius:7px; background:transparent;
+      color:var(--text-muted); font-size:11px; font-family:inherit; cursor:pointer;
+    }
+    .query-reset:hover { background:#F1F5F9; color:var(--text-primary); }
+    /* 测试发版查询：按行固定分组，保证申请人稳定落在第 2 行 */
+    .cicd-query.rel-query { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+    .query-line { display:flex; flex-wrap:nowrap; justify-content:flex-start; align-items:center; gap:6px; width:100%; min-width:0; }
+    .query-line-3 .cicd-pill { min-width:0; }
+    .query-line-3 .cicd-pill select { max-width:96px; }
     .log-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; }
     .log-count { font-family:var(--font-mono); font-size:10px; color:var(--text-light); }
     .log-more {
@@ -3055,7 +3089,8 @@
     cicdNode: null,              // 当前查看的节点名
     cicdLogShown: 0,             // 日志已加载行数（滚动翻页用）
     ciSystem: 'all', ciSubSystem: 'all',   // CI 列表查询条件
-    relSystem: 'all', relSubSystem: 'all', relReleaseType: 'all', relApplicant: 'all', relApplyDate: 'all', // 测试发版列表查询条件
+    relSystem: 'all', relSubSystem: 'all', relReleaseType: 'all', relApplicant: 'all', // 测试发版列表查询条件
+    relApplyDateMode: 'day', relApplyDate: '', relApplyFrom: '', relApplyTo: '', // 申请日期：day=单日 / range=起止日期段；空值=不限
     releaseEnv: 'all',           // 测试发版环境筛选：'all' | 当前数据中出现的 deployEnv 值
     releaseWindow: '30d',        // 测试发版申请时间窗：'30d' | '90d'（接口上限 90 天）
     cicdOpenSub: null,           // CD：展开的子部署任务 id
@@ -4495,7 +4530,7 @@
     state.cicdLogShown = 0;
     state.ciSystem = 'all'; state.ciSubSystem = 'all';
     state.relSystem = 'all'; state.relSubSystem = 'all'; state.relReleaseType = 'all';
-    state.relApplicant = 'all'; state.relApplyDate = 'all';
+    state.relApplicant = 'all'; state.relApplyDateMode = 'day'; state.relApplyDate = ''; state.relApplyFrom = ''; state.relApplyTo = '';
     if (kind === 'release') { state.releaseEnv = 'all'; }
     state.cicdOpenSub = null;
     state.cicdSelKey = null;
@@ -4575,10 +4610,33 @@
     renderWorkbenchDrawer();
   }
 
+  function setRelApplyDateMode(mode) {
+    state.relApplyDateMode = mode;
+    renderWorkbenchDrawer();
+  }
+
+  function queryIsOn(key) {
+    const v = state[key];
+    return !!v && v !== 'all';
+  }
+
   function querySelect(key, label, options) {
-    return '<label>' + esc(label) + '<select class="cicd-select" onchange="setCicdQuery(\'' + key + '\',this.value)">' +
+    return '<span class="cicd-pill' + (queryIsOn(key) ? ' on' : '') + '">' +
+      '<span class="pl">' + esc(label) + '</span>' +
+      '<select onchange="setCicdQuery(\'' + key + '\',this.value)">' +
       options.map(o => '<option value="' + esc(o[0]) + '"' + (state[key] === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') +
-      '</select></label>';
+      '</select></span>';
+  }
+
+  function resetCicdQuery() {
+    ['ciSystem', 'ciSubSystem', 'relSystem', 'relSubSystem', 'releaseEnv', 'relReleaseType', 'relApplicant'].forEach(k => { state[k] = 'all'; });
+    ['relApplyDate', 'relApplyFrom', 'relApplyTo'].forEach(k => { state[k] = ''; });
+    state.relApplyDateMode = 'day';
+    renderWorkbenchDrawer();
+  }
+
+  function queryResetButton() {
+    return '<button class="query-reset" onclick="resetCicdQuery()">重置</button>';
   }
 
   function ciQueryHTML() {
@@ -4587,20 +4645,43 @@
     return '<div class="cicd-query">' +
       querySelect('ciSystem', '系统', systems.map(v => [v, v === 'all' ? '全部系统' : v])) +
       querySelect('ciSubSystem', '子系统', subs.map(v => [v, v === 'all' ? '全部子系统' : v])) +
+      queryResetButton() +
       '</div>';
+  }
+
+  /* 申请日期：单日 / 日期段分段切换 + 原生日历，扁平 pill 承载 */
+  function releaseApplyDateQueryHTML() {
+    const mode = state.relApplyDateMode;
+    const toggle = '<span class="date-mode">' +
+      '<button class="' + (mode === 'day' ? 'on' : '') + '" onclick="setRelApplyDateMode(\'day\')">单日</button>' +
+      '<button class="' + (mode === 'range' ? 'on' : '') + '" onclick="setRelApplyDateMode(\'range\')">日期段</button></span>';
+    const dateInput = (key, val) => '<input type="date" value="' + esc(val) + '" onchange="setCicdQuery(\'' + key + '\',this.value)">';
+    const dates = mode === 'day'
+      ? dateInput('relApplyDate', state.relApplyDate)
+      : dateInput('relApplyFrom', state.relApplyFrom) + '<span class="date-sep">~</span>' + dateInput('relApplyTo', state.relApplyTo);
+    const on = mode === 'day' ? !!state.relApplyDate : !!(state.relApplyFrom || state.relApplyTo);
+    return '<span class="cicd-pill' + (on ? ' on' : '') + (mode === 'range' ? ' date-range' : '') + '">' +
+      '<span class="pl">申请日期</span>' + toggle + dates + '</span>';
   }
 
   function releaseQueryHTML() {
     const list = state.releaseRecords;
     const uniq = fn => ['all', ...new Set(list.map(fn))];
     const opts = (vals, allLabel, labelOf) => vals.map(v => [v, v === 'all' ? allLabel : (labelOf ? labelOf(v) : v)]);
-    return '<div class="cicd-query">' +
-      querySelect('relSystem', '系统', opts(uniq(r => r.systemName), '全部系统')) +
-      querySelect('relSubSystem', '子系统', opts(uniq(r => r.subSystemName), '全部子系统')) +
-      querySelect('releaseEnv', '部署环境', opts(uniq(r => r.deployEnv), '全部环境')) +
-      querySelect('relReleaseType', '发版类型', opts(uniq(r => r.deployType), '全部类型', v => DEPLOY_TYPE_NAMES[v] || v)) +
-      querySelect('relApplicant', '申请人', opts(uniq(r => r.userName), '全部申请人')) +
-      querySelect('relApplyDate', '申请日期', opts(uniq(r => r.applyTime.slice(0, 10)), '全部日期')) +
+    return '<div class="cicd-query rel-query">' +
+      '<div class="query-line">' +
+        querySelect('relSystem', '系统', opts(uniq(r => r.systemName), '全部系统')) +
+        querySelect('relSubSystem', '子系统', opts(uniq(r => r.subSystemName), '全部子系统')) +
+      '</div>' +
+      '<div class="query-line query-line-3">' +
+        querySelect('releaseEnv', '部署环境', opts(uniq(r => r.deployEnv), '全部环境')) +
+        querySelect('relReleaseType', '发版类型', opts(uniq(r => r.deployType), '全部类型', v => DEPLOY_TYPE_NAMES[v] || v)) +
+        querySelect('relApplicant', '申请人', opts(uniq(r => r.userName), '全部申请人')) +
+      '</div>' +
+      '<div class="query-line">' +
+        releaseApplyDateQueryHTML() +
+        queryResetButton() +
+      '</div>' +
       '</div>';
   }
 
@@ -5158,8 +5239,7 @@
       '<div class="ci-corner"><span class="ci-corner-s"><span class="st-dot ' + CICD_STATUS_CLS[key] + '"></span>' +
         '<span class="' + cicdStatusTextClass(key) + '" style="font-weight:600">' + CICD_STATUS_TEXT[key] + '</span></span>' +
         '<span class="ci-corner-d">' + esc(p.duration) + '</span></div>' +
-      '<div class="pipe-title">' + esc(p.pipeline) + '</div>' +
-      '<div class="pipe-meta"><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(p.subSystemCode) + '</span></div>' +
+      '<div class="pipe-title"><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(p.subSystemCode) + '</span> ' + esc(p.pipeline) + '</div>' +
       '<div class="pipe-meta"><span style="color:var(--text-light)">流水线类型</span><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(p.pipelineType) + '</span></div>' +
       '<div class="pipe-meta"><span class="tag tag-blue">' + esc(p.branch) + '</span>' +
         '<span style="font-family:var(--font-mono)">' + esc(p.commit) + '</span></div>' +
@@ -5261,7 +5341,7 @@
     const st = releaseStatusKey(r);
     const strip = releaseProgress(r).map(s => '<i class="' + s + '"></i>').join('');
     return '<div class="pipe-card" onclick="openCicdDetail(\'release\',\'' + r.applyId + '\')">' +
-      '<div class="pipe-top"><span class="pipe-no">' + releaseShortId(r) + '</span>' +
+      '<div class="pipe-top"><span class="pipe-no"><span style="color:var(--text-light);font-weight:400">applyID</span> ' + releaseShortId(r) + '</span>' +
         '<span class="pipe-meta"><span class="st-dot ' + CICD_STATUS_CLS[st] + '"></span>' +
         '<span class="' + cicdStatusTextClass(st) + '" style="font-weight:600">' + esc(r.deployStatus) + '</span></span></div>' +
       '<div class="pipe-meta"><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(r.subSystemCode) + '</span></div>' +
@@ -5284,7 +5364,14 @@
       .filter(r => state.relSubSystem === 'all' || r.subSystemName === state.relSubSystem)
       .filter(r => state.relReleaseType === 'all' || r.deployType === state.relReleaseType)
       .filter(r => state.relApplicant === 'all' || r.userName === state.relApplicant)
-      .filter(r => state.relApplyDate === 'all' || r.applyTime.slice(0, 10) === state.relApplyDate);
+      .filter(r => {
+        const d = r.applyTime.slice(0, 10);
+        if (state.relApplyDateMode === 'range') {
+          return (!state.relApplyFrom || d >= state.relApplyFrom) &&
+                 (!state.relApplyTo || d <= state.relApplyTo);
+        }
+        return !state.relApplyDate || d === state.relApplyDate;
+      });
     const count = st => list.filter(r => releaseStatusKey(r) === st).length;
     const statusChips = [
       { k: 'all', l: '全部', n: list.length },

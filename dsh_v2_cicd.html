@@ -2342,6 +2342,7 @@
     .pipe-title { font-size:12.5px; font-weight:600; color:var(--text-primary); line-height:1.42; }
     .pipe-meta { display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:10.5px; color:var(--text-muted); }
     .pipe-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10.5px; color:var(--text-muted); }
+    .rel-reuse-btn { height:22px; padding:0 8px; font-size:10.5px; flex-shrink:0; }
     .st-dot { width:7px; height:7px; border-radius:99px; display:inline-block; flex-shrink:0; }
     .st-ok { background:var(--green); } .st-err { background:var(--red); }
     .st-run { background:var(--dsh-blue); } .st-cancel { background:var(--text-light); }
@@ -5291,7 +5292,8 @@
         '<span class="tag tag-gray">' + esc(releaseDeployTypeName(r)) + '</span></div>' +
       '<div class="node-strip">' + strip + '</div>' +
       '<div class="pipe-foot"><span>' + esc(r.applyTime) + ' · 申请人 ' + esc(r.userName) + '</span></div>' +
-      '<div class="pipe-foot"><span>排期编号 ' + esc(releaseScheduleNo(r)) + ' · 计划上线日期 ' + esc(r.planDate) + '</span></div>' +
+      '<div class="pipe-foot"><span>排期编号 ' + esc(releaseScheduleNo(r)) + ' · 计划上线日期 ' + esc(r.planDate) + '</span>' +
+        '<button class="btn-sm primary rel-reuse-btn" onclick="event.stopPropagation();triggerAction(\'release_reuse\',{id:\'' + r.applyId + '\'})">带入新发版草稿</button></div>' +
       '</div>';
   }
 
@@ -5338,7 +5340,7 @@
         '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
       (byStatus.length ? byStatus.map(releaseCardHTML).join('') : '<div class="cicd-empty">当前筛选下没有测试发版记录</div>') +
       (hasMore ? '<button class="log-more" id="wb-rel-more" onclick="loadMoreReleaseRecords()">继续加载（还有 ' + (state.releaseRecords.length - state.releasePage * state.releasePageSize) + ' 条）</button>' : '') +
-      '<div class="cicd-note">只读视图：点击任意发版记录查看详情、发布内容与触发参数反推。不提供重跑、终止、发布与回滚操作；「带入新发版草稿」仅填入对话草稿箱，不自动发送。</div>' +
+      '<div class="cicd-note">只读视图：点击任意发版记录查看详情、发布内容与触发参数反推；每张卡片上的「带入新发版草稿」仅填入对话草稿箱，不自动发送。不提供重跑、终止、发布与回滚操作。</div>' +
       '</div>';
   }
 
@@ -5423,11 +5425,10 @@
       '<div class="log-bar"><span class="log-title">发布内容</span><span class="log-count">ReleaseDeployContentInfo</span></div>' +
       releaseContentHTML(r) +
       '<div class="entity-actions">' +
-        '<button class="btn-sm primary" onclick="triggerAction(\'release_reuse\',{id:\'' + r.applyId + '\'})">带入新发版草稿</button>' +
         '<button class="btn-sm" onclick="triggerAction(\'release_params_explain\',{id:\'' + r.applyId + '\'})">解释触发参数</button>' +
         '<button class="btn-sso-link" onclick="triggerSsoJump(\'测试发版详情\',\'' + plat.host + '/' + plat.api + '/deploy/' + r.applyId + '\')">平台 ↗</button>' +
       '</div>' +
-      '<div class="cicd-note">单号展示 applyId 前 8 位；触发参数由 FDOP1701 流程归档 params 与流水线构建参数（validateNumber → getParams）反推互证；「带入草稿」「解释」只填入对话草稿箱，不自动发送；发起测试发版（P064V1 / FDOP1701 写接口）须经你确认后由 AI 执行，工作台不直接提交。</div>' +
+      '<div class="cicd-note">单号展示 applyId 前 8 位；触发参数由 FDOP1701 流程归档 params 与流水线构建参数（validateNumber → getParams）反推互证；「解释触发参数」只填入对话草稿箱，不自动发送；「带入新发版草稿」已置于列表卡片上；发起测试发版（P064V1 / FDOP1701 写接口）须经你确认后由 AI 执行，工作台不直接提交。</div>' +
       '</div>';
   }
 

@@ -2373,6 +2373,19 @@
     .det-field { background:var(--wb-bg); border:1px solid var(--border-soft); border-radius:8px; padding:6px 8px; }
     .det-field .k { font-size:10.5px; color:var(--text-muted); }
     .det-field .v { font-size:12px; font-weight:600; color:var(--text-primary); margin-top:2px; overflow-wrap:anywhere; }
+    /* 制品包：整行展示 + 可下载 */
+    .det-field-wide { grid-column:1 / -1; }
+    .det-field .v.det-artifact { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .artifact-link {
+      display:inline-flex; align-items:center; gap:5px; max-width:100%;
+      color:var(--dsh-blue); text-decoration:none; font-family:var(--font-mono); font-weight:600;
+    }
+    .artifact-link:hover { text-decoration:underline; }
+    .artifact-ico {
+      flex-shrink:0; width:15px; height:15px; border-radius:5px; background:var(--dsh-blue-soft);
+      color:var(--dsh-blue); font-size:10px; line-height:15px; text-align:center; font-family:inherit;
+    }
+    .artifact-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .node-row {
       display:flex; align-items:center; gap:8px; padding:7px 9px; border:1px solid var(--border-soft);
       border-bottom:none; background:#FFFFFF; cursor:pointer; transition:all .13s;
@@ -3086,6 +3099,7 @@
     cicdOpenGroup: null,         // CD：展开的分组名
     cicdSelKey: null,            // CD：选中的服务器（子任务/分组/服务器）
     cicdClosedGroups: {},        // CD：已折叠的分组（默认全部展开）
+    cicdClosedSubs: {},          // CD：已折叠的批次（默认全部展开）
     cicdAutoScroll: false,       // CD：选中失败实例后自动定位到出错步骤
     cicdStepFocus: null,         // CD：日志聚焦的步骤 { key, idx, name }
     cicdFullscreen: false,       // 日志全屏查看
@@ -4776,6 +4790,7 @@
     state.cicdOpenSub = null;
     state.cicdSelKey = null;
     state.cicdClosedGroups = {};
+    state.cicdClosedSubs = {};
     state.cicdAutoScroll = false;
     state.cicdStepFocus = null;
     renderWorkbenchDrawer();
@@ -4969,6 +4984,7 @@
     const p = cicdFind(kind, id);
     state.cicdLogShown = 0;
     state.cicdClosedGroups = {};
+    state.cicdClosedSubs = {};
     state.cicdAutoScroll = false;
     state.cicdStepFocus = null;
     if (kind === 'cd' && p && p.subTasks && p.subTasks.length) {
@@ -5011,6 +5027,7 @@
     state.cicdOpenSub = null;
     state.cicdSelKey = null;
     state.cicdClosedGroups = {};
+    state.cicdClosedSubs = {};
     state.cicdAutoScroll = false;
     state.cicdStepFocus = null;
     renderWorkbenchDrawer();
@@ -5024,7 +5041,11 @@
 
   // ===== CD 三级结构交互 =====
   function toggleCdSub(subId) {
-    state.cicdOpenSub = (state.cicdOpenSub === subId) ? null : subId;
+    // 批次默认全部展开，折叠状态单独记录
+    if (state.cicdClosedSubs[subId]) delete state.cicdClosedSubs[subId];
+    else state.cicdClosedSubs[subId] = true;
+    if (state.cicdClosedSubs[subId]) { if (state.cicdOpenSub === subId) state.cicdOpenSub = null; }
+    else state.cicdOpenSub = subId;
     state.cicdLogShown = 0;
     renderWorkbenchDrawer();
   }
@@ -5038,6 +5059,7 @@
 
   function selectCdServer(subId, groupName, srvName) {
     state.cicdOpenSub = subId;
+    if (state.cicdClosedSubs[subId]) delete state.cicdClosedSubs[subId];   // 选中实例时确保其批次展开
     state.cicdSelKey = subId + '/' + groupName + '/' + srvName;
     state.cicdLogShown = 0;
     state.cicdStepFocus = null;
@@ -5242,6 +5264,38 @@
   }
 
   function cicdCdTarget(p) {
+    /* 新口径：批次来自 ② queryRequest/{id}/id；日志区默认跟随第一个批次 */
+    const reqs = cdDeployRequests(p.id || '');
+    const sel = state.cicdSelKey || '';
+    /* 选中实例时按 ③ serverLogs 定位到该实例 */
+    if (reqs.length && sel.indexOf('/') > 0) {
+      const parts = sel.split('/');
+      for (let i = 0; i < reqs.length; i++) {
+        if (reqs[i].id !== parts[0]) continue;
+        const lg = cdServerLogGroup(reqs[i].id);
+        const gl = (lg && lg.groupServerLogs) || [];
+        for (let j = 0; j < gl.length; j++) {
+          const ss = gl[j].serverLogs || [];
+          for (let k = 0; k < ss.length; k++) {
+            if (ss[k].id !== parts[2]) continue;
+            const st = ss[k].deployStatus === '1' ? 'success' : ss[k].deployStatus === '2' ? 'failed' : 'skipped';
+            const label = ss[k].serverIp || '—';
+            return { label: label, status: st, type: 'server',
+              lines: cicdMakeLogs(label, st, 40,
+                '批次 ' + (reqs[i].deployEnv || '—') + ' · 分组 ' + (gl[j].group || '—') + ' · 部署任务 ' + p.id) };
+          }
+        }
+      }
+    }
+    /* 未选中实例时跟随第一个批次 */
+    if (reqs.length) {
+      const rq = reqs[0];
+      const st = rq.pipelineStateId === 'success' ? 'success' : rq.pipelineStateId === 'failed' ? 'failed' : rq.pipelineStateId === 'deploying' ? 'running' : 'skipped';
+      const label = rq.deployEnv + (rq.version ? ' · ' + rq.version : '');
+      return { label: label, status: st, type: 'sub',
+        lines: cicdMakeLogs(label, st, 90,
+          '部署任务 ' + p.id + ' · 环境 ' + (p.envGroupName || '—') + ' · 制品 ' + ((p.packageUrl || '').split('/').pop() || '—')) };
+    }
     const subs = p.subTasks || [];
     if (state.cicdSelKey) {
       for (let i = 0; i < subs.length; i++) {
@@ -5830,10 +5884,9 @@
       shown = Math.min(all.length, Math.max(shown, errAt));
     }
     state.cicdLogShown = shown;
-    const c = cdGroupStats(p);
     // ② 批次（DeployRequestInfo） -> ③ 分组（group）/ 实例（serverLogs）/ 步骤（jobLog）
     const tree = cdDeployRequests(p.id).map(req => {
-      const open = state.cicdOpenSub === req.id;
+      const open = !state.cicdClosedSubs[req.id];   // 批次默认展开，可手动折叠
       const lg = cdServerLogGroup(req.id);
       const gl = (lg && lg.groupServerLogs) || [];
       const hasFail = gl.some(g => (g.serverLogs || []).some(s => s.deployStatus === '2'));
@@ -5887,9 +5940,12 @@
     const sysName = cfg.systemName && cfg.systemName !== '—' ? cfg.systemName : (sys ? sys.name : '—');
     const subCode = cfg.subsystemCode || (sub ? sub.code : '—');
     const subName = cfg.subsystemName && cfg.subsystemName !== '—' ? cfg.subsystemName : (sub ? sub.name : '—');
-    const fields = [["环境", p.envGroupName || cfg.envName], ["上线日期", p.onlineDate],
-                   ["制品包", (p.packageUrl || '').split('/').pop()]];
-    const fieldHtml = fields.map(f => '<div class="det-field"><div class="k">' + f[0] + '</div><div class="v">' + esc(f[1]) + '</div></div>').join('');
+    const artifactName = (p.packageUrl || '').split('/').pop() || '—';
+    const fields = [["环境", p.envGroupName || cfg.envName], ["上线日期", p.onlineDate]];
+    const fieldHtml = fields.map(f => '<div class="det-field"><div class="k">' + f[0] + '</div><div class="v">' + esc(f[1]) + '</div></div>').join('') +
+      '<div class="det-field det-field-wide"><div class="k">制品包</div>' +
+      '<div class="v det-artifact"><a class="artifact-link" href="' + esc(p.packageUrl || '#') + '" download="' + esc(artifactName) + '" title="' + esc(artifactName) + '">' +
+      '<span class="artifact-ico">↓</span><span class="artifact-name">' + esc(artifactName) + '</span></a></div></div>';
     const targetLabel = target.type === 'server' ? '服务器日志' : '批次日志';
     const focusNote = state.cicdStepFocus ? ' · 步骤 ' + esc(state.cicdStepFocus.name) : '';
     return '<div class="cicd-sub">' +
@@ -5902,8 +5958,6 @@
         '<span class="det-platform">' + plat.name + '</span></div>' +
       '<div class="pipe-title" style="margin:0"><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(subCode) + '</span> ' + esc(subName) + '</div>' +
       '<div class="det-grid">' + fieldHtml + '</div>' +
-      '<div class="log-bar"><span class="log-title">批次</span>' +
-        '<span class="log-count">' + c.batches + ' 批次 · ' + c.servers + ' 台</span></div>' +
       '<div class="cd-tree">' + tree + '</div>' +
       '<div class="log-bar"><span class="log-title">' + targetLabel + ' · ' + esc(target.label) + focusNote + '</span>' +
         '<span class="log-bar-right"><span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span>' +

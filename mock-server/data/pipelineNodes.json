@@ -1,0 +1,199 @@
+{
+  "741c624f7e2e4a7496b6e46c6cfe9bb9|12": [
+    {
+      "nodeId": "6",
+      "displayName": "流水线信息回调",
+      "durationInTime": 1459,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.31.107"
+    },
+    {
+      "nodeId": "8",
+      "displayName": "下载部署包",
+      "durationInTime": 8000,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.31.107"
+    },
+    {
+      "nodeId": "10",
+      "displayName": "虚机部署备份-新",
+      "durationInTime": 3000,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.31.107"
+    },
+    {
+      "nodeId": "12",
+      "displayName": "停止服务",
+      "durationInTime": 6000,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.31.107"
+    },
+    {
+      "nodeId": "14",
+      "displayName": "启动服务",
+      "durationInTime": 7000,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.31.107"
+    },
+    {
+      "nodeId": "16",
+      "displayName": "健康检查",
+      "durationInTime": 11000,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.31.107"
+    }
+  ],
+  "741c624f7e2e4a7496b6e46c6cfe9bb9|13": [
+    {
+      "nodeId": "6",
+      "displayName": "流水线信息回调",
+      "durationInTime": 1382,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.32.107"
+    },
+    {
+      "nodeId": "8",
+      "displayName": "下载部署包",
+      "durationInTime": 7600,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.32.107"
+    },
+    {
+      "nodeId": "10",
+      "displayName": "虚机部署备份-新",
+      "durationInTime": 2800,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.32.107"
+    },
+    {
+      "nodeId": "12",
+      "displayName": "停止服务",
+      "durationInTime": 5700,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.32.107"
+    },
+    {
+      "nodeId": "14",
+      "displayName": "启动服务",
+      "durationInTime": 6900,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.32.107"
+    },
+    {
+      "nodeId": "16",
+      "displayName": "健康检查",
+      "durationInTime": 10400,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.20.32.107"
+    }
+  ],
+  "b8679e845ece453ca4912f3a1d4deca6|8": [
+    {
+      "nodeId": "4",
+      "displayName": "流水线信息回调",
+      "durationInTime": 1204,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.107"
+    },
+    {
+      "nodeId": "7",
+      "displayName": "下载部署包",
+      "durationInTime": 8200,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.107"
+    },
+    {
+      "nodeId": "9",
+      "displayName": "虚机部署备份-新",
+      "durationInTime": 3100,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.107"
+    },
+    {
+      "nodeId": "11",
+      "displayName": "停止服务",
+      "durationInTime": 6100,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.107"
+    },
+    {
+      "nodeId": "13",
+      "displayName": "启动服务",
+      "durationInTime": 7100,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.107"
+    },
+    {
+      "nodeId": "15",
+      "displayName": "健康检查",
+      "durationInTime": 30000,
+      "nodeResult": "FAILURE",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.107"
+    }
+  ],
+  "b8679e845ece453ca4912f3a1d4deca6|9": [
+    {
+      "nodeId": "4",
+      "displayName": "流水线信息回调",
+      "durationInTime": 1180,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.149"
+    },
+    {
+      "nodeId": "7",
+      "displayName": "下载部署包",
+      "durationInTime": 7900,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.149"
+    },
+    {
+      "nodeId": "9",
+      "displayName": "虚机部署备份-新",
+      "durationInTime": 2950,
+      "nodeResult": "SUCCESS",
+      "state": "FINISHED",
+      "nodeType": "STAGE",
+      "serverIp": "10.24.8.149"
+    }
+  ]
+}

@@ -8,6 +8,7 @@
 
 | 变更 | 说明 |
 | --- | --- |
+| 调整 CD 数据改为接口获取 | CD 页签的部署任务、批次、分组、实例、步骤与节点耗时全部改由 DOP-CDS 接口提供（①~④ + 字典接口），页内不再内嵌 CD 样例；加载中 / 失败重试三态可见，筛选条件透传给平台；本地联调服务见 `mock-server/` |
 | 删除 实例行状态图标 | CD 实例行主标识前的状态圆点已移除；实例状态改由行内步骤流水线的节点着色表达（绿=成功 / 红=失败 / 灰=跳过），行首只留主标识与耗时 |
 | 删除 实例行元信息行 | CD 实例行不再展示平台接口不返回的元信息（实例名 / 可用区 / 操作系统 / 开始时间 / 日志行数；容器实例的命名空间副本镜像重启），实例行只保留主标识、耗时与行内步骤流水线 |
 | 调整 全屏上下文条 | 移除「可用区」与服务器宿主机副名，只保留系统 / 环境 / 发布批次 / 分组 / 实例主标识（容器实例保留命名空间与副本） |
@@ -36,7 +37,14 @@
 
 ## 打开方式
 
-用浏览器直接打开 [`dsh_v2_cicd.html`](./dsh_v2_cicd.html)。单文件、零外部依赖、零网络请求、零构建步骤。
+**CD 页签的数据全部通过接口获取**（DOP-CDS 自动化部署平台），因此页面需要连着接口服务一起打开。本仓库自带一个零依赖的 mock 服务，接口形状与真实 CDS 一致：
+
+```bash
+node mock-server/server.mjs            # 默认 8788 端口
+# 打开：http://127.0.0.1:8788/dsh_v2_cicd.html?tab=cd
+```
+
+页面自身仍是单文件、零外部依赖、零构建步骤；接口基址默认同源 `/api/cds`（生产上由小原 Work 后端 BFF 代理并转发用户 token），可用 URL 参数覆盖：`?api=http://127.0.0.1:8788/api/cds`。演练故障态：`MOCK_FAIL=1 node mock-server/server.mjs`（所有接口返回 500，页面展示接口加载失败与重试）。
 
 页面打开后默认停在右侧工作台的「交付（CICD）」页签。支持 URL 参数直达，便于评审与截图：
 
@@ -44,12 +52,25 @@
 - `?view=detail&id=<构建号或 applyId 或 CD 单号>` 直达详情（CI 如 `?tab=ci&view=detail&id=328`；测试发版用完整 `applyId` 如 `?tab=release&view=detail&id=9b2e5d7c1a3f4e608b7d9c1e3a5f7b02`）
 - `?env=U8|SIT&filter=success|failed|running&window=30d|90d` 预设测试发版 / CI 筛选
 - `?sys=<系统>&sub=<子系统>&env=<环境>` 预设 CD 筛选维度
+- `?api=<接口基址>` 覆盖 CD 接口基址
+
+### CD 接口清单（数据来源）
+
+| 层 | 接口 | 用途 |
+| --- | --- | --- |
+| ① | `GET /deployEnvGroup/queryEnvGroupRequest` | 部署任务列表；系统 / 子系统 / 环境筛选作为查询参数透传平台 |
+| ② | `GET /deployEnvGroup/queryRequest/{id}/id` | 批次列表（`DeployRequestInfo`） |
+| ③ | `GET /deploy/queryLog?deployId={②的id}` | 分组 / 实例 / 步骤（`JenkinsServerLogGroupInfo`）+ `systemConfig` |
+| ④ | `GET /pipeline/job/runs/nodes2?lineId&runId` | 节点耗时与结果（`durationInTime` / `nodeResult`） |
+| 辅 | `GET /cicd/parentEnv/list` | 环境值域（父环境） |
+| 辅 | `GET /dopCdsApiResource/systems` · `/subsystems` | 系统 / 子系统字典 |
 
 ## 能力概览
 
 | 能力 | 说明 |
 | --- | --- |
 | 双平台 | CI 与 CD 分属不同平台，接口与字段口径各自独立；平台名与外链域名分开配置 |
+| CD 取数 | CD 页签的部署任务、批次、分组、实例、步骤、节点耗时与字典**全部来自接口**（①~④ + 字典接口），页内不再内嵌 CD 样例；接口加载中 / 失败 / 重试三态可见 |
 | 权限口径 | 列表由各平台按当前 IAM 身份过滤后返回；工作台不做仓库级二次筛选，只透传身份与筛选条件 |
 | 日志全文 | 取全文，滚动到底部自动续载（每段 60 行），节点/实例行标出总行数；CI 接口无日志字段，不展示合成日志 |
 | CD 三级结构 | 部署任务 → 子部署任务 → 分组 → 服务器实例；分组可折叠且默认展开，批次一默认展开 |
@@ -166,7 +187,9 @@
 
 ## 数据与脱敏
 
-页面内全部为演示占位数据：人员为 `示例用户N`，工号为 `ex000N`，测试发版 `applyId` 为 32 位 hex 形态的占位串（界面展示前 8 位），域名为 `*.corp.example`，不含真实企业名称、真实域名、工号、凭据或本机路径。CD 的部署任务、子任务、分组、虚拟机 / 容器实例与日志均为脱敏占位，不代表真实接口字段口径。
+**CD 页签不再内嵌任何数据**：部署任务、批次、分组、实例、步骤与节点耗时一律由接口返回，本地联调用 [`mock-server/`](./mock-server/) 提供同形状的样例数据（脱敏占位：人员 `示例用户N`、工号 `ex000N`、域名 `*.corp.example`，不含真实企业名称、真实域名、凭据或本机路径）。CI 与测试发版两个页签目前仍是页内演示占位数据（尚未接接口）。
+
+mock 服务返回 `{ code, message, data }` 信封；页面侧做了信封解包与分页壳兼容（`records` / `list` / `rows` / `content` / `items`）。mock 数据由 [`mock-server/extract-mock.mjs`](./mock-server/extract-mock.mjs) 从原型页内嵌数据一次性抽出，此后以 `mock-server/data/*.json` 为准。
 
 字段名与结构对齐 `mock-server/data` 实测：
 
@@ -178,4 +201,6 @@
 
 CI 平台与 DOP 交付平台的具体接口路径、IAM 身份透传方式、CI 是否存在节点/日志接口、日志全文的分页协议与体积上限、部署目标类型（虚拟机 / 容器实例）枚举、流水线与部署单到需求/故事的关联字段、测试发版参数两侧口径的统一方式、发起测试发版写链路（P064V1 / FDOP1701）暂未定稿，待需求设计定稿后写入数据契约。
 
-已决策：CD 字段口径暂不补，CD 页签保持脱敏占位（三级结构、步骤流水线与日志均为演示数据）；`deployType` 码表 `01` 紧急 / `02` 常规；部署类型按 `releaseTypeId` 映射（`choose_package` 制品晋级 / `choose_branch` 分支发版 / `branch_promotion_mix` 分支晋级混合，依据 mock 取值，待后端确认编码口径）；计划字段统一称「计划上线日期」。样例是否增加演示态（部署失败 / 紧急 / 缺陷修复等）待定。
+已决策：CD 字段口径按 dop-cds 实测接口补齐，CD 页签数据改由接口获取（①~④ + 字典接口），本地联调经 `mock-server/`；步骤名取 ③ `jobLog.displayName`、耗时与结果取 ④ `durationInTime` / `nodeResult`；`deployType` 码表 `01` 紧急 / `02` 常规；部署类型按 `releaseTypeId` 映射（`choose_package` 制品晋级 / `choose_branch` 分支发版 / `branch_promotion_mix` 分支晋级混合，依据 mock 取值，待后端确认编码口径）；计划字段统一称「计划上线日期」。样例是否增加演示态（部署失败 / 紧急 / 缺陷修复等）待定。
+
+已知取舍：CD 列表卡片上的「N 批次 · M 台」需要 ② 与 ③ 才能统计，当前由前端在列表加载后并发补齐（并发上限 4），属 N+1 取数；生产上应由 ① 直接返回批次数 / 实例数字段，或由 BFF 聚合，避免逐任务下钻。

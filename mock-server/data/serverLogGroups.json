@@ -1,0 +1,544 @@
+{
+  "ca77ca7de7c547249695e4b073c6b89a": {
+    "deployRequestEntity": {
+      "id": "ca77ca7de7c547249695e4b073c6b89a",
+      "applyId": "20210728155654",
+      "applyUserCode": "ex0002",
+      "applyUserName": "示例用户2",
+      "deployEnv": "U8",
+      "version": "v20261221",
+      "approvalStateId": "jenkins-auto-deploy",
+      "pipelineStateId": "success",
+      "pipelineId": "741c624f7e2e4a7496b6e46c6cfe9bb9",
+      "pipelineBuildNumber": 12,
+      "createDate": "2026-12-20 15:29:02",
+      "deployEndTime": "2026-12-20 15:33:58",
+      "onlineDate": "2026-12-21 00:00:00"
+    },
+    "groupServerLogs": [
+      {
+        "group": "1",
+        "serverLogs": [
+          {
+            "id": "cdc61a7ca27a4546b0d3e736136995a2",
+            "deployId": "ca77ca7de7c547249695e4b073c6b89a",
+            "serverGroup": "1",
+            "serverIp": "10.20.31.107",
+            "buildNum": "12",
+            "pipelineId": "741c624f7e2e4a7496b6e46c6cfe9bb9",
+            "deployStatus": "1",
+            "failRate": 0,
+            "isStart": "1",
+            "logStatus": "",
+            "createDate": null,
+            "remarks": "",
+            "jobLog": [
+              {
+                "id": "6",
+                "displayName": "流水线信息回调",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "8",
+                "displayName": "下载部署包",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "10",
+                "displayName": "虚机部署备份-新",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "12",
+                "displayName": "停止服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "14",
+                "displayName": "启动服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "16",
+                "displayName": "健康检查",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              }
+            ]
+          },
+          {
+            "id": "cdd72b8d3b5c465ea8c6f2d9a3e7b15",
+            "deployId": "ca77ca7de7c547249695e4b073c6b89a",
+            "serverGroup": "1",
+            "serverIp": "10.20.31.114",
+            "buildNum": "12",
+            "pipelineId": "741c624f7e2e4a7496b6e46c6cfe9bb9",
+            "deployStatus": "1",
+            "failRate": 0,
+            "isStart": "1",
+            "logStatus": "",
+            "createDate": null,
+            "remarks": "",
+            "jobLog": [
+              {
+                "id": "6",
+                "displayName": "流水线信息回调",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "8",
+                "displayName": "下载部署包",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "10",
+                "displayName": "虚机部署备份-新",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "12",
+                "displayName": "停止服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "14",
+                "displayName": "启动服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "16",
+                "displayName": "健康检查",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "group": "2",
+        "serverLogs": [
+          {
+            "id": "cde83c9e4c6d576fb9d7a3e0b4f8c26",
+            "deployId": "ca77ca7de7c547249695e4b073c6b89a",
+            "serverGroup": "2",
+            "serverIp": "10.20.31.121",
+            "buildNum": "12",
+            "pipelineId": "741c624f7e2e4a7496b6e46c6cfe9bb9",
+            "deployStatus": "1",
+            "failRate": 0,
+            "isStart": "1",
+            "logStatus": "",
+            "createDate": null,
+            "remarks": "",
+            "jobLog": [
+              {
+                "id": "6",
+                "displayName": "流水线信息回调",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "8",
+                "displayName": "下载部署包",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "10",
+                "displayName": "虚机部署备份-新",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "12",
+                "displayName": "停止服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "14",
+                "displayName": "启动服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "16",
+                "displayName": "健康检查",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "systemConfig": {
+      "systemId": "434a7be46a884bf3bd574c8d5b67a1ea",
+      "systemCode": "WLT",
+      "systemName": "理财业务系统",
+      "subsystemId": "2b4ac3400d7d491197ed7030c65190f5",
+      "subsystemCode": "WLT.wealth-backend",
+      "subsystemName": "对公理财后端",
+      "envId": "U8",
+      "envName": "U8"
+    },
+    "remarks": "",
+    "totalStatus": "FINISH"
+  },
+  "cb18d4e0f2a94c3e8b7d5a1c9e6f04b2": {
+    "deployRequestEntity": {
+      "id": "cb18d4e0f2a94c3e8b7d5a1c9e6f04b2",
+      "applyId": "20210728155654",
+      "applyUserCode": "ex0002",
+      "applyUserName": "示例用户2",
+      "deployEnv": "U8-1",
+      "version": "v20261221",
+      "approvalStateId": "jenkins-auto-deploy",
+      "pipelineStateId": "success",
+      "pipelineId": "741c624f7e2e4a7496b6e46c6cfe9bb9",
+      "pipelineBuildNumber": 13,
+      "createDate": "2026-12-20 15:29:02",
+      "deployEndTime": "2026-12-20 15:34:20",
+      "onlineDate": "2026-12-21 00:00:00"
+    },
+    "groupServerLogs": [
+      {
+        "group": "1",
+        "serverLogs": [
+          {
+            "id": "cdf94daf5c6e687fbad8b4f1c5a9d37",
+            "deployId": "cb18d4e0f2a94c3e8b7d5a1c9e6f04b2",
+            "serverGroup": "1",
+            "serverIp": "10.20.32.107",
+            "buildNum": "13",
+            "pipelineId": "741c624f7e2e4a7496b6e46c6cfe9bb9",
+            "deployStatus": "1",
+            "failRate": 0,
+            "isStart": "1",
+            "logStatus": "",
+            "createDate": null,
+            "remarks": "",
+            "jobLog": [
+              {
+                "id": "6",
+                "displayName": "流水线信息回调",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "8",
+                "displayName": "下载部署包",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "10",
+                "displayName": "虚机部署备份-新",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "12",
+                "displayName": "停止服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "14",
+                "displayName": "启动服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "16",
+                "displayName": "健康检查",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "systemConfig": {
+      "systemId": "434a7be46a884bf3bd574c8d5b67a1ea",
+      "systemCode": "WLT",
+      "systemName": "理财业务系统",
+      "subsystemId": "2b4ac3400d7d491197ed7030c65190f5",
+      "subsystemCode": "WLT.wealth-backend",
+      "subsystemName": "对公理财后端",
+      "envId": "U8-1",
+      "envName": "U8-1"
+    },
+    "remarks": "",
+    "totalStatus": "FINISH"
+  },
+  "d92f7a1c4e8b43d6a5c1b9e7f30d2a8": {
+    "deployRequestEntity": {
+      "id": "d92f7a1c4e8b43d6a5c1b9e7f30d2a8",
+      "applyId": "20210728155912",
+      "applyUserCode": "ex0003",
+      "applyUserName": "示例用户3",
+      "deployEnv": "PROD",
+      "version": "v20261221",
+      "approvalStateId": "approved",
+      "pipelineStateId": "failed",
+      "pipelineId": "b8679e845ece453ca4912f3a1d4deca6",
+      "pipelineBuildNumber": 8,
+      "createDate": "2026-12-21 10:04:41",
+      "deployEndTime": null,
+      "onlineDate": "2026-12-22 00:00:00"
+    },
+    "groupServerLogs": [
+      {
+        "group": "1",
+        "serverLogs": [
+          {
+            "id": "ce0a5ebf6d7f698gacbe9c2f6b0a9e48",
+            "deployId": "d92f7a1c4e8b43d6a5c1b9e7f30d2a8",
+            "serverGroup": "1",
+            "serverIp": "10.24.8.107",
+            "buildNum": "8",
+            "pipelineId": "b8679e845ece453ca4912f3a1d4deca6",
+            "deployStatus": "1",
+            "failRate": 0,
+            "isStart": "1",
+            "logStatus": "",
+            "createDate": null,
+            "remarks": "",
+            "jobLog": [
+              {
+                "id": "4",
+                "displayName": "流水线信息回调",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "7",
+                "displayName": "下载部署包",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "9",
+                "displayName": "虚机部署备份-新",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "11",
+                "displayName": "停止服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "13",
+                "displayName": "启动服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "15",
+                "displayName": "健康检查",
+                "result": "FAILURE",
+                "state": "FINISHED"
+              }
+            ]
+          },
+          {
+            "id": "ce1b6fcg7e8g709hbcfe0d3a7c1b0f59",
+            "deployId": "d92f7a1c4e8b43d6a5c1b9e7f30d2a8",
+            "serverGroup": "1",
+            "serverIp": "10.24.8.114",
+            "buildNum": "8",
+            "pipelineId": "b8679e845ece453ca4912f3a1d4deca6",
+            "deployStatus": "1",
+            "failRate": 0,
+            "isStart": "1",
+            "logStatus": "",
+            "createDate": null,
+            "remarks": "",
+            "jobLog": [
+              {
+                "id": "4",
+                "displayName": "流水线信息回调",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "7",
+                "displayName": "下载部署包",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "9",
+                "displayName": "虚机部署备份-新",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "11",
+                "displayName": "停止服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "13",
+                "displayName": "启动服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "15",
+                "displayName": "健康检查",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "group": "2",
+        "serverLogs": [
+          {
+            "id": "ce2c7gdh8f9h81aicdf1e4b8d2c1g6a",
+            "deployId": "d92f7a1c4e8b43d6a5c1b9e7f30d2a8",
+            "serverGroup": "2",
+            "serverIp": "10.24.8.156",
+            "buildNum": "8",
+            "pipelineId": "b8679e845ece453ca4912f3a1d4deca6",
+            "deployStatus": "2",
+            "failRate": 50,
+            "isStart": "1",
+            "logStatus": "2",
+            "createDate": null,
+            "remarks": "健康检查未通过",
+            "jobLog": [
+              {
+                "id": "4",
+                "displayName": "流水线信息回调",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "7",
+                "displayName": "下载部署包",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "9",
+                "displayName": "虚机部署备份-新",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "11",
+                "displayName": "停止服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "13",
+                "displayName": "启动服务",
+                "result": "SUCCESS",
+                "state": "FINISHED"
+              },
+              {
+                "id": "15",
+                "displayName": "健康检查",
+                "result": "FAILURE",
+                "state": "FINISHED"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "systemConfig": {
+      "systemId": "b631140a61224bb7ac81be4e1f8fbdc5",
+      "systemCode": "MOB",
+      "systemName": "手机银行系统",
+      "subsystemId": "b8679e845ece453ca4912f3a1d4deca6",
+      "subsystemCode": "MOB.mobile-core",
+      "subsystemName": "手机银行核心",
+      "envId": "PROD",
+      "envName": "PROD"
+    },
+    "remarks": "",
+    "totalStatus": "FINISH"
+  },
+  "e04b8c2f6a1d49e7b3c8d2f5a9e7b103": {
+    "deployRequestEntity": {
+      "id": "e04b8c2f6a1d49e7b3c8d2f5a9e7b103",
+      "applyId": "20210728155912",
+      "applyUserCode": "ex0003",
+      "applyUserName": "示例用户3",
+      "deployEnv": "PROD-1",
+      "version": "v20261221",
+      "approvalStateId": "approved",
+      "pipelineStateId": "deploying",
+      "pipelineId": "b8679e845ece453ca4912f3a1d4deca6",
+      "pipelineBuildNumber": 9,
+      "createDate": "2026-12-21 10:04:41",
+      "deployEndTime": null,
+      "onlineDate": "2026-12-22 00:00:00"
+    },
+    "groupServerLogs": [],
+    "systemConfig": {
+      "systemId": "b631140a61224bb7ac81be4e1f8fbdc5",
+      "systemCode": "MOB",
+      "systemName": "手机银行系统",
+      "subsystemId": "b8679e845ece453ca4912f3a1d4deca6",
+      "subsystemCode": "MOB.mobile-core",
+      "subsystemName": "手机银行核心",
+      "envId": "PROD-1",
+      "envName": "PROD-1"
+    },
+    "remarks": "",
+    "totalStatus": "DEPLOYING"
+  },
+  "f15c3d7a9b2e46d8c1f5a3e7b9d0c24": {
+    "deployRequestEntity": {
+      "id": "f15c3d7a9b2e46d8c1f5a3e7b9d0c24",
+      "applyId": "20210728156103",
+      "applyUserCode": "ex0001",
+      "applyUserName": "示例用户1",
+      "deployEnv": "SIT",
+      "version": "v20261218",
+      "approvalStateId": "wait-review",
+      "pipelineStateId": "wait-deploy",
+      "pipelineId": "18abf19814a542208a0a633265bf96ef",
+      "pipelineBuildNumber": 0,
+      "createDate": "2026-12-18 09:12:33",
+      "deployEndTime": null,
+      "onlineDate": "2026-12-19 00:00:00"
+    },
+    "groupServerLogs": [],
+    "systemConfig": {
+      "systemId": "c8d2f1a04b6e4c9a9d3e7b2c5f0a6d18",
+      "systemCode": "MKT",
+      "systemName": "微活动平台",
+      "subsystemId": "18abf19814a542208a0a633265bf96ef",
+      "subsystemCode": "MKT.activity-web",
+      "subsystemName": "活动运营前端",
+      "envId": "SIT",
+      "envName": "SIT"
+    },
+    "remarks": "",
+    "totalStatus": "WAIT_DEPLOY"
+  }
+}

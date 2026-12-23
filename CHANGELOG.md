@@ -20,6 +20,13 @@
 
 ### 变更
 
+- **CD 页签数据改为接口获取**：部署任务、批次、分组、实例、步骤与节点耗时全部来自 DOP-CDS 接口（① `/deployEnvGroup/queryEnvGroupRequest`、② `/deployEnvGroup/queryRequest/{id}/id`、③ `/deploy/queryLog`、④ `/pipeline/job/runs/nodes2`，另加 `/cicd/parentEnv/list` 与 `/dopCdsApiResource/systems|subsystems` 字典接口），页内不再内嵌 CD 样例数据；接口基址默认同源 `/api/cds`（小原 Work 后端 BFF 代理），可用 `?api=<base>` 覆盖。
+- **CD 取数状态可见**：列表与详情区分「加载中 / 接口失败（含失败原因与重试）/ 正常」三态；列表标识栏展示数据来源接口与最近拉取时间。
+- **CD 筛选改为服务端查询**：系统 / 子系统 / 环境下拉直接作为 ① 的查询参数透传平台，切换后重新请求，不再只在前端过滤。
+- **CD 实例步骤改用真实字段**：步骤名取 ③ `jobLog.displayName`，耗时与结果取 ④ `durationInTime` / `nodeResult`，替换原先的固定占位步骤。
+- **修复 CD 详情直达 URL 白屏**：列表数据尚未取到时详情页递归回列表导致渲染异常，现改为加载中 / 未找到提示。
+- **修复 实例行步骤定位失效**：步骤流水线的行内节点点击传参错位（把批次对象当成了定位 key），已修正为实例 key。
+- **新增 本地 mock 服务**：`mock-server/server.mjs` 提供与真实 CDS 同形状的 7 个接口并兼作静态服务器；`mock-server/extract-mock.mjs` 从原型页抽出样例数据到 `mock-server/data/*.json`；`MOCK_FAIL=1` 可演练接口故障。
 - CD 详情页「制品包」改为整行单行展示（不再折行），文件名渲染为可下载链接（带下载图标，`download` 属性直取 `packageUrl`）。
 - CD 详情页删除「批次 / N 批次 · M 台」汇总行，批次与实例规模直接体现在展开后的批次树上。
 - CD 详情页的批次（环境）默认全部展开，折叠状态改为按批次单独记录；分组仍是默认展开、可单独折叠。

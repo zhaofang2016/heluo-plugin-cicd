@@ -2370,6 +2370,26 @@
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto;
     }
     .det-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    /* 接口加载态 */
+    .cicd-loading {
+      display:flex; align-items:center; gap:8px; padding:16px 12px; margin:8px 0;
+      background:var(--wb-bg); border:1px solid var(--border-soft); border-radius:9px;
+      font-size:11.5px; color:var(--text-muted);
+    }
+    .cicd-loading .spin {
+      width:12px; height:12px; border-radius:99px; border:2px solid var(--dsh-blue-border);
+      border-top-color:var(--dsh-blue); animation:cicd-spin .8s linear infinite;
+    }
+    @keyframes cicd-spin { to { transform:rotate(360deg); } }
+    .cicd-error {
+      padding:10px 12px; margin:8px 0; border:1px solid var(--red-border);
+      background:var(--red-soft); border-radius:9px; font-size:11.5px; color:var(--text-secondary);
+    }
+    .cicd-error-hd { font-size:12px; font-weight:700; color:var(--red); margin-bottom:4px; }
+    .cicd-error-msg { font-family:var(--font-mono); font-size:10.5px; color:var(--text-secondary); overflow-wrap:anywhere; }
+    .cicd-error-ft { margin-top:6px; font-size:10.5px; color:var(--text-muted); overflow-wrap:anywhere; }
+    .api-info { color:var(--text-light); font-size:10.5px; }
+    .api-info code { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); overflow-wrap:anywhere; }
     .det-field { background:var(--wb-bg); border:1px solid var(--border-soft); border-radius:8px; padding:6px 8px; }
     .det-field .k { font-size:10.5px; color:var(--text-muted); }
     .det-field .v { font-size:12px; font-weight:600; color:var(--text-primary); margin-top:2px; overflow-wrap:anywhere; }
@@ -3100,6 +3120,12 @@
     cicdSelKey: null,            // CD：选中的服务器（子任务/分组/服务器）
     cicdClosedGroups: {},        // CD：已折叠的分组（默认全部展开）
     cicdClosedSubs: {},          // CD：已折叠的批次（默认全部展开）
+    cdApiLoading: false,         // CD：① 部署任务列表加载中
+    cdApiError: '',              // CD：① 加载失败信息（接口不可达 / HTTP 错误 / 业务码非 200）
+    cdDictLoaded: false,         // CD：字典（环境 / 系统 / 子系统）是否已从接口取过
+    cdDetailLoading: false,      // CD：②③④ 详情数据加载中
+    cdDetailError: '',           // CD：详情数据加载失败信息
+    cdLoadedAt: null,            // CD：最近一次成功拉取列表的时间戳
     cicdAutoScroll: false,       // CD：选中失败实例后自动定位到出错步骤
     cicdStepFocus: null,         // CD：日志聚焦的步骤 { key, idx, name }
     cicdFullscreen: false,       // 日志全屏查看
@@ -3136,254 +3162,17 @@
     ],
 
     // ===== CD 平台：DOP 交付（dop-cds 自动化部署系统）=====
-    // 数据结构严格对齐 dop-cds 接口返回（mock-server 实测）：
-    // ① GET /deployEnvGroup/queryEnvGroupRequest -> DeployEnvGroupRequestInfo（部署任务列表）
-    // ② GET /deployEnvGroup/queryRequest/{id}/id  -> List<DeployRequestInfo>（每个批次一条）
-    // ③ GET /deploy/queryLog?deployId={②的id}     -> JenkinsServerLogGroupInfo（分组/实例/步骤 + systemConfig）
-    // ④ GET /pipeline/job/runs/nodes2?lineId&runId -> List<NodeInfo>（节点耗时 durationInTime）
-    // 环境值域取 GET /cicd/parentEnv/list（父环境），即 ① 的 envGroupName 查询参数取值域。
-    cdDeployGroups: [
-      { id: '000026fcbde54fef9a9d29579e4b32c0', groupRequestId: '4f40a100c2de4c15a75ab2913bc2eab8',
-        subSystemId: '2b4ac3400d7d491197ed7030c65190f5', envGroupId: 'U8', envGroupName: 'U8',
-        onlineDate: '2026-12-21 00:00:00', createDate: '2026-12-20 15:29:02',
-        packageUrl: 'http://artifactory.corp.example/dop-generic-u8-local/wealth/20261220152902_wealth.tar.gz',
-        approvalStateId: 'jenkins-auto-deploy', pipelineStateId: 'success',
-        checkStatus: '2', checkDate: null, checkUser: null, operateUserId: null, operateDate: null },
-      { id: '000033b2992f4427b5addbca48f555ac', groupRequestId: '56ae6ba96a40418ab2fc303f4bf09df0',
-        subSystemId: 'b8679e845ece453ca4912f3a1d4deca6', envGroupId: 'PROD', envGroupName: 'PROD',
-        onlineDate: '2026-12-22 00:00:00', createDate: '2026-12-21 10:04:41',
-        packageUrl: 'http://artifactory.corp.example/dop-generic-prod-local/mobile/20261221100441_mobile.tar.gz',
-        approvalStateId: 'approved', pipelineStateId: 'failed',
-        checkStatus: '1', checkDate: '2026-12-21 11:20:08', checkUser: '示例用户3', operateUserId: null, operateDate: '2026-12-21 11:20:08' },
-      { id: '000041c9d7a5e4b83a1d9e6f2c8b47a11', groupRequestId: '71bd4e2a5c8f40d19e3b7a2d6f9c1e04',
-        subSystemId: '18abf19814a542208a0a633265bf96ef', envGroupId: 'SIT', envGroupName: 'SIT',
-        onlineDate: '2026-12-19 00:00:00', createDate: '2026-12-18 09:12:33',
-        packageUrl: 'http://artifactory.corp.example/dop-generic-sit-local/activity/20261218091233_activity.tar.gz',
-        approvalStateId: 'wait-review', pipelineStateId: 'wait-deploy',
-        checkStatus: '0', checkDate: null, checkUser: null, operateUserId: null, operateDate: null }
-    ],
-
-    // ② 每个部署任务下的批次（List<DeployRequestInfo>）；deployId 取 DeployRequestInfo.id
-    cdDeployRequests: {
-      '000026fcbde54fef9a9d29579e4b32c0': [
-        { id: 'ca77ca7de7c547249695e4b073c6b89a', applyId: '20210728155654', applyUserCode: 'ex0002', applyUserName: '示例用户2',
-          deployEnv: 'U8', version: 'v20261221', packageUrl: 'http://artifactory.corp.example/dop-generic-u8-local/wealth/20261220152902_wealth.tar.gz',
-          approvalStateId: 'jenkins-auto-deploy', pipelineStateId: 'success',
-          pipelineId: '741c624f7e2e4a7496b6e46c6cfe9bb9', pipelineBuildNumber: 12, pipelineUrl: '',
-          onlineDate: '2026-12-21 00:00:00', createDate: '2026-12-20 15:29:02', deployEndTime: '2026-12-20 15:33:58',
-          deployType: '1', isDeployGroupRequest: 'Y', deployGroupRequestId: '4f40a100c2de4c15a75ab2913bc2eab8', parentId: '' },
-        { id: 'cb18d4e0f2a94c3e8b7d5a1c9e6f04b2', applyId: '20210728155654', applyUserCode: 'ex0002', applyUserName: '示例用户2',
-          deployEnv: 'U8-1', version: 'v20261221', packageUrl: 'http://artifactory.corp.example/dop-generic-u8-local/wealth/20261220152902_wealth.tar.gz',
-          approvalStateId: 'jenkins-auto-deploy', pipelineStateId: 'success',
-          pipelineId: '741c624f7e2e4a7496b6e46c6cfe9bb9', pipelineBuildNumber: 13, pipelineUrl: '',
-          onlineDate: '2026-12-21 00:00:00', createDate: '2026-12-20 15:29:02', deployEndTime: '2026-12-20 15:34:20',
-          deployType: '1', isDeployGroupRequest: 'Y', deployGroupRequestId: '4f40a100c2de4c15a75ab2913bc2eab8', parentId: '' }
-      ],
-      '000033b2992f4427b5addbca48f555ac': [
-        { id: 'd92f7a1c4e8b43d6a5c1b9e7f30d2a8', applyId: '20210728155912', applyUserCode: 'ex0003', applyUserName: '示例用户3',
-          deployEnv: 'PROD', version: 'v20261221', packageUrl: 'http://artifactory.corp.example/dop-generic-prod-local/mobile/20261221100441_mobile.tar.gz',
-          approvalStateId: 'approved', pipelineStateId: 'failed',
-          pipelineId: 'b8679e845ece453ca4912f3a1d4deca6', pipelineBuildNumber: 8, pipelineUrl: '',
-          onlineDate: '2026-12-22 00:00:00', createDate: '2026-12-21 10:04:41', deployEndTime: null,
-          deployType: '1', isDeployGroupRequest: 'Y', deployGroupRequestId: '56ae6ba96a40418ab2fc303f4bf09df0', parentId: '' },
-        { id: 'e04b8c2f6a1d49e7b3c8d2f5a9e7b103', applyId: '20210728155912', applyUserCode: 'ex0003', applyUserName: '示例用户3',
-          deployEnv: 'PROD-1', version: 'v20261221', packageUrl: 'http://artifactory.corp.example/dop-generic-prod-local/mobile/20261221100441_mobile.tar.gz',
-          approvalStateId: 'approved', pipelineStateId: 'deploying',
-          pipelineId: 'b8679e845ece453ca4912f3a1d4deca6', pipelineBuildNumber: 9, pipelineUrl: '',
-          onlineDate: '2026-12-22 00:00:00', createDate: '2026-12-21 10:04:41', deployEndTime: null,
-          deployType: '1', isDeployGroupRequest: 'Y', deployGroupRequestId: '56ae6ba96a40418ab2fc303f4bf09df0', parentId: '' }
-      ],
-      '000041c9d7a5e4b83a1d9e6f2c8b47a11': [
-        { id: 'f15c3d7a9b2e46d8c1f5a3e7b9d0c24', applyId: '20210728156103', applyUserCode: 'ex0001', applyUserName: '示例用户1',
-          deployEnv: 'SIT', version: 'v20261218', packageUrl: 'http://artifactory.corp.example/dop-generic-sit-local/activity/20261218091233_activity.tar.gz',
-          approvalStateId: 'wait-review', pipelineStateId: 'wait-deploy',
-          pipelineId: '18abf19814a542208a0a633265bf96ef', pipelineBuildNumber: 0, pipelineUrl: '',
-          onlineDate: '2026-12-19 00:00:00', createDate: '2026-12-18 09:12:33', deployEndTime: null,
-          deployType: '1', isDeployGroupRequest: 'Y', deployGroupRequestId: '71bd4e2a5c8f40d19e3b7a2d6f9c1e04', parentId: '' }
-      ]
-    },
-
-    // ③ JenkinsServerLogGroupInfo：分组 group -> 实例 serverLogs[] -> 步骤 jobLog[]
-    cdServerLogGroups: {
-      'ca77ca7de7c547249695e4b073c6b89a': {
-        deployRequestEntity: { id: 'ca77ca7de7c547249695e4b073c6b89a', applyId: '20210728155654',
-          applyUserCode: 'ex0002', applyUserName: '示例用户2', deployEnv: 'U8', version: 'v20261221',
-          approvalStateId: 'jenkins-auto-deploy', pipelineStateId: 'success',
-          pipelineId: '741c624f7e2e4a7496b6e46c6cfe9bb9', pipelineBuildNumber: 12,
-          createDate: '2026-12-20 15:29:02', deployEndTime: '2026-12-20 15:33:58', onlineDate: '2026-12-21 00:00:00' },
-        groupServerLogs: [
-          { group: '1', serverLogs: [
-            { id: 'cdc61a7ca27a4546b0d3e736136995a2', deployId: 'ca77ca7de7c547249695e4b073c6b89a', serverGroup: '1',
-              serverIp: '10.20.31.107', buildNum: '12', pipelineId: '741c624f7e2e4a7496b6e46c6cfe9bb9',
-              deployStatus: '1', failRate: 0, isStart: '1', logStatus: '', createDate: null, remarks: '',
-              jobLog: [
-                { id: '6', displayName: '流水线信息回调', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '8', displayName: '下载部署包', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '10', displayName: '虚机部署备份-新', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '12', displayName: '停止服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '14', displayName: '启动服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '16', displayName: '健康检查', result: 'SUCCESS', state: 'FINISHED' } ] },
-            { id: 'cdd72b8d3b5c465ea8c6f2d9a3e7b15', deployId: 'ca77ca7de7c547249695e4b073c6b89a', serverGroup: '1',
-              serverIp: '10.20.31.114', buildNum: '12', pipelineId: '741c624f7e2e4a7496b6e46c6cfe9bb9',
-              deployStatus: '1', failRate: 0, isStart: '1', logStatus: '', createDate: null, remarks: '',
-              jobLog: [
-                { id: '6', displayName: '流水线信息回调', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '8', displayName: '下载部署包', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '10', displayName: '虚机部署备份-新', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '12', displayName: '停止服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '14', displayName: '启动服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '16', displayName: '健康检查', result: 'SUCCESS', state: 'FINISHED' } ] } ] },
-          { group: '2', serverLogs: [
-            { id: 'cde83c9e4c6d576fb9d7a3e0b4f8c26', deployId: 'ca77ca7de7c547249695e4b073c6b89a', serverGroup: '2',
-              serverIp: '10.20.31.121', buildNum: '12', pipelineId: '741c624f7e2e4a7496b6e46c6cfe9bb9',
-              deployStatus: '1', failRate: 0, isStart: '1', logStatus: '', createDate: null, remarks: '',
-              jobLog: [
-                { id: '6', displayName: '流水线信息回调', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '8', displayName: '下载部署包', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '10', displayName: '虚机部署备份-新', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '12', displayName: '停止服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '14', displayName: '启动服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '16', displayName: '健康检查', result: 'SUCCESS', state: 'FINISHED' } ] } ] }
-        ],
-        systemConfig: { systemId: '434a7be46a884bf3bd574c8d5b67a1ea', systemCode: 'WLT', systemName: '理财业务系统',
-          subsystemId: '2b4ac3400d7d491197ed7030c65190f5', subsystemCode: 'WLT.wealth-backend', subsystemName: '对公理财后端',
-          envId: 'U8', envName: 'U8' },
-        remarks: '', totalStatus: 'FINISH' },
-      'cb18d4e0f2a94c3e8b7d5a1c9e6f04b2': {
-        deployRequestEntity: { id: 'cb18d4e0f2a94c3e8b7d5a1c9e6f04b2', applyId: '20210728155654',
-          applyUserCode: 'ex0002', applyUserName: '示例用户2', deployEnv: 'U8-1', version: 'v20261221',
-          approvalStateId: 'jenkins-auto-deploy', pipelineStateId: 'success',
-          pipelineId: '741c624f7e2e4a7496b6e46c6cfe9bb9', pipelineBuildNumber: 13,
-          createDate: '2026-12-20 15:29:02', deployEndTime: '2026-12-20 15:34:20', onlineDate: '2026-12-21 00:00:00' },
-        groupServerLogs: [
-          { group: '1', serverLogs: [
-            { id: 'cdf94daf5c6e687fbad8b4f1c5a9d37', deployId: 'cb18d4e0f2a94c3e8b7d5a1c9e6f04b2', serverGroup: '1',
-              serverIp: '10.20.32.107', buildNum: '13', pipelineId: '741c624f7e2e4a7496b6e46c6cfe9bb9',
-              deployStatus: '1', failRate: 0, isStart: '1', logStatus: '', createDate: null, remarks: '',
-              jobLog: [
-                { id: '6', displayName: '流水线信息回调', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '8', displayName: '下载部署包', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '10', displayName: '虚机部署备份-新', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '12', displayName: '停止服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '14', displayName: '启动服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '16', displayName: '健康检查', result: 'SUCCESS', state: 'FINISHED' } ] } ] }
-        ],
-        systemConfig: { systemId: '434a7be46a884bf3bd574c8d5b67a1ea', systemCode: 'WLT', systemName: '理财业务系统',
-          subsystemId: '2b4ac3400d7d491197ed7030c65190f5', subsystemCode: 'WLT.wealth-backend', subsystemName: '对公理财后端',
-          envId: 'U8-1', envName: 'U8-1' },
-        remarks: '', totalStatus: 'FINISH' },
-      'd92f7a1c4e8b43d6a5c1b9e7f30d2a8': {
-        deployRequestEntity: { id: 'd92f7a1c4e8b43d6a5c1b9e7f30d2a8', applyId: '20210728155912',
-          applyUserCode: 'ex0003', applyUserName: '示例用户3', deployEnv: 'PROD', version: 'v20261221',
-          approvalStateId: 'approved', pipelineStateId: 'failed',
-          pipelineId: 'b8679e845ece453ca4912f3a1d4deca6', pipelineBuildNumber: 8,
-          createDate: '2026-12-21 10:04:41', deployEndTime: null, onlineDate: '2026-12-22 00:00:00' },
-        groupServerLogs: [
-          { group: '1', serverLogs: [
-            { id: 'ce0a5ebf6d7f698gacbe9c2f6b0a9e48', deployId: 'd92f7a1c4e8b43d6a5c1b9e7f30d2a8', serverGroup: '1',
-              serverIp: '10.24.8.107', buildNum: '8', pipelineId: 'b8679e845ece453ca4912f3a1d4deca6',
-              deployStatus: '1', failRate: 0, isStart: '1', logStatus: '', createDate: null, remarks: '',
-              jobLog: [
-                { id: '4', displayName: '流水线信息回调', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '7', displayName: '下载部署包', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '9', displayName: '虚机部署备份-新', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '11', displayName: '停止服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '13', displayName: '启动服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '15', displayName: '健康检查', result: 'FAILURE', state: 'FINISHED' } ] },
-            { id: 'ce1b6fcg7e8g709hbcfe0d3a7c1b0f59', deployId: 'd92f7a1c4e8b43d6a5c1b9e7f30d2a8', serverGroup: '1',
-              serverIp: '10.24.8.114', buildNum: '8', pipelineId: 'b8679e845ece453ca4912f3a1d4deca6',
-              deployStatus: '1', failRate: 0, isStart: '1', logStatus: '', createDate: null, remarks: '',
-              jobLog: [
-                { id: '4', displayName: '流水线信息回调', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '7', displayName: '下载部署包', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '9', displayName: '虚机部署备份-新', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '11', displayName: '停止服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '13', displayName: '启动服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '15', displayName: '健康检查', result: 'SUCCESS', state: 'FINISHED' } ] } ] },
-          { group: '2', serverLogs: [
-            { id: 'ce2c7gdh8f9h81aicdf1e4b8d2c1g6a', deployId: 'd92f7a1c4e8b43d6a5c1b9e7f30d2a8', serverGroup: '2',
-              serverIp: '10.24.8.156', buildNum: '8', pipelineId: 'b8679e845ece453ca4912f3a1d4deca6',
-              deployStatus: '2', failRate: 50, isStart: '1', logStatus: '2', createDate: null, remarks: '健康检查未通过',
-              jobLog: [
-                { id: '4', displayName: '流水线信息回调', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '7', displayName: '下载部署包', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '9', displayName: '虚机部署备份-新', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '11', displayName: '停止服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '13', displayName: '启动服务', result: 'SUCCESS', state: 'FINISHED' },
-                { id: '15', displayName: '健康检查', result: 'FAILURE', state: 'FINISHED' } ] } ] }
-        ],
-        systemConfig: { systemId: 'b631140a61224bb7ac81be4e1f8fbdc5', systemCode: 'MOB', systemName: '手机银行系统',
-          subsystemId: 'b8679e845ece453ca4912f3a1d4deca6', subsystemCode: 'MOB.mobile-core', subsystemName: '手机银行核心',
-          envId: 'PROD', envName: 'PROD' },
-        remarks: '', totalStatus: 'FINISH' },
-      'e04b8c2f6a1d49e7b3c8d2f5a9e7b103': {
-        deployRequestEntity: { id: 'e04b8c2f6a1d49e7b3c8d2f5a9e7b103', applyId: '20210728155912',
-          applyUserCode: 'ex0003', applyUserName: '示例用户3', deployEnv: 'PROD-1', version: 'v20261221',
-          approvalStateId: 'approved', pipelineStateId: 'deploying',
-          pipelineId: 'b8679e845ece453ca4912f3a1d4deca6', pipelineBuildNumber: 9,
-          createDate: '2026-12-21 10:04:41', deployEndTime: null, onlineDate: '2026-12-22 00:00:00' },
-        groupServerLogs: [],
-        systemConfig: { systemId: 'b631140a61224bb7ac81be4e1f8fbdc5', systemCode: 'MOB', systemName: '手机银行系统',
-          subsystemId: 'b8679e845ece453ca4912f3a1d4deca6', subsystemCode: 'MOB.mobile-core', subsystemName: '手机银行核心',
-          envId: 'PROD-1', envName: 'PROD-1' },
-        remarks: '', totalStatus: 'DEPLOYING' },
-      'f15c3d7a9b2e46d8c1f5a3e7b9d0c24': {
-        deployRequestEntity: { id: 'f15c3d7a9b2e46d8c1f5a3e7b9d0c24', applyId: '20210728156103',
-          applyUserCode: 'ex0001', applyUserName: '示例用户1', deployEnv: 'SIT', version: 'v20261218',
-          approvalStateId: 'wait-review', pipelineStateId: 'wait-deploy',
-          pipelineId: '18abf19814a542208a0a633265bf96ef', pipelineBuildNumber: 0,
-          createDate: '2026-12-18 09:12:33', deployEndTime: null, onlineDate: '2026-12-19 00:00:00' },
-        groupServerLogs: [],
-        systemConfig: { systemId: 'c8d2f1a04b6e4c9a9d3e7b2c5f0a6d18', systemCode: 'MKT', systemName: '微活动平台',
-          subsystemId: '18abf19814a542208a0a633265bf96ef', subsystemCode: 'MKT.activity-web', subsystemName: '活动运营前端',
-          envId: 'SIT', envName: 'SIT' },
-        remarks: '', totalStatus: 'WAIT_DEPLOY' }
-    },
-
-    // ④ List<NodeInfo>：key = pipelineId + '|' + buildNum；durationInTime 为节点耗时（毫秒）
-    cdPipelineNodes: {
-      '741c624f7e2e4a7496b6e46c6cfe9bb9|12': [
-        { nodeId: '6', displayName: '流水线信息回调', durationInTime: 1459, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.31.107' },
-        { nodeId: '8', displayName: '下载部署包', durationInTime: 8000, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.31.107' },
-        { nodeId: '10', displayName: '虚机部署备份-新', durationInTime: 3000, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.31.107' },
-        { nodeId: '12', displayName: '停止服务', durationInTime: 6000, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.31.107' },
-        { nodeId: '14', displayName: '启动服务', durationInTime: 7000, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.31.107' },
-        { nodeId: '16', displayName: '健康检查', durationInTime: 11000, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.31.107' } ],
-      '741c624f7e2e4a7496b6e46c6cfe9bb9|13': [
-        { nodeId: '6', displayName: '流水线信息回调', durationInTime: 1382, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.32.107' },
-        { nodeId: '8', displayName: '下载部署包', durationInTime: 7600, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.32.107' },
-        { nodeId: '10', displayName: '虚机部署备份-新', durationInTime: 2800, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.32.107' },
-        { nodeId: '12', displayName: '停止服务', durationInTime: 5700, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.32.107' },
-        { nodeId: '14', displayName: '启动服务', durationInTime: 6900, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.32.107' },
-        { nodeId: '16', displayName: '健康检查', durationInTime: 10400, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.20.32.107' } ],
-      'b8679e845ece453ca4912f3a1d4deca6|8': [
-        { nodeId: '4', displayName: '流水线信息回调', durationInTime: 1204, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.107' },
-        { nodeId: '7', displayName: '下载部署包', durationInTime: 8200, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.107' },
-        { nodeId: '9', displayName: '虚机部署备份-新', durationInTime: 3100, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.107' },
-        { nodeId: '11', displayName: '停止服务', durationInTime: 6100, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.107' },
-        { nodeId: '13', displayName: '启动服务', durationInTime: 7100, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.107' },
-        { nodeId: '15', displayName: '健康检查', durationInTime: 30000, nodeResult: 'FAILURE', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.107' } ],
-      'b8679e845ece453ca4912f3a1d4deca6|9': [
-        { nodeId: '4', displayName: '流水线信息回调', durationInTime: 1180, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.149' },
-        { nodeId: '7', displayName: '下载部署包', durationInTime: 7900, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.149' },
-        { nodeId: '9', displayName: '虚机部署备份-新', durationInTime: 2950, nodeResult: 'SUCCESS', state: 'FINISHED', nodeType: 'STAGE', serverIp: '10.24.8.149' } ]
-    },
-
-    // 节点日志正文（GET /deploy/getNodeLog/nodeId/{nodeId}）
-    cdNodeLogs: {
-      '6': '10:42:10 INFO 流水线信息回调 start\n10:42:12 INFO 流水线信息回调 finished',
-      '8': '10:42:12 INFO 下载部署包 start\n10:42:20 INFO 下载部署包 finished, artifact=wealth.tar.gz',
-      '10': '10:42:20 INFO 虚机部署备份-新 start\n10:42:23 INFO 虚机部署备份-新 finished',
-      '12': '10:42:23 INFO 停止服务 start\n10:42:29 INFO 停止服务 finished',
-      '14': '10:42:29 INFO 启动服务 start\n10:42:36 INFO 启动服务 finished',
-      '16': '10:42:36 INFO 健康检查 start\n10:42:47 INFO 健康检查 finished',
-      '4': '10:04:12 INFO 流水线信息回调 start\n10:04:13 INFO 流水线信息回调 finished',
-      '7': '10:04:13 INFO 下载部署包 start\n10:04:21 INFO 下载部署包 finished, artifact=mobile.tar.gz',
-      '9': '10:04:21 INFO 虚机部署备份-新 start\n10:04:24 INFO 虚机部署备份-新 finished',
-      '11': '10:04:24 INFO 停止服务 start\n10:04:30 INFO 停止服务 finished',
-      '13': '10:04:30 INFO 启动服务 start\n10:04:37 INFO 启动服务 finished',
-      '15': '10:04:37 INFO 健康检查 start\n10:05:07 ERROR 健康检查 failed, status=503'
-    },
+    // CD 页签的数据**全部来自接口**，页内不再内嵌任何样例数据：
+    // ① GET /deployEnvGroup/queryEnvGroupRequest            部署任务列表（系统 / 子系统 / 环境筛选透传平台）
+    // ② GET /deployEnvGroup/queryRequest/{id}/id              批次列表（每个批次一条 DeployRequestInfo）
+    // ③ GET /deploy/queryLog?deployId={②的id}                 分组 / 实例 / 步骤 + systemConfig
+    // ④ GET /pipeline/job/runs/nodes2?lineId&runId           节点耗时（durationInTime / nodeResult）
+    // 辅 GET /cicd/parentEnv/list（环境值域）、/dopCdsApiResource/systems|subsystems（系统 / 子系统字典）
+    // 接口基址、请求封装与加载流程见 CICD_API / cdLoadList / cdLoadDetail；本地联调服务见 mock-server/server.mjs。
+    cdDeployGroups: [],
+    cdDeployRequests: {},
+    cdServerLogGroups: {},
+    cdPipelineNodes: {},
 
     // ===== 测试发版（DOP 交付平台 · dop-odo 测试发版记录 + FDOP1701 流程归档 + dop-pmc 构建参数） =====
     // 字段名/结构与 mock-server 实测对齐：deploy 行（applyId/componentName/subSystemCode/deployEnv/deployType/
@@ -4593,26 +4382,163 @@
   };
   const CICD_DEPLOY_STATUS = { '0': '未开始', '1': '部署成功', '2': '部署失败' };
 
-  /* 环境值域：GET /cicd/parentEnv/list（父环境），即 ① 的 envGroupName 取值域 */
-  const CICD_PARENT_ENVS = [
-    { id: 'SIT', name: 'SIT' }, { id: 'U8', name: 'U8' }, { id: 'U6', name: 'U6' },
-    { id: 'PROD', name: 'PROD' }, { id: 'PRE', name: 'PRE' }, { id: 'TEST', name: 'TEST' }, { id: 'DEV', name: 'DEV' }
-  ];
+  /* 环境值域：GET /cicd/parentEnv/list（父环境），即 ① 的 envGroupName 取值域 —— 由接口填充 */
+  let CICD_PARENT_ENVS = [];
 
-  /* 系统 / 子系统字典：GET /dopCdsApiResource/systems、/subsystems */
-  const CICD_SYSTEMS = [
-    { id: '434a7be46a884bf3bd574c8d5b67a1ea', code: 'WLT', name: '理财业务系统' },
-    { id: 'b631140a61224bb7ac81be4e1f8fbdc5', code: 'MOB', name: '手机银行系统' },
-    { id: 'c8d2f1a04b6e4c9a9d3e7b2c5f0a6d18', code: 'MKT', name: '微活动平台' }
-  ];
-  const CICD_SUBSYSTEMS = [
-    { id: '2b4ac3400d7d491197ed7030c65190f5', systemId: '434a7be46a884bf3bd574c8d5b67a1ea', code: 'WLT.wealth-backend', name: '对公理财后端' },
-    { id: 'b8679e845ece453ca4912f3a1d4deca6', systemId: 'b631140a61224bb7ac81be4e1f8fbdc5', code: 'MOB.mobile-core', name: '手机银行核心' },
-    { id: '18abf19814a542208a0a633265bf96ef', systemId: 'c8d2f1a04b6e4c9a9d3e7b2c5f0a6d18', code: 'MKT.activity-web', name: '活动运营前端' }
-  ];
+  /* 系统 / 子系统字典：GET /dopCdsApiResource/systems、/subsystems —— 由接口填充 */
+  let CICD_SYSTEMS = [];
+  let CICD_SUBSYSTEMS = [];
 
   function cicdSystem(id) { return CICD_SYSTEMS.find(x => x.id === id) || null; }
   function cicdSubsystem(id) { return CICD_SUBSYSTEMS.find(x => x.id === id) || null; }
+
+  /* ============================================================================
+   * CD 接口层：交付（CICD）页签的数据全部来自 DOP-CDS 自动化部署平台
+   * ----------------------------------------------------------------------------
+   * ① GET /deployEnvGroup/queryEnvGroupRequest            部署任务列表
+   * ② GET /deployEnvGroup/queryRequest/{id}/id              批次列表
+   * ③ GET /deploy/queryLog?deployId={②的id}                 分组 / 实例 / 步骤 + systemConfig
+   * ④ GET /pipeline/job/runs/nodes2?lineId&runId           节点耗时（durationInTime）
+   * 辅 GET /cicd/parentEnv/list                            环境值域（父环境）
+   * 辅 GET /dopCdsApiResource/systems | /subsystems        系统 / 子系统字典
+   *
+   * 基址：默认同源 /api/cds（小原 Work 后端 BFF 代理并转发用户 token，CDS 侧按 Principal 过滤）；
+   *       可用 URL 参数覆盖：?api=http://127.0.0.1:8788/api/cds
+   * ========================================================================== */
+  const CICD_API = (function () {
+    const q = new URLSearchParams(location.search);
+    const base = (q.get('api') || '/api/cds').replace(/\/+$/, '');
+    const enc = encodeURIComponent;
+    return {
+      base: base,
+      envs:       base + '/cicd/parentEnv/list',
+      systems:    base + '/dopCdsApiResource/systems',
+      subsystems: base + '/dopCdsApiResource/subsystems',
+      groups:     base + '/deployEnvGroup/queryEnvGroupRequest',
+      requests:   id => base + '/deployEnvGroup/queryRequest/' + enc(id) + '/id',
+      log:        deployId => base + '/deploy/queryLog?deployId=' + enc(deployId),
+      nodes:      (lineId, runId) => base + '/pipeline/job/runs/nodes2?lineId=' + enc(lineId) + '&runId=' + enc(runId)
+    };
+  })();
+
+  /* 统一请求：超时 + 会话凭证 + 信封解包（{code, message, data}） */
+  async function cdsGet(url) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    let resp;
+    try {
+      resp = await fetch(url, { credentials: 'include', headers: { Accept: 'application/json' }, signal: ctrl.signal });
+    } catch (e) {
+      clearTimeout(timer);
+      const why = e && e.name === 'AbortError' ? '请求超时' : (e && e.message) || '网络错误';
+      throw new Error('接口不可达：' + why + '（' + url + '）');
+    }
+    clearTimeout(timer);
+    if (!resp.ok) throw new Error('接口返回 HTTP ' + resp.status + '：' + url);
+    let json;
+    try { json = await resp.json(); } catch (e) { throw new Error('接口返回非 JSON 内容：' + url); }
+    if (json && json.code !== undefined && json.code !== 200 && json.code !== '200') {
+      throw new Error((json.message || '接口返回失败') + '（code=' + json.code + '）：' + url);
+    }
+    return (json && Object.prototype.hasOwnProperty.call(json, 'data')) ? json.data : json;
+  }
+
+  /* 统一成数组：兼容 data 直接是数组、或分页壳 records / list / rows / content / items */
+  function cdsToArray(data) {
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    const keys = ['records', 'list', 'rows', 'content', 'items'];
+    for (let i = 0; i < keys.length; i++) if (Array.isArray(data[keys[i]])) return data[keys[i]];
+    return [];
+  }
+
+  /* ---------- CD 取数：全部走接口 ---------- */
+  async function cdLoadDictionaries() {
+    const res = await Promise.all([
+      cdsGet(CICD_API.envs), cdsGet(CICD_API.systems), cdsGet(CICD_API.subsystems)
+    ]);
+    CICD_PARENT_ENVS = cdsToArray(res[0]).map(x => ({ id: x.id || x.code || x.name, name: x.name || x.code || x.id }));
+    CICD_SYSTEMS = cdsToArray(res[1]).map(x => ({ id: x.id, code: x.code, name: x.name }));
+    CICD_SUBSYSTEMS = cdsToArray(res[2]).map(x => ({ id: x.id, systemId: x.systemId, code: x.code, name: x.name }));
+  }
+
+  /* ① 部署任务列表：三个下拉的取值直接作为查询参数透传给平台 */
+  async function cdLoadList() {
+    state.cdApiLoading = true;
+    state.cdApiError = '';
+    renderWorkbenchDrawer();
+    try {
+      if (!state.cdDictLoaded) { await cdLoadDictionaries(); state.cdDictLoaded = true; }
+      const dim = state.cicdDim || { sys: '', sub: '', env: '' };
+      const qp = [];
+      if (dim.sys) qp.push('systemId=' + encodeURIComponent(dim.sys));
+      if (dim.sub) qp.push('subSystemId=' + encodeURIComponent(dim.sub));
+      if (dim.env) qp.push('envGroupName=' + encodeURIComponent(dim.env));
+      const data = await cdsGet(CICD_API.groups + (qp.length ? '?' + qp.join('&') : ''));
+      state.cdDeployGroups = cdsToArray(data);
+      state.cdLoadedAt = Date.now();
+      state.cdApiLoading = false;
+      renderWorkbenchDrawer();
+      /* 卡片上的「N 批次 · M 台」来自 ② 与 ③，后台补齐（生产上应由 ① 直接返回计数字段，避免 N+1） */
+      cdLoadCardStats(state.cdDeployGroups).then(() => renderWorkbenchDrawer());
+    } catch (e) {
+      state.cdApiLoading = false;
+      state.cdApiError = (e && e.message) || String(e);
+      state.cdDeployGroups = [];
+      renderWorkbenchDrawer();
+    }
+  }
+
+  /* 详情：② 批次 → ③ 每个批次的分组/实例/步骤 → ④ 节点耗时 */
+  async function cdLoadDetail(groupId) {
+    state.cdDetailLoading = true;
+    state.cdDetailError = '';
+    renderWorkbenchDrawer();
+    try {
+      const reqs = cdsToArray(await cdsGet(CICD_API.requests(groupId)));
+      state.cdDeployRequests[groupId] = reqs;
+      const needLog = reqs.filter(r => !state.cdServerLogGroups[r.id]);
+      const logs = await Promise.all(needLog.map(r => cdsGet(CICD_API.log(r.id)).catch(() => null)));
+      needLog.forEach((r, i) => { if (logs[i]) state.cdServerLogGroups[r.id] = logs[i]; });
+      const nodeKeys = [];
+      reqs.forEach(r => {
+        if (r.pipelineId && r.pipelineBuildNumber !== undefined && r.pipelineBuildNumber !== null) {
+          const k = r.pipelineId + '|' + r.pipelineBuildNumber;
+          if (!nodeKeys.some(x => x.k === k)) nodeKeys.push({ k: k, lineId: r.pipelineId, runId: r.pipelineBuildNumber });
+        }
+      });
+      const nodes = await Promise.all(nodeKeys.map(n => cdsGet(CICD_API.nodes(n.lineId, n.runId)).catch(() => null)));
+      nodeKeys.forEach((n, i) => { if (nodes[i]) state.cdPipelineNodes[n.k] = cdsToArray(nodes[i]); });
+      state.cdDetailLoading = false;
+      renderWorkbenchDrawer();
+    } catch (e) {
+      state.cdDetailLoading = false;
+      state.cdDetailError = (e && e.message) || String(e);
+      renderWorkbenchDrawer();
+    }
+  }
+
+  /* 列表卡片统计：逐个任务取 ② 批次与 ③ 实例明细（并发上限 4） */
+  async function cdLoadCardStats(rows) {
+    const list = rows || [];
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < list.length) {
+        const g = list[cursor++];
+        try {
+          const reqs = cdsToArray(await cdsGet(CICD_API.requests(g.id)));
+          state.cdDeployRequests[g.id] = reqs;
+          const needLog = reqs.filter(r => !state.cdServerLogGroups[r.id]);
+          const logs = await Promise.all(needLog.map(r => cdsGet(CICD_API.log(r.id)).catch(() => null)));
+          needLog.forEach((r, i) => { if (logs[i]) state.cdServerLogGroups[r.id] = logs[i]; });
+        } catch (e) { /* 单个任务取数失败不影响整张列表 */ }
+      }
+    };
+    const workers = [];
+    const n = Math.min(4, list.length);
+    for (let i = 0; i < n; i++) workers.push(worker());
+    await Promise.all(workers);
+  }
 
   /* CD 数据访问层：严格按 ①②③④ 四个接口组织 */
   function cdDeployGroups() { return state.cdDeployGroups; }              // ①
@@ -4794,6 +4720,8 @@
     state.cicdAutoScroll = false;
     state.cicdStepFocus = null;
     renderWorkbenchDrawer();
+    /* 切到 CD 页签：若尚未从接口取过列表则立即拉取 */
+    if (kind === 'cd' && !state.cdLoadedAt && !state.cdApiLoading && !state.cdApiError) cdLoadList();
   }
 
   function setCicdFilter(f) {
@@ -4870,7 +4798,7 @@
     };
     return '<div class="cicd-dim-row">' + sel('sys') + sel('sub') + sel('env') + '</div>' +
       '<div class="cicd-dim-actions">' + (extra || '') +
-      '<button class="cicd-chip" onclick="renderWorkbenchDrawer()">刷新</button></div>';
+      '<button class="cicd-chip" onclick="' + (kind === 'cd' ? 'cdLoadList()' : 'renderWorkbenchDrawer()') + '">刷新</button></div>';
   }
 
   function setCicdDim(dim, value) {
@@ -4885,6 +4813,8 @@
       if (cur.env && !opts.env.some(x => x.id === cur.env)) cur.env = '';
     }
     renderWorkbenchDrawer();
+    /* CD：筛选条件透传给 ① 重新查询，不在前端二次过滤 */
+    if (kind === 'cd') cdLoadList();
   }
 
   function setCicdQuery(key, value) {
@@ -4999,6 +4929,8 @@
       state.cicdSelKey = null;
     }
     renderWorkbenchDrawer();
+    /* CD 详情：②③④ 均从接口拉取 */
+    if (kind === 'cd') cdLoadDetail(String(id));
   }
 
   /* CI 历史构建列表 → 单次构建详情 */
@@ -5143,7 +5075,7 @@
 
   /* 实例行内嵌的步骤流水线：只画节点状态圆点与连接横线，节点名在悬停时浮出 */
   function cdNodesHTML(srv, key) {
-    const steps = cicdServerSteps(srv);
+    const steps = cdInstanceSteps(srv) || cicdServerSteps(srv);
     const focus = state.cicdStepFocus && state.cicdStepFocus.key === key ? state.cicdStepFocus.idx : -1;
     const track = steps.map((s, i) => {
       const cls = s.status === 'failed' ? ' err' : s.status === 'skipped' ? ' skip' : '';
@@ -5160,6 +5092,27 @@
       return node + '<span class="cd-nd-link' + linkCls + '"></span>';
     }).join('');
     return '<span class="cd-nodes" onclick="event.stopPropagation()">' + track + '</span>';
+  }
+
+  /* 实例的真实部署步骤：③ jobLog 给步骤名与结果，④ nodes2 给节点耗时 */
+  function cdInstanceSteps(srv) {
+    const jl = srv.jobLog || [];
+    if (!jl.length) return null;
+    const nodes = cdPipelineNodes(srv.pipelineId || '', srv.buildNum || '') || [];
+    const byId = {};
+    nodes.forEach(n => { byId[n.nodeId] = n; });
+    return jl.map(j => {
+      const n = byId[j.id] || byId[j.nodeId] || {};
+      const dur = n.durationInTime;
+      const status = (j.result === 'SUCCESS' || n.nodeResult === 'SUCCESS') ? 'success'
+        : (j.result === 'FAILURE' || n.nodeResult === 'FAILURE') ? 'failed'
+        : (j.state === 'RUNNING' || n.state === 'RUNNING') ? 'running' : 'skipped';
+      let duration = '-';
+      if (dur !== undefined && dur !== null && dur !== '') {
+        duration = dur >= 1000 ? (Math.round(dur / 100) / 10) + 's' : dur + 'ms';
+      }
+      return { name: j.displayName || n.displayName || ('步骤 ' + j.id), en: '', duration: duration, status: status };
+    });
   }
 
   function cicdMakeLogs(label, status, total, ctxText, steps) {
@@ -5592,11 +5545,24 @@
     if (kind === 'cd') {
       const list = cicdList('cd');
       const shown = cicdApplyDims('cd', list);
+      const loadedAt = state.cdLoadedAt ? new Date(state.cdLoadedAt).toLocaleTimeString('zh-CN', { hour12: false }) : '—';
+      let bodyHtml;
+      if (state.cdApiLoading) {
+        bodyHtml = '<div class="cicd-loading"><span class="spin"></span>正在从 DOP-CDS 加载部署任务…</div>';
+      } else if (state.cdApiError) {
+        bodyHtml = '<div class="cicd-error"><div class="cicd-error-hd">接口加载失败</div>' +
+          '<div class="cicd-error-msg">' + esc(state.cdApiError) + '</div>' +
+          '<div class="cicd-error-ft">基址 ' + esc(CICD_API.base) + ' · ' +
+          '<button class="btn-sm primary" onclick="cdLoadList()">重试</button></div></div>';
+      } else {
+        bodyHtml = shown.length ? shown.map(cdPipeCard).join('') : '<div class="cicd-empty">当前筛选下没有流水线</div>';
+      }
       return '<div class="cicd-sub">' +
         cicdSubTabsHTML('cd') +
         cicdDimBarHTML('cd') +
-        '<div class="cicd-identity"><span class="ico">🛡</span><span>列表由 ' + plat.name + ' 按当前 <b>IAM 身份</b> 过滤后返回；系统 / 子系统 / 环境筛选条件一并透传给平台，工作台不另设权限口径。</span></div>' +
-        (shown.length ? shown.map(cdPipeCard).join('') : '<div class="cicd-empty">当前筛选下没有流水线</div>') +
+        '<div class="cicd-identity"><span class="ico">🛡</span><span>列表由 ' + plat.name + ' 按当前 <b>IAM 身份</b> 过滤后返回；系统 / 子系统 / 环境筛选条件一并透传给平台，工作台不另设权限口径。<br>' +
+        '<span class="api-info">数据来源：① <code>' + esc(CICD_API.groups) + '</code> · 最近拉取 ' + loadedAt + '</span></span></div>' +
+        bodyHtml +
         '<div class="cicd-note">只读视图：点击任意部署任务可逐层下钻到子部署任务、分组与服务器实例。不提供重跑、终止、发布与回滚操作。</div>' +
         '</div>';
     }
@@ -5902,7 +5868,7 @@
             '<span class="cd-srv-main"><span class="cd-srv-line1">' +
               '<span class="cd-srv-ip">' + esc(s.serverIp || '—') + '</span>' +
               '<span class="cd-srv-meta">' + esc(CICD_DEPLOY_STATUS[s.deployStatus] || s.deployStatus) + '</span></span>' +
-            cdNodesHTML(s, req, key) + '</span>' +
+            cdNodesHTML(s, key) + '</span>' +
             '</div>';
         }).join('');
         const gsrv = (g.serverLogs || []).length;
@@ -5948,6 +5914,22 @@
       '<span class="artifact-ico">↓</span><span class="artifact-name">' + esc(artifactName) + '</span></a></div></div>';
     const targetLabel = target.type === 'server' ? '服务器日志' : '批次日志';
     const focusNote = state.cicdStepFocus ? ' · 步骤 ' + esc(state.cicdStepFocus.name) : '';
+    /* 详情数据（②③④）来自接口：加载中 / 失败 / 正常 三态 */
+    const treeHtml = state.cdDetailLoading
+      ? '<div class="cicd-loading"><span class="spin"></span>正在加载批次 / 分组 / 实例…</div>'
+      : state.cdDetailError
+        ? '<div class="cicd-error"><div class="cicd-error-hd">详情接口加载失败</div>' +
+          '<div class="cicd-error-msg">' + esc(state.cdDetailError) + '</div>' +
+          '<div class="cicd-error-ft">② ' + esc(CICD_API.requests(p.id)) + '<br>③ ' + esc(CICD_API.log('{deployId}')) + '<br>④ ' + esc(CICD_API.nodes('{lineId}', '{runId}')) + '</div>' +
+          '<div class="cicd-error-ft"><button class="btn-sm primary" onclick="cdLoadDetail(\'' + p.id + '\')">重试</button></div></div>'
+        : tree;
+    const logBlock = (state.cdDetailLoading || state.cdDetailError) ? '' :
+      '<div class="log-bar"><span class="log-title">' + targetLabel + ' · ' + esc(target.label) + focusNote + '</span>' +
+        '<span class="log-bar-right"><span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span>' +
+        '<button class="cicd-fs-btn" title="全屏查看日志" onclick="openCicdFullscreen()">' +
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏</button></span></div>' +
+            (state.cicdStepFocus ? '<div class="cicd-step-note" id="cicd-step-note">已定位到步骤：' + esc(state.cicdStepFocus.name) + '</div>' : '<div class="cicd-step-note" id="cicd-step-note" style="display:none"></div>') +
+'<div class="log-box" id="cicd-log-box">' + logHtml + '</div>' + more;
     return '<div class="cicd-sub">' +
       cicdSubTabsHTML('cd') +
       '<div class="det-head"><button class="det-back" onclick="backCicdList()">← 返回</button>' +
@@ -5958,13 +5940,8 @@
         '<span class="det-platform">' + plat.name + '</span></div>' +
       '<div class="pipe-title" style="margin:0"><span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary)">' + esc(subCode) + '</span> ' + esc(subName) + '</div>' +
       '<div class="det-grid">' + fieldHtml + '</div>' +
-      '<div class="cd-tree">' + tree + '</div>' +
-      '<div class="log-bar"><span class="log-title">' + targetLabel + ' · ' + esc(target.label) + focusNote + '</span>' +
-        '<span class="log-bar-right"><span class="log-count" id="cicd-log-count">已加载 ' + shown + ' / ' + all.length + ' 行</span>' +
-        '<button class="cicd-fs-btn" title="全屏查看日志" onclick="openCicdFullscreen()">' +
-          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏</button></span></div>' +
-            (state.cicdStepFocus ? '<div class="cicd-step-note" id="cicd-step-note">已定位到步骤：' + esc(state.cicdStepFocus.name) + '</div>' : '<div class="cicd-step-note" id="cicd-step-note" style="display:none"></div>') +
-'<div class="log-box" id="cicd-log-box">' + logHtml + '</div>' + more +
+      '<div class="cd-tree">' + treeHtml + '</div>' +
+      logBlock +
       '<div class="entity-actions">' +
         '<button class="btn-sm primary" onclick="triggerAction(\'cicd_cd_analysis\',{id:\'' + p.id + '\'})">发起部署失败排查</button>' +
         '<button class="btn-sm" onclick="triggerAction(\'cicd_log_explain\',{id:\'' + p.id + '\'})">解释日志</button>' +
@@ -5984,7 +5961,14 @@
       return run ? ciDetailHTML(run) : buildCicdTabHTML();
     }
     const p = cicdFind(kind, state.cicdId);
-    if (!p) return buildCicdTabHTML();
+    if (!p) {
+      /* 列表数据尚未从 ① 取到（或单号不存在）——不递归回列表，避免重复渲染 */
+      return '<div class="cicd-sub">' + cicdSubTabsHTML('cd') +
+        (state.cdApiLoading
+          ? '<div class="cicd-loading"><span class="spin"></span>正在加载部署任务…</div>'
+          : '<div class="cicd-empty">未找到部署任务：' + esc(state.cicdId || '—') + '</div>') +
+        '</div>';
+    }
     const plat = CICD_PLATFORM[kind];
     return buildCdDetailHTML(p, plat);
   }
@@ -7050,17 +7034,20 @@
           }
           state.cicdNode = null;
         } else if (tab === 'cd') {
-          const p = cicdFind('cd', id) || state.cdPipelines[0];
-          state.cicdId = p ? p.id : null;
-          state.cicdNode = p && p.nodes && p.nodes.length ? p.nodes[0].name : null;
-          const st = p && p.subTasks && p.subTasks[0];
-          state.cicdOpenSub = st ? st.id : null;
-          const g = st && st.groups && st.groups[0];
-          state.cicdSelKey = (g && g.servers && g.servers.length) ? (st.id + '/' + g.name + '/' + g.servers[0].name) : null;
+          state.cicdId = id || null;
+          state.cicdNode = null;
+          state.cicdOpenSub = null;
+          state.cicdSelKey = null;
         }
       }
     }
     renderAll();
+    /* CD 页签数据全部来自接口：进入即拉取 */
+    if (state.activeDomain === 'cicd' && state.cicdSubTab === 'cd') {
+      /* 直达详情时：先取 ① 列表（详情头部依赖系统 / 子系统字典与任务信息），再取 ②③④ */
+      if (state.cicdView === 'detail' && state.cicdId) cdLoadList().then(() => cdLoadDetail(String(state.cicdId)));
+      else cdLoadList();
+    }
   });
 </script>
 </body>

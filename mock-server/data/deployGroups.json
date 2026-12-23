@@ -1,0 +1,53 @@
+[
+  {
+    "id": "000026fcbde54fef9a9d29579e4b32c0",
+    "groupRequestId": "4f40a100c2de4c15a75ab2913bc2eab8",
+    "subSystemId": "2b4ac3400d7d491197ed7030c65190f5",
+    "envGroupId": "U8",
+    "envGroupName": "U8",
+    "onlineDate": "2026-12-21 00:00:00",
+    "createDate": "2026-12-20 15:29:02",
+    "packageUrl": "http://artifactory.corp.example/dop-generic-u8-local/wealth/20261220152902_wealth.tar.gz",
+    "approvalStateId": "jenkins-auto-deploy",
+    "pipelineStateId": "success",
+    "checkStatus": "2",
+    "checkDate": null,
+    "checkUser": null,
+    "operateUserId": null,
+    "operateDate": null
+  },
+  {
+    "id": "000033b2992f4427b5addbca48f555ac",
+    "groupRequestId": "56ae6ba96a40418ab2fc303f4bf09df0",
+    "subSystemId": "b8679e845ece453ca4912f3a1d4deca6",
+    "envGroupId": "PROD",
+    "envGroupName": "PROD",
+    "onlineDate": "2026-12-22 00:00:00",
+    "createDate": "2026-12-21 10:04:41",
+    "packageUrl": "http://artifactory.corp.example/dop-generic-prod-local/mobile/20261221100441_mobile.tar.gz",
+    "approvalStateId": "approved",
+    "pipelineStateId": "failed",
+    "checkStatus": "1",
+    "checkDate": "2026-12-21 11:20:08",
+    "checkUser": "示例用户3",
+    "operateUserId": null,
+    "operateDate": "2026-12-21 11:20:08"
+  },
+  {
+    "id": "000041c9d7a5e4b83a1d9e6f2c8b47a11",
+    "groupRequestId": "71bd4e2a5c8f40d19e3b7a2d6f9c1e04",
+    "subSystemId": "18abf19814a542208a0a633265bf96ef",
+    "envGroupId": "SIT",
+    "envGroupName": "SIT",
+    "onlineDate": "2026-12-19 00:00:00",
+    "createDate": "2026-12-18 09:12:33",
+    "packageUrl": "http://artifactory.corp.example/dop-generic-sit-local/activity/20261218091233_activity.tar.gz",
+    "approvalStateId": "wait-review",
+    "pipelineStateId": "wait-deploy",
+    "checkStatus": "0",
+    "checkDate": null,
+    "checkUser": null,
+    "operateUserId": null,
+    "operateDate": null
+  }
+]

@@ -152,6 +152,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   console.log('DOP-CDS mock 服务已启动：');
   console.log('  原型页   http://127.0.0.1:' + PORT + '/dsh_v2_cicd.html');
-  console.log('  接口基址 http://127.0.0.1:' + PORT + '/api/cds');
+  console.log('  接口基址 http://127.0.0.1:' + PORT + '（同源根路径，页面默认不加工商前缀）');
+  console.log('  兼容别名 http://127.0.0.1:' + PORT + '/api/cds/*');
   if (FAIL) console.log('  ⚠ MOCK_FAIL=1：所有接口将返回 500（用于演练错误态）');
 });

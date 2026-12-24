@@ -4402,12 +4402,13 @@
    * 辅 GET /cicd/parentEnv/list                            环境值域（父环境）
    * 辅 GET /dopCdsApiResource/systems | /subsystems        系统 / 子系统字典
    *
-   * 基址：默认同源 /api/cds（小原 Work 后端 BFF 代理并转发用户 token，CDS 侧按 Principal 过滤）；
-   *       可用 URL 参数覆盖：?api=http://127.0.0.1:8788/api/cds
+   * 基址：默认同源根路径（不加工商前缀），即 /cicd/parentEnv/list、/deployEnvGroup/... 等；
+   *       生产上由小原 Work 后端 BFF 代理这些路径并转发用户 token，CDS 侧按 Principal 过滤；
+   *       可用 URL 参数覆盖：?api=http://127.0.0.1:8788
    * ========================================================================== */
   const CICD_API = (function () {
     const q = new URLSearchParams(location.search);
-    const base = (q.get('api') || '/api/cds').replace(/\/+$/, '');
+    const base = (q.get('api') || '').replace(/\/+$/, '');
     const enc = encodeURIComponent;
     return {
       base: base,
@@ -5552,7 +5553,7 @@
       } else if (state.cdApiError) {
         bodyHtml = '<div class="cicd-error"><div class="cicd-error-hd">接口加载失败</div>' +
           '<div class="cicd-error-msg">' + esc(state.cdApiError) + '</div>' +
-          '<div class="cicd-error-ft">基址 ' + esc(CICD_API.base) + ' · ' +
+          '<div class="cicd-error-ft">基址 ' + esc(CICD_API.base || '同源根路径') + ' · ' +
           '<button class="btn-sm primary" onclick="cdLoadList()">重试</button></div></div>';
       } else {
         bodyHtml = shown.length ? shown.map(cdPipeCard).join('') : '<div class="cicd-empty">当前筛选下没有流水线</div>';

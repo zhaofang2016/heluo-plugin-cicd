@@ -44,7 +44,7 @@ node mock-server/server.mjs            # 默认 8788 端口
 # 打开：http://127.0.0.1:8788/dsh_v2_cicd.html?tab=cd
 ```
 
-页面自身仍是单文件、零外部依赖、零构建步骤；接口基址默认同源 `/api/cds`（生产上由小原 Work 后端 BFF 代理并转发用户 token），可用 URL 参数覆盖：`?api=http://127.0.0.1:8788/api/cds`。演练故障态：`MOCK_FAIL=1 node mock-server/server.mjs`（所有接口返回 500，页面展示接口加载失败与重试）。
+页面自身仍是单文件、零外部依赖、零构建步骤；接口基址默认**同源根路径**（不加工商前缀，即 `/cicd/parentEnv/list`、`/deployEnvGroup/...`；生产上由小原 Work 后端 BFF 代理这些路径并转发用户 token），可用 URL 参数覆盖：`?api=http://127.0.0.1:8788`。演练故障态：`MOCK_FAIL=1 node mock-server/server.mjs`（所有接口返回 500，页面展示接口加载失败与重试）。
 
 页面打开后默认停在右侧工作台的「交付（CICD）」页签。支持 URL 参数直达，便于评审与截图：
 

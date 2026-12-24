@@ -20,7 +20,7 @@
 
 ### 变更
 
-- **CD 页签数据改为接口获取**：部署任务、批次、分组、实例、步骤与节点耗时全部来自 DOP-CDS 接口（① `/deployEnvGroup/queryEnvGroupRequest`、② `/deployEnvGroup/queryRequest/{id}/id`、③ `/deploy/queryLog`、④ `/pipeline/job/runs/nodes2`，另加 `/cicd/parentEnv/list` 与 `/dopCdsApiResource/systems|subsystems` 字典接口），页内不再内嵌 CD 样例数据；接口基址默认同源 `/api/cds`（小原 Work 后端 BFF 代理），可用 `?api=<base>` 覆盖。
+- **CD 页签数据改为接口获取**：部署任务、批次、分组、实例、步骤与节点耗时全部来自 DOP-CDS 接口（① `/deployEnvGroup/queryEnvGroupRequest`、② `/deployEnvGroup/queryRequest/{id}/id`、③ `/deploy/queryLog`、④ `/pipeline/job/runs/nodes2`，另加 `/cicd/parentEnv/list` 与 `/dopCdsApiResource/systems|subsystems` 字典接口），页内不再内嵌 CD 样例数据；接口基址默认**同源根路径**（不加工商前缀，生产上由小原 Work 后端 BFF 代理），可用 `?api=<base>` 覆盖。
 - **CD 取数状态可见**：列表与详情区分「加载中 / 接口失败（含失败原因与重试）/ 正常」三态；列表标识栏展示数据来源接口与最近拉取时间。
 - **CD 筛选改为服务端查询**：系统 / 子系统 / 环境下拉直接作为 ① 的查询参数透传平台，切换后重新请求，不再只在前端过滤。
 - **CD 实例步骤改用真实字段**：步骤名取 ③ `jobLog.displayName`，耗时与结果取 ④ `durationInTime` / `nodeResult`，替换原先的固定占位步骤。

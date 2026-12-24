@@ -20,6 +20,7 @@
 
 ### 变更
 
+- **修复 接口不可达（Failed to fetch）**：跨源请求不再携带会话凭证（`credentials` 仅同源时 `include`，跨源 `omit`），避免服务端返回 `Access-Control-Allow-Origin: *` 时被浏览器判为 CORS 违规；页面以 `file://` 直接打开时自动把接口基址指向本地 mock 服务默认端口（`http://127.0.0.1:8788`），接口失败提示改为自诊断：区分「file:// 打开」「接口未启动」「跨域被拦」，并给出实际请求地址与修复建议。
 - **CD 页签数据改为接口获取**：部署任务、批次、分组、实例、步骤与节点耗时全部来自 DOP-CDS 接口（① `/deployEnvGroup/queryEnvGroupRequest`、② `/deployEnvGroup/queryRequest/{id}/id`、③ `/deploy/queryLog`、④ `/pipeline/job/runs/nodes2`，另加 `/cicd/parentEnv/list` 与 `/dopCdsApiResource/systems|subsystems` 字典接口），页内不再内嵌 CD 样例数据；接口基址默认**同源根路径**（不加工商前缀，生产上由小原 Work 后端 BFF 代理），可用 `?api=<base>` 覆盖。
 - **CD 取数状态可见**：列表与详情区分「加载中 / 接口失败（含失败原因与重试）/ 正常」三态；列表标识栏展示数据来源接口与最近拉取时间。
 - **CD 筛选改为服务端查询**：系统 / 子系统 / 环境下拉直接作为 ① 的查询参数透传平台，切换后重新请求，不再只在前端过滤。

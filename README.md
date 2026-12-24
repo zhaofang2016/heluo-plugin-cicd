@@ -46,6 +46,8 @@ node mock-server/server.mjs            # 默认 8788 端口
 
 页面自身仍是单文件、零外部依赖、零构建步骤；接口基址默认**同源根路径**（不加工商前缀，即 `/cicd/parentEnv/list`、`/deployEnvGroup/...`；生产上由小原 Work 后端 BFF 代理这些路径并转发用户 token），可用 URL 参数覆盖：`?api=http://127.0.0.1:8788`。演练故障态：`MOCK_FAIL=1 node mock-server/server.mjs`（所有接口返回 500，页面展示接口加载失败与重试）。
 
+也可以直接双击打开 HTML：此时浏览器不允许 `file://` 页面发接口请求，页面会自动把接口基址指向本地 mock 服务默认端口 `http://127.0.0.1:8788`（跨源请求不带会话凭证，避免 `Access-Control-Allow-Origin: *` 与凭证同时出现被判 CORS 违规）。若接口不在 8788，用 `?api=<绝对地址>` 指定。
+
 页面打开后默认停在右侧工作台的「交付（CICD）」页签。支持 URL 参数直达，便于评审与截图：
 
 - `?tab=ci|cd|release` 指定二级页签

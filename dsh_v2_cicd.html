@@ -4408,7 +4408,10 @@
    * ========================================================================== */
   const CICD_API = (function () {
     const q = new URLSearchParams(location.search);
-    const base = (q.get('api') || '').replace(/\/+$/, '');
+    /* 基址：默认同源根路径（不加工商前缀）。
+     * 页面以 file:// 直接打开时，同源不可用，自动指向本地 mock 服务默认端口（可用 ?api= 覆盖）。 */
+    const fallback = location.protocol === 'file:' ? 'http://127.0.0.1:8788' : '';
+    const base = (q.get('api') || fallback).replace(/\/+$/, '');
     const enc = encodeURIComponent;
     return {
       base: base,
@@ -4426,13 +4429,27 @@
   async function cdsGet(url) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 20000);
+    let abs = url;
+    try { abs = new URL(url, location.href).href; } catch (e) { abs = url; }
     let resp;
     try {
-      resp = await fetch(url, { credentials: 'include', headers: { Accept: 'application/json' }, signal: ctrl.signal });
+      /* 同源才带会话凭证：跨源时带凭证且服务端回 * 会被浏览器判为 CORS 违规 */
+      const sameOrigin = (function () { try { return new URL(url, location.href).origin === location.origin; } catch (e) { return false; } })();
+      resp = await fetch(url, { credentials: sameOrigin ? 'include' : 'omit', headers: { Accept: 'application/json' }, signal: ctrl.signal });
     } catch (e) {
       clearTimeout(timer);
       const why = e && e.name === 'AbortError' ? '请求超时' : (e && e.message) || '网络错误';
-      throw new Error('接口不可达：' + why + '（' + url + '）');
+      let hint = '';
+      if (location.protocol === 'file:') {
+        hint = '；页面是以 file:// 直接打开的，浏览器不允许这种页面发起接口请求（请求被解析成 ' + abs + '）。' +
+          '请用 HTTP 服务打开：node mock-server/server.mjs，再访问 http://127.0.0.1:8788/dsh_v2_cicd.html';
+      } else if (/failed to fetch/i.test(why)) {
+        hint = '；通常是接口没启动，或被跨域(CORS)拦截：接口与页面不同源时，服务端需返回 Access-Control-Allow-Origin，' +
+          '并用 ?api=<接口绝对地址> 指定（本次实际请求 ' + abs + '）';
+      }
+      const err = new Error('接口不可达：' + why + '（' + abs + '）' + hint);
+      err.target = abs;
+      throw err;
     }
     clearTimeout(timer);
     if (!resp.ok) throw new Error('接口返回 HTTP ' + resp.status + '：' + url);
@@ -4485,6 +4502,7 @@
     } catch (e) {
       state.cdApiLoading = false;
       state.cdApiError = (e && e.message) || String(e);
+      state.cdApiTarget = (e && e.target) || '';
       state.cdDeployGroups = [];
       renderWorkbenchDrawer();
     }
@@ -5553,6 +5571,7 @@
       } else if (state.cdApiError) {
         bodyHtml = '<div class="cicd-error"><div class="cicd-error-hd">接口加载失败</div>' +
           '<div class="cicd-error-msg">' + esc(state.cdApiError) + '</div>' +
+          (state.cdApiTarget ? '<div class="cicd-error-ft">实际请求：' + esc(state.cdApiTarget) + '</div>' : '') +
           '<div class="cicd-error-ft">基址 ' + esc(CICD_API.base || '同源根路径') + ' · ' +
           '<button class="btn-sm primary" onclick="cdLoadList()">重试</button></div></div>';
       } else {

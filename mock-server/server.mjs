@@ -42,9 +42,11 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
 function sendJson(res, code, payload) {
   const body = JSON.stringify(payload, null, 2);
+  const origin = res.req.headers.origin || '*';
   res.writeHead(code, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Headers': '*',
     'Access-Control-Allow-Methods': 'GET,OPTIONS'
   });
@@ -136,7 +138,12 @@ function serveStatic(pathname, res) {
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://' + (req.headers.host || '127.0.0.1'));
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET,OPTIONS' });
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': req.headers.origin || '*',
+      'Access-Control-Allow-Credentials': 'true',
+      'Access-Control-Allow-Headers': '*',
+      'Access-Control-Allow-Methods': 'GET,OPTIONS'
+    });
     return res.end();
   }
   const isApi = u.pathname.startsWith('/api/cds') || u.pathname.startsWith('/cicd/') || u.pathname.startsWith('/dopCdsApiResource/') || u.pathname.startsWith('/deployEnvGroup/') || u.pathname.startsWith('/deploy/') || u.pathname.startsWith('/pipeline/');

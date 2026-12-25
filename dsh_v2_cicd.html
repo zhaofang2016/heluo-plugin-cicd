@@ -82,7 +82,7 @@
     /* ==================== 2. DSH 主应用容器 ==================== */
     .dsh-app {
       width: 100vw;
-      height: 100vh;
+      height: calc(100vh - 38px);
       display: flex;
       overflow: hidden;
       background: var(--canvas-bg);
@@ -851,7 +851,8 @@
 
     /* ==================== 5. 右侧伴随工作台抽屉 (`原效工作台`, 415px) ==================== */
     .workbench-drawer {
-      width: 415px;
+      width: var(--wb-drawer-width, 415px);
+      max-width: 100vw;
       flex-shrink: 0;
       background: var(--wb-bg);
       border-left: 1px solid var(--sidebar-border);
@@ -870,7 +871,7 @@
     }
 
     .wb-inner {
-      width: 415px;
+      width: 100%;
       height: 100%;
       display: flex;
       flex-direction: column;
@@ -1597,8 +1598,10 @@
 
     .wb-body {
       flex: 1;
+      min-width: 0;
       overflow-y: auto;
       padding: 11px 12px 18px;
+      container-type: inline-size;
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -2303,7 +2306,34 @@
     .toast.warn { background: #B45309; }
 
     /* ==================== 交付（CICD）域 ==================== */
-    .cicd-sub { display:flex; flex-direction:column; gap:9px; }
+    .cicd-sub { display:flex; flex-direction:column; gap:9px; min-width:0; }
+    /* 列表卡片自适应网格：单卡最佳外宽 390px（内容 364px）；多列最小外宽 380px，间距 10px。
+       容器可用宽 = 抽屉宽 W − 左右内边距 24px − 滚动条约 5px = W − 29px。
+       断点 W_n = 380*n + 10*(n-1) + 29 = 390*n + 19 → 1列 409px / 2列 799(800)px / 3列 1189(1190)px / 4列 1579(1580)px。
+       相对 415px 基线：2列 +385px(+93%)、3列 +775px(+187%)、4列 +1165px(+281%)。 */
+    .cicd-cards {
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+      gap:10px;
+      align-items:stretch;
+      min-width:0;
+    }
+    .cicd-cards > * { min-width:0; }
+    .cicd-cards .pipe-card,
+    .cicd-cards .node-row { margin:0; height:100%; }
+    .cicd-cards .pipe-card .pipe-meta,
+    .cicd-cards .pipe-card .pipe-foot { min-width:0; flex-wrap:wrap; }
+    .cicd-cards .pipe-card .pipe-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .cicd-cards .node-row {
+      padding:8px 10px;
+      border:1px solid var(--border-default);
+      border-radius:9px;
+      align-items:flex-start;
+    }
+    .cicd-cards .node-row:first-child,
+    .cicd-cards .node-row:last-child { border-radius:9px; }
+    .cicd-cards .node-row .node-name,
+    .cicd-cards .node-row .node-sub { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .cicd-filters { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
     .cicd-chip {
       height:24px; padding:0 9px; border-radius:99px; border:1px solid var(--border-default);
@@ -2312,6 +2342,41 @@
     .cicd-chip:hover { border-color:var(--dsh-blue-border); color:var(--dsh-blue); }
     .cicd-chip.on { background:var(--dsh-blue-soft); border-color:var(--dsh-blue-border); color:var(--dsh-blue); font-weight:600; }
     .cicd-chip .n { font-family:var(--font-mono); margin-left:4px; opacity:.75; }
+    /* 我的关注：勾选 + 编辑 + 下拉浮层 */
+    .cicd-follow { display:inline-flex; align-items:center; gap:4px; margin-left:auto; position:relative; }
+    .cicd-follow-check { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--text-secondary); cursor:pointer; user-select:none; white-space:nowrap; }
+    .cicd-follow-check.on { color:var(--text-primary); font-weight:600; }
+    .cicd-follow-check input { width:13px; height:13px; margin:0; accent-color:var(--dsh-blue); cursor:pointer; }
+    .cicd-follow-edit { border:none; background:transparent; color:var(--dsh-blue); font-family:inherit; font-size:11.5px; cursor:pointer; padding:2px 3px; }
+    .cicd-follow-edit:hover { text-decoration:underline; }
+    .my-follow-pop {
+      position:absolute; top:calc(100% + 6px); right:0; z-index:80; width:336px;
+      background:#FFFFFF; border:1px solid var(--border-default); border-radius:12px;
+      box-shadow:var(--shadow-popover); padding:10px; text-align:left;
+    }
+    .my-follow-pop h4 { margin:0 0 8px; font-size:13px; font-weight:700; color:var(--text-primary); }
+    .my-follow-list { margin-top:2px; max-height:148px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; }
+    .my-follow-row { display:flex; align-items:center; gap:5px; }
+    .my-follow-row input[type=checkbox] { width:13px; height:13px; margin:0; accent-color:var(--dsh-blue); cursor:pointer; flex-shrink:0; }
+    .my-follow-row select {
+      height:24px; min-width:0; flex:1; padding:0 3px;
+      border:1px solid var(--border-default); border-radius:6px; background:#FFFFFF;
+      font-family:inherit; font-size:9.5px; color:var(--text-primary); cursor:pointer;
+    }
+    .my-follow-row select:last-of-type { flex:1.1; }
+    .my-follow-row select.placeholder { color:var(--text-light); }
+    .my-follow-row .del { border:none; background:transparent; color:var(--text-light); font-size:12px; cursor:pointer; padding:0 2px; }
+    .my-follow-row .del:hover { color:#DC2626; }
+    .my-follow-add {
+      width:100%; margin-top:6px; height:24px; border:1px dashed var(--border-default); border-radius:7px;
+      background:#FFFFFF; color:var(--dsh-blue); font-family:inherit; font-size:11px; cursor:pointer;
+    }
+    .my-follow-add:hover { border-color:var(--dsh-blue-border); background:var(--dsh-blue-soft); }
+    .my-follow-empty { text-align:center; font-size:11px; color:var(--text-light); padding:6px 0; }
+    .my-follow-foot { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+    .my-follow-foot button { height:28px; padding:0 14px; border-radius:7px; font-family:inherit; font-size:11.5px; cursor:pointer; }
+    .my-follow-foot .cancel { border:1px solid var(--border-default); background:#FFFFFF; color:var(--text-secondary); }
+    .my-follow-foot .ok { border:none; background:var(--dsh-blue); color:#FFFFFF; font-weight:600; }
     /* CD 筛选维度：系统 / 子系统 / 环境（下拉框） */
     .cicd-dim-row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
     .cicd-dim {
@@ -2628,12 +2693,64 @@
     .rel-proc-list .node-row { cursor:default; }
     .rel-proc-list .node-row:hover { background:#FFFFFF; }
 
+    /* 设计图演示条：模拟 DSH 全屏右边栏后的插件宽度，验收 1/2/3/4 列卡片断点 */
+    #wb-width-bar {
+      position:relative; z-index:300;
+      display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+      height:38px; padding:0 12px;
+      background:#111827; color:#E5E7EB; font-size:11px;
+    }
+    #wb-width-bar .wbw-label { font-weight:700; color:#F9FAFB; white-space:nowrap; }
+    #wb-width-bar button {
+      height:22px; padding:0 8px; border-radius:6px; border:1px solid rgba(255,255,255,.18);
+      background:rgba(255,255,255,.06); color:#D1D5DB; font-family:inherit; font-size:10.5px; cursor:pointer; white-space:nowrap;
+    }
+    #wb-width-bar button:hover { background:rgba(255,255,255,.14); color:#FFFFFF; }
+    #wb-width-bar button.on { background:#3B6CF5; border-color:#3B6CF5; color:#FFFFFF; font-weight:700; }
+    #wb-width-bar .wbw-readout {
+      font-family:var(--font-mono); font-size:10px; color:#93C5FD; white-space:nowrap;
+    }
+    #wb-width-bar .wbw-spec { display:none; position:absolute; top:calc(100% + 6px); right:0; width:520px;
+      padding:10px 12px; border-radius:10px; background:#FFFFFF; color:var(--text-primary);
+      border:1px solid var(--border-default); box-shadow:var(--shadow-popover); font-size:11px; line-height:1.6; }
+    #wb-width-bar .wbw-spec.open { display:block; }
+    #wb-width-bar .wbw-spec h4 { margin:0 0 6px; font-size:12.5px; color:var(--text-primary); }
+    #wb-width-bar .wbw-spec table { width:100%; border-collapse:collapse; font-size:10.5px; }
+    #wb-width-bar .wbw-spec th, #wb-width-bar .wbw-spec td { border-bottom:1px solid var(--border-soft); padding:4px 5px; text-align:left; }
+    #wb-width-bar .wbw-spec th { color:var(--text-muted); font-weight:600; }
+    #wb-width-bar .wbw-spec p { margin:6px 0 0; color:var(--text-secondary); }
+
   </style>
 </head>
 <body>
 
 <!-- 全局隐藏的原生浏览器文件选择器 -->
 <input type="file" id="native-file-input" accept=".docx,.doc,.md,.txt,.pdf" style="display:none;" />
+
+<!-- 设计图演示条：模拟 DSH 全屏右边栏宽度，验收 CI / 测试发版列表卡片列数切换 -->
+<div id="wb-width-bar" aria-label="右边栏宽度演示">
+  <span class="wbw-label">右边栏宽度</span>
+  <button data-w="415" onclick="setWbDrawerWidth(415)">415px · 1列</button>
+  <button data-w="800" onclick="setWbDrawerWidth(800)">800px · 2列 +93%</button>
+  <button data-w="1190" onclick="setWbDrawerWidth(1190)">1190px · 3列 +187%</button>
+  <button data-w="1580" onclick="setWbDrawerWidth(1580)">1580px · 4列 +281%</button>
+  <button data-w="full" onclick="setWbDrawerWidth('full')">全屏</button>
+  <span class="wbw-readout" id="wbw-readout"></span>
+  <button onclick="toggleWbSpec()">宽度规范</button>
+  <div class="wbw-spec" id="wbw-spec">
+    <h4>CI / 测试发版卡片响应式宽度规范（DSH 全屏右边栏适配）</h4>
+    <table>
+      <thead><tr><th>列数</th><th>右边栏宽 W</th><th>相对 415px 基线</th><th>卡片外宽</th><th>卡片内容宽</th></tr></thead>
+      <tbody>
+        <tr><td>1 列（推荐）</td><td>415px（409–799px）</td><td>0（最佳单卡）</td><td>386px（推荐 390px）</td><td>362px（规格 364px）</td></tr>
+        <tr><td>2 列</td><td>≥ 800px</td><td>+385px / +93%</td><td>380.5px</td><td>356.5px</td></tr>
+        <tr><td>3 列</td><td>≥ 1190px</td><td>+775px / +187%</td><td>380.3px</td><td>356.3px</td></tr>
+        <tr><td>4 列</td><td>≥ 1580px</td><td>+1165px / +281%</td><td>380.3px</td><td>356.3px</td></tr>
+      </tbody>
+    </table>
+    <p>计算：列表可用宽 C = W − 24px(内边距) − 5px(滚动条)；卡片内容宽 = 外宽 − 22px(内边距) − 2px(边框)。单卡推荐外宽 390px（内容 364px，来自现有卡片规格），多列最小可读外宽 380px、间距 10px，断点 W_n = 380n + 10(n−1) + 29 = 390n + 19。CSS 用 <code>repeat(auto-fill, minmax(min(100%, 380px), 1fr))</code> + 容器查询实现，与浏览器视口无关。</p>
+  </div>
+</div>
 
 <div class="dsh-app">
   <!-- ==================== 1. 左侧导航栏 (230px, #F7F8FA) ==================== -->
@@ -3108,6 +3225,15 @@
     cicdId: null,                // 当前查看的流水线 key / 构建号 / 部署单号
     cicdNode: null,              // 当前查看的节点名
     cicdLogShown: 0,             // 日志已加载行数（滚动翻页用）
+    // 我的关注：CI 持续集成 / 测试发版共享的用户自定义系统与子系统关注项
+    myFollowOn: false,                    // 是否按「我的关注」过滤
+    myFollows: [
+      { system: 'WLT|对公理财平台', subSystem: 'WLT.wealth-backend', checked: true },
+      { system: 'CFN|消费金融', subSystem: 'CFN.consumer-frontend', checked: true },
+      { system: 'WLT|零售电子渠道中台', subSystem: 'WLT.wealth-web', checked: true },
+      { system: 'MKT|中原微活动平台', subSystem: 'MKT.activity-web', checked: true }
+    ],
+    myFollowEditorOpen: false, myFollowDraft: [],
     ciSystem: 'all', ciSubSystem: 'all',   // CI 列表查询条件
     relSystem: 'all', relSubSystem: 'all', // 测试发版列表查询条件
     relApplyFrom: cicdLocalDate(-1), relApplyTo: cicdLocalDate(0), // 申请日期段：默认昨天到今天
@@ -3512,6 +3638,36 @@
     state.drawerOpen = !state.drawerOpen;
     state.todoOpen = false;
     renderAll();
+  }
+
+  /* 设计图演示：模拟 DSH 全屏右边栏后的宽度，实时显示卡片列数与单卡宽度 */
+  let wbDrawerWidth = 415;
+  function setWbDrawerWidth(w) {
+    const el = document.getElementById('workbench-drawer');
+    const bar = document.getElementById('wb-width-bar');
+    let px = w;
+    if (w === 'full') px = Math.max(760, window.innerWidth - 230);
+    if (el && bar) {
+      bar.style.setProperty('--wb-drawer-width', px + 'px');
+      el.style.setProperty('--wb-drawer-width', px + 'px');
+    }
+    bar.querySelectorAll('button[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === String(w)));
+    updateWbWidthReadout(px);
+    setTimeout(() => updateWbWidthReadout(px), 260);
+  }
+  function updateWbWidthReadout(px) {
+    const out = document.getElementById('wbw-readout');
+    if (!out) return;
+    const grid = document.querySelector('.cicd-cards');
+    const c = grid ? grid.getBoundingClientRect().width : Math.max(0, px - 25);
+    const cols = Math.max(1, Math.floor((c + 10) / 390));
+    const card = (c - (cols - 1) * 10) / cols;
+    const pct = Math.round((px - 415) / 415 * 100);
+    out.textContent = `W=${px}px · ${cols}列 · 卡${Math.round(card)}px${pct > 0 ? ` (+${pct}%)` : ''}`;
+  }
+  function toggleWbSpec() {
+    const el = document.getElementById('wbw-spec');
+    if (el) el.classList.toggle('open');
   }
 
   function startFreshSession(toast = false) {
@@ -4647,6 +4803,143 @@
     return '<button class="query-reset" onclick="resetCicdQuery()">重置</button>';
   }
 
+  /* ===== 我的关注：CI 持续集成与测试发版共享的系统 / 子系统关注清单 ===== */
+  // 系统 code 取 subSystemCode 前缀（如 WLT.wealth-web → WLT）；列表下拉按「系统code-系统名称」展示，子系统下拉用英文 code
+  function myFollowSystemKey(record) {
+    const code = record.systemCode || (record.subSystemCode || '').split('.')[0] || '';
+    return code + '|' + (record.systemName || '');
+  }
+
+  function myFollowSystemOptions() {
+    const map = new Map();
+    [...(state.ciRuns || []), ...(state.releaseRecords || [])].forEach(r => {
+      if (!r.systemName) return;
+      const key = myFollowSystemKey(r);
+      if (map.has(key)) return;
+      const code = key.split('|')[0];
+      map.set(key, { key, label: code ? code + '-' + r.systemName : r.systemName });
+    });
+    return [...map.values()];
+  }
+
+  function myFollowSubSystems(systemKey) {
+    if (!systemKey) return [];
+    const [code, name] = String(systemKey).split('|');
+    const all = [...(state.ciRuns || []), ...(state.releaseRecords || [])];
+    return [...new Set(all
+      .filter(r => myFollowSystemKey(r).split('|')[0] === code && r.systemName === name)
+      .map(r => r.subSystemCode).filter(Boolean))];
+  }
+
+  function myFollowMatch(record) {
+    if (!state.myFollowOn) return true;
+    const checked = (state.myFollows || []).filter(f => f.checked && f.system);
+    if (!checked.length) return false;
+    const key = myFollowSystemKey(record);
+    return checked.some(f =>
+      key === f.system &&
+      (!f.subSystem || f.subSystem === 'all' || record.subSystemCode === f.subSystem)
+    );
+  }
+
+  function myFollowRowsHTML() {
+    const systems = myFollowSystemOptions();
+    const rows = state.myFollowDraft || [];
+    if (!rows.length) return '<div class="my-follow-empty">暂无关注项</div>';
+    return rows.map((f, i) => {
+      const subs = f.system ? myFollowSubSystems(f.system) : [];
+      const sysPlaceholder = !f.system;
+      const subPlaceholder = !f.subSystem;
+      return '<div class="my-follow-row">' +
+        '<input type="checkbox"' + (f.checked ? ' checked' : '') + ' onchange="setMyFollowDraft(' + i + ',\'checked\',this.checked)" title="启用该关注项">' +
+        '<select class="' + (sysPlaceholder ? 'placeholder' : '') + '" onchange="setMyFollowDraft(' + i + ',\'system\',this.value)" title="系统（系统code-系统名称）">' +
+          '<option value="" disabled' + (sysPlaceholder ? ' selected' : '') + '>请选择系统</option>' +
+          systems.map(s => '<option value="' + esc(s.key) + '"' + (f.system === s.key ? ' selected' : '') + '>' + esc(s.label) + '</option>').join('') +
+        '</select>' +
+        '<select class="' + (subPlaceholder ? 'placeholder' : '') + '"' + (!f.system ? ' disabled' : '') + ' onchange="setMyFollowDraft(' + i + ',\'subSystem\',this.value)" title="子系统（英文 code）">' +
+          '<option value="" disabled' + (subPlaceholder ? ' selected' : '') + '>请选择子系统</option>' +
+          (f.system
+            ? '<option value="all"' + (f.subSystem === 'all' ? ' selected' : '') + '>全部子系统</option>' +
+              subs.map(s => '<option value="' + esc(s) + '"' + (f.subSystem === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('')
+            : '') +
+        '</select>' +
+        '<button class="del" onclick="removeMyFollowDraft(' + i + ')" title="删除">✕</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function myFollowEditorHTML() {
+    return '<div class="my-follow-pop" onclick="event.stopPropagation()">' +
+      '<h4>编辑我的关注</h4>' +
+      '<div class="my-follow-list" id="my-follow-list">' + myFollowRowsHTML() + '</div>' +
+      '<button class="my-follow-add" onclick="addMyFollowDraft()">+ 添加关注的系统 / 子系统</button>' +
+      '<div class="my-follow-foot">' +
+        '<button class="cancel" onclick="cancelMyFollowEditor()">取消</button>' +
+        '<button class="ok" onclick="saveMyFollowEditor()">确定</button>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function myFollowBarHTML() {
+    return '<span class="cicd-follow">' +
+      '<label class="cicd-follow-check' + (state.myFollowOn ? ' on' : '') + '">' +
+        '<input type="checkbox"' + (state.myFollowOn ? ' checked' : '') + ' onchange="toggleMyFollow(this.checked)">' +
+        '我的关注</label>' +
+      '<button class="cicd-follow-edit" onclick="toggleMyFollowEditor(event)">编辑</button>' +
+      (state.myFollowEditorOpen ? myFollowEditorHTML() : '') +
+      '</span>';
+  }
+
+  function toggleMyFollow(checked) {
+    state.myFollowOn = !!checked;
+    state.releasePage = 1;
+    renderWorkbenchDrawer();
+  }
+
+  function toggleMyFollowEditor(ev) {
+    if (ev) ev.stopPropagation();
+    if (!state.myFollowEditorOpen) {
+      state.myFollowDraft = (state.myFollows || []).map(f => ({ ...f }));
+    }
+    state.myFollowEditorOpen = !state.myFollowEditorOpen;
+    renderWorkbenchDrawer();
+    if (state.myFollowEditorOpen) {
+      const pop = document.querySelector('.my-follow-pop');
+      if (pop && pop.scrollIntoView) pop.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function addMyFollowDraft() {
+    state.myFollowDraft.push({ system: '', subSystem: '', checked: true });
+    renderWorkbenchDrawer();
+  }
+
+  function removeMyFollowDraft(i) {
+    state.myFollowDraft.splice(i, 1);
+    renderWorkbenchDrawer();
+  }
+
+  function setMyFollowDraft(i, key, value) {
+    const f = state.myFollowDraft[i];
+    if (!f) return;
+    f[key] = value;
+    if (key === 'system') f.subSystem = '';
+    renderWorkbenchDrawer();
+  }
+
+  function cancelMyFollowEditor() {
+    state.myFollowEditorOpen = false;
+    state.myFollowDraft = [];
+    renderWorkbenchDrawer();
+  }
+
+  function saveMyFollowEditor() {
+    state.myFollows = (state.myFollowDraft || []).filter(f => f.system && f.subSystem);
+    state.myFollowEditorOpen = false;
+    state.releasePage = 1;
+    renderWorkbenchDrawer();
+  }
+
   function ciQueryHTML() {
     const systems = ['all', ...new Set(state.ciRuns.map(r => r.systemName))];
     const subs = ['all', ...new Set(state.ciRuns.map(r => r.subSystemName))];
@@ -5307,6 +5600,7 @@
       .filter(r => state.releaseEnv === 'all' || r.deployEnv === state.releaseEnv)
       .filter(r => state.relSystem === 'all' || r.systemName === state.relSystem)
       .filter(r => state.relSubSystem === 'all' || r.subSystemName === state.relSubSystem)
+      .filter(r => myFollowMatch(r))
       .filter(r => {
         const d = r.applyTime.slice(0, 10);
         return (!state.relApplyFrom || d >= state.relApplyFrom) &&
@@ -5337,8 +5631,8 @@
       cicdSubTabsHTML('release') +
       releaseQueryHTML() +
       '<div class="cicd-filters">' + statusChips +
-        '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
-      (byStatus.length ? byStatus.map(releaseCardHTML).join('') : '<div class="cicd-empty">当前筛选下没有测试发版记录</div>') +
+        myFollowBarHTML() + '<button class="cicd-chip" style="margin-left:6px" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
+      (byStatus.length ? '<div class="cicd-cards cicd-release-cards">' + byStatus.map(releaseCardHTML).join('') + '</div>' : '<div class="cicd-empty">当前筛选下没有测试发版记录</div>') +
       (hasMore ? '<button class="log-more" id="wb-rel-more" onclick="loadMoreReleaseRecords()">继续加载（还有 ' + (state.releaseRecords.length - state.releasePage * state.releasePageSize) + ' 条）</button>' : '') +
       '<div class="cicd-note">只读视图：点击任意发版记录查看详情、发布内容与触发参数反推；每张卡片上的「带入新发版草稿」仅填入对话草稿箱，不自动发送。不提供重跑、终止、发布与回滚操作。</div>' +
       '</div>';
@@ -5438,7 +5732,8 @@
     const f = state.cicdFilter;
     const base = list
       .filter(p => state.ciSystem === 'all' || p.systemName === state.ciSystem)
-      .filter(p => state.ciSubSystem === 'all' || p.subSystemName === state.ciSubSystem);
+      .filter(p => state.ciSubSystem === 'all' || p.subSystemName === state.ciSubSystem)
+      .filter(p => myFollowMatch(p));
     const count = st => base.filter(p => ciRunStatus(p) === st).length;
     const chips = [
       { k: 'all', l: '全部', n: base.length },
@@ -5464,9 +5759,9 @@
       cicdSubTabsHTML('ci') +
       ciQueryHTML() +
       '<div class="cicd-filters">' + chips +
-        '<button class="cicd-chip" style="margin-left:auto" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
+        myFollowBarHTML() + '<button class="cicd-chip" style="margin-left:6px" onclick="renderWorkbenchDrawer()">刷新</button></div>' +
       '<div class="log-bar"><span class="log-title">构建历史记录</span><span class="log-count">按构建时间倒序 · ' + shown.length + ' 条</span></div>' +
-      (shown.length ? '<div class="node-list">' + rows + '</div>' : '<div class="cicd-empty">当前筛选下没有构建记录</div>') +
+      (shown.length ? '<div class="cicd-cards cicd-ci-cards">' + rows + '</div>' : '<div class="cicd-empty">当前筛选下没有构建记录</div>') +
       '<div class="cicd-note">只读视图：按顶栏分队范围筛选构建记录（job/runs），按构建时间倒序排列，不再区分子系统和流水线类型；点击任意构建记录查看该次运行的字段、演示步骤与失败原因。不提供重跑、终止、发布与回滚操作。</div>' +
       '</div>';
   }
@@ -6695,6 +6990,7 @@
       }
     }
     renderAll();
+    setWbDrawerWidth(415);
   });
 </script>
 </body>

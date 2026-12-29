@@ -2102,6 +2102,77 @@
       gap: 8px;
     }
 
+    /* 主流 Agent 风格「新发版草稿」结构化表单对话框 */
+    .modal-box.rd-box { max-width: 620px; }
+    .rd-head { display: flex; align-items: flex-start; gap: 10px; }
+    .rd-head-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .rd-skill {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 9px; border-radius: 99px; background: var(--dsh-blue-soft);
+      border: 1px solid var(--dsh-blue-border); color: var(--dsh-blue);
+      font-size: 11px; font-weight: 700;
+    }
+    .rd-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .rd-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+    .rd-source {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 11px;
+      border: 1px solid var(--dsh-blue-border); border-radius: 9px; background: var(--dsh-blue-soft);
+      font-size: 11.5px; color: var(--text-sub, var(--text-muted));
+    }
+    .rd-source strong { color: var(--dsh-blue); font-family: var(--font-mono); }
+    .rd-safe { margin-left: auto; font-size: 10.5px; color: var(--text-muted); }
+    .rd-group {
+      display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
+      border: 1px solid var(--border-default); border-radius: 10px; background: #F8FAFC;
+    }
+    .rd-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rd-group-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+    .rd-group-idx {
+      width: 18px; height: 18px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--dsh-blue-soft); color: var(--dsh-blue); font-size: 10.5px; font-weight: 800;
+    }
+    .rd-group-cap { font-size: 10.5px; color: var(--text-light); }
+    .rd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+    .rd-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .rd-field.full { grid-column: 1 / -1; }
+    .rd-label { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--text-primary); }
+    .rd-old { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rd-old b { font-weight: 600; color: var(--text-primary); }
+    .rd-change {
+      display: inline-block; padding: 0 5px; border-radius: 99px; background: var(--dsh-blue-soft);
+      color: var(--dsh-blue); font-size: 10px; font-weight: 700;
+    }
+    .rd-readonly {
+      padding: 6px 9px; border: 1px dashed var(--border-default); border-radius: 8px;
+      background: #FFFFFF; font-size: 12px; color: var(--text-primary); word-break: break-word;
+    }
+    .rd-input, .rd-select {
+      width: 100%; height: 30px; padding: 0 9px; border: 1px solid var(--border-default);
+      border-radius: 8px; background: #FFFFFF; color: var(--text-primary); font: inherit; font-size: 12px;
+    }
+    .rd-input:focus, .rd-select:focus { outline: none; border-color: var(--dsh-blue); }
+    .rd-input:disabled {
+      background: #F1F5F9; color: var(--text-light); border-color: #E2E8F0;
+      cursor: not-allowed; opacity: 1;
+    }
+    .rd-readonly-tag {
+      display: inline-block; padding: 0 5px; border-radius: 99px;
+      background: #E2E8F0; color: var(--text-muted); font-size: 10px; font-weight: 600;
+    }
+    .rd-toggle {
+      align-self: flex-start; border: 0; background: transparent; padding: 0; cursor: pointer;
+      color: var(--dsh-blue); font-size: 11.5px; font-weight: 600;
+    }
+    .rd-toggle:hover { text-decoration: underline; }
+    .rd-raw {
+      display: flex; flex-direction: column; gap: 7px; padding: 10px 12px;
+      border: 1px dashed var(--border-default); border-radius: 8px; background: #FFFFFF;
+    }
+    .rd-raw-title { font-size: 11px; font-weight: 700; color: var(--text-primary); }
+    .rd-raw-line { font-size: 11px; color: var(--text-muted); line-height: 1.55; word-break: break-word; }
+    .rd-raw-line code { font-family: var(--font-mono); color: var(--text-primary); }
+    .rd-foot-note { margin-right: auto; font-size: 11px; color: var(--text-muted); }
+
     .cfg-sec-title {
       font-size: 12.5px;
       font-weight: 700;
@@ -2956,6 +3027,26 @@
   </aside>
 </div>
 
+<!-- ==================== 弹窗：带入新发版草稿（Agent 风格结构化表单） ==================== -->
+<div id="modal-release-draft" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-release-draft')">
+  <div class="modal-box rd-box">
+    <div class="modal-head rd-head">
+      <div class="rd-head-main">
+        <span class="rd-skill">✦ 测试发版参数复用</span>
+        <span class="rd-title">新建测试发版草稿</span>
+        <span class="rd-sub">核对历史发版参数并调整新发版配置，确认后填入对话草稿箱，由 AI 协助校验差异。</span>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-release-draft')">✕</button>
+    </div>
+    <div class="modal-body" id="rd-body"></div>
+    <div class="modal-foot">
+      <span class="rd-foot-note">仅填入对话草稿箱，不自动发送或调用写接口</span>
+      <button class="btn-sm" onclick="closeModal('modal-release-draft')">取消</button>
+      <button class="btn-sm primary" onclick="confirmReleaseDraft()">填入对话草稿箱</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== 弹窗一：`定制` 工作台（角色预设 = 进展看板 + 业务页签组合） ==================== -->
 <div id="modal-custom" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-custom')">
   <div class="modal-box">
@@ -3447,6 +3538,8 @@
 
     // 临时定制弹窗草稿状态
     draftConfig: null,
+    // 带入新发版草稿弹窗状态 { applyId, values, showRaw }
+    releaseDraft: null,
 
     // 输入框胶囊状态（激活技能胶囊 + 本地/平台附件胶囊）
     activeSkillPill: null,         // { label, scenario }
@@ -3955,8 +4048,6 @@
 
     if (actionType === 'release_reuse') {
       const r = state.releaseRecords.find(x => x.applyId === payload.id) || state.releaseRecords[0];
-      const fps = Object.entries(r.flowParams || {}).map(([k, v]) => k + '=' + (v === '' ? '(空)' : v)).join('，') || '（空）';
-      const buildLabel = r.buildNum ? `构建 #${r.buildNum}` : '未关联构建';
       const no = releaseShortId(r);
       return {
         skillLabel: '测试发版参数复用',
@@ -3964,7 +4055,7 @@
         boundLabel: `发版单：${no}`,
         scenario: 'release_reuse',
         entity: r,
-        prompt: `测试发版记录 ${no}（${r.componentName} · ${r.deployEnv} · 代码库分支 ${r.codeSub} · ${releaseTypeName(r)} · ${releaseDeployTypeName(r)} · ${r.deployStatus} · 申请人 ${r.userName}，${buildLabel}）：先调用测试发版参数反推工具读取 FDOP1701 流程归档 params 与构建侧 getParams 参数。\n已知申请侧归档参数：${fps}\n\n1) 以历史参数为基线，列出我对新发版需要修改的字段（部署环境 / 代码库分支 / 发版类型 / 部署类型 / 系统变更 / 模块名）；\n2) 输出「历史值 → 新值 → 差异说明」参数表待我确认；\n3) 我确认后先通过对话回显待提交参数，再由我决定是否调用测试发版流程提交。\n约束：未经我明确确认不得调用 P064V1 或 FDOP1701 写接口；不得编造接口未返回的参数。`
+        prompt: cicdReleaseDraftPrompt(r, {}),
       };
     }
 
@@ -4031,9 +4122,220 @@
     };
   }
 
+  /* ===== 带入新发版草稿：核对真实提交参数的 Agent 风格结构化表单 ===== */
+  const RD_DEPLOY_TYPE_LABELS = { '01': '紧急（01）', '02': '常规（02）' };
+  const RD_RELEASE_TYPE_LABELS = { choose_package: '制品晋级', choose_branch: '分支发版', branch_promotion_mix: '分支晋级混合' };
+  const RD_CONTENT_TYPE_LABELS = { function_release: '功能发布', defect_repairs: '缺陷修复', function_rollback: '功能回退' };
+  const RD_PARAM_LABELS = { moduleName: '模块名', sysChangeIds: '系统变更单号', deployEnv: '部署环境', branchName: '分支名', userName: '用户', applyID: '发版申请单号', jobNumber: '构建号' };
+
+  function rdBaseFields(r) {
+    return [
+      { key: 'releaseScheduleNo', label: '排期编号', source: 'releaseContent.functionContents[0].releaseNum', value: releaseScheduleNo(r), readonly: true },
+      { key: 'planDate', label: '计划上线日期', source: 'deploy.planDate', value: r.planDate || '', readonly: true },
+      { key: 'codeBase', label: '代码仓库', source: 'deploy.codeBase', value: r.codeBase || '', readonly: true },
+      { key: 'deployEnv', label: '部署环境', source: 'deploy.deployEnv', value: r.deployEnv || '' },
+      { key: 'deployType', label: '发版类型', source: 'deploy.deployType', value: r.deployType || '', options: RD_DEPLOY_TYPE_LABELS },
+      { key: 'releaseTypeId', label: '部署类型', source: 'deploy.releaseTypeId', value: r.releaseTypeId || '', options: RD_RELEASE_TYPE_LABELS },
+      { key: 'codeSub', label: '代码库分支', source: 'deploy.codeSub', value: r.codeSub || '' },
+      { key: 'deployVersion', label: '部署版本', source: 'deploy.deployVersion', value: r.deployVersion || '' },
+    ];
+  }
+
+  function rdParamFields(r) {
+    const fps = r.flowParams && typeof r.flowParams === 'object' ? r.flowParams : {};
+    const entries = Object.keys(fps).length > 0
+      ? Object.entries(fps).map(([k, v]) => ({ key: k, label: RD_PARAM_LABELS[k] || k, source: 'FDOP1701 flowData.params', value: v == null ? '' : String(v) }))
+      : ['moduleName', 'sysChangeIds'].map(k => {
+          const hit = (r.buildParams || []).find(p => p && p.name === k);
+          return { key: k, label: RD_PARAM_LABELS[k] || k, source: '待反推（flowData.params 为空）', value: hit && hit.value != null ? String(hit.value) : '' };
+        });
+    return entries;
+  }
+
+  function rdValue(r, prefix, field) {
+    const values = state.releaseDraft && state.releaseDraft.values ? state.releaseDraft.values : {};
+    const key = prefix + ':' + field.key;
+    return Object.prototype.hasOwnProperty.call(values, key) ? String(values[key] == null ? '' : values[key]) : String(field.value || '');
+  }
+
+  function rdFieldHTML(r, prefix, field) {
+    const key = prefix + ':' + field.key;
+    const current = rdValue(r, prefix, field);
+    const changed = !field.readonly && current !== String(field.value || '');
+    const input = field.readonly
+      ? `<input class="rd-input" type="text" value="${esc(field.value || '')}" disabled title="只读参考，不可修改" />`
+      : (field.options
+        ? `<select class="rd-select" data-rd-key="${esc(key)}">` +
+          `<option value="">请选择${esc(field.label)}</option>` +
+          Object.entries(field.options).map(([v, label]) => `<option value="${esc(v)}" ${current === v ? 'selected' : ''}>${esc(label)}</option>`).join('') +
+          `</select>`
+        : `<input class="rd-input" data-rd-key="${esc(key)}" type="text" value="${esc(current)}" placeholder="请输入${esc(field.label)}" />`);
+    return `<div class="rd-field">
+      <div class="rd-label">${esc(field.label)}${field.readonly ? '<span class="rd-readonly-tag">参考</span>' : (changed ? '<span class="rd-change">待确认</span>' : '')}</div>
+      ${input}
+      ${field.readonly ? '' : `<div class="rd-old">历史值：<b>${esc(field.value || '空')}</b></div>`}
+    </div>`;
+  }
+
+  function setReleaseDraftValue(key, value, keepFocus = false) {
+    if (!state.releaseDraft) return;
+    state.releaseDraft.values[key] = value;
+    if (!keepFocus) { renderReleaseDraftModal(); return; }
+    const field = document.querySelector(`#rd-body [data-rd-key="${key}"]`);
+    const label = field && field.closest('.rd-field') && field.closest('.rd-field').querySelector('.rd-label');
+    if (!label) return;
+    const r = currentDraftRecord();
+    const [prefix, fieldKey] = key.split(':');
+    const all = prefix === 'base' ? rdBaseFields(r) : rdParamFields(r);
+    const spec = all.find(f => f.key === fieldKey);
+    const orig = spec ? String(spec.value || '') : '';
+    const badge = label.querySelector('.rd-change');
+    if (value !== orig && !badge) label.insertAdjacentHTML('beforeend', '<span class="rd-change">待确认</span>');
+    if (value === orig && badge) badge.remove();
+  }
+
+  function currentDraftRecord() {
+    return state.releaseRecords.find(x => x.applyId === state.releaseDraft?.applyId) || state.releaseRecords[0];
+  }
+
+  function renderReleaseDraftModal() {
+    if (!state.releaseDraft) return;
+    const r = currentDraftRecord();
+    const no = releaseShortId(r);
+    const base = rdBaseFields(r);
+    const params = rdParamFields(r);
+    const contents = Array.isArray(r.releaseContent?.deployTypeEntities)
+      ? r.releaseContent.deployTypeEntities.map(t => RD_CONTENT_TYPE_LABELS[t] || t).join(' / ') : '--';
+    const buildMap = (r.buildParams || []).reduce((acc, p) => { if (p && p.name) acc[p.name] = String(p.value ?? ''); return acc; }, {});
+    const fps = r.flowParams && typeof r.flowParams === 'object' ? r.flowParams : {};
+    const rawHTML = `
+      <div class="rd-raw">
+        <div class="rd-raw-title">申请侧 flowData.params</div>
+        <div class="rd-raw-line">${Object.keys(fps).length
+          ? Object.entries(fps).map(([k, v]) => `<div><code>${esc(k)}</code> = ${esc(v == null ? '' : String(v))}</div>`).join('')
+          : '（空）将按 deploy 字段 + 构建侧参数回退'}</div>
+        <div class="rd-raw-title">构建侧 getParams${r.buildNum ? ` · #${r.buildNum}` : ''}</div>
+        <div class="rd-raw-line">${Object.keys(buildMap).length
+          ? Object.entries(buildMap).map(([k, v]) => `<div><code>${esc(k)}</code> = ${esc(v || '(空)')}</div>`).join('')
+          : '（未关联构建号或构建侧参数未返回）'}</div>
+        <div class="rd-raw-line">口径说明：构建侧 deployEnv / branchName 属 CI 构建 job 入参，与申请侧 deployEnv / codeSub 口径不同，不静默合并。</div>
+      </div>`;
+    document.getElementById('rd-body').innerHTML = `
+      <div class="rd-source">
+        <span>来源发版单</span><strong>${esc(no)}</strong>
+        <span>· ${esc(r.systemName || '')} / ${esc(r.subSystemName || r.subSystemCode || '')}</span>
+        <span class="rd-safe">只读来源 · 不自动提交</span>
+      </div>
+      <div class="rd-group">
+        <div class="rd-group-head">
+          <div class="rd-group-title"><span class="rd-group-idx">1</span>历史记录</div>
+          <div class="rd-group-cap">只读上下文，用于差异比对</div>
+        </div>
+        <div class="rd-grid">
+          <div class="rd-field"><div class="rd-label">组件</div><div class="rd-readonly">${esc(r.componentName || '--')}</div></div>
+          <div class="rd-field"><div class="rd-label">申请人</div><div class="rd-readonly">${esc(r.userName ? `${r.userName}${r.applyUser ? `（${r.applyUser}）` : ''}` : (r.applyUser || '--'))}</div></div>
+          <div class="rd-field"><div class="rd-label">关联构建</div><div class="rd-readonly">${r.buildNum ? '#' + r.buildNum : '未关联构建'}</div></div>
+          <div class="rd-field"><div class="rd-label">发布内容类型</div><div class="rd-readonly">${esc(contents)}</div></div>
+        </div>
+      </div>
+      <div class="rd-group">
+        <div class="rd-group-head">
+          <div class="rd-group-title"><span class="rd-group-idx">2</span>发版配置</div>
+        </div>
+        <div class="rd-grid">${base.map(f => rdFieldHTML(r, 'base', f)).join('')}</div>
+      </div>
+      <div class="rd-group">
+        <div class="rd-group-head">
+          <div class="rd-group-title"><span class="rd-group-idx">3</span>申请侧自定义参数</div>
+        </div>
+        <div class="rd-grid">${params.map(f => rdFieldHTML(r, 'param', f)).join('')}</div>
+      </div>
+      <button class="rd-toggle" onclick="state.releaseDraft.showRaw=!state.releaseDraft.showRaw;renderReleaseDraftModal()">${state.releaseDraft.showRaw ? '▾ 收起原始参数（核对用）' : '▸ 查看原始参数（核对用）'}</button>
+      ${state.releaseDraft.showRaw ? rawHTML : ''}
+    `;
+    document.querySelectorAll('#rd-body [data-rd-key]').forEach(el => {
+      const key = el.getAttribute('data-rd-key');
+      el.addEventListener('input', () => setReleaseDraftValue(key, el.value, true));
+      el.addEventListener('change', () => setReleaseDraftValue(key, el.value, true));
+    });
+  }
+
+  /** 生成人可读的分组草稿清单（无原始 JSON），填入对话草稿箱。 */
+  function cicdReleaseDraftPrompt(r, values) {
+    const fmt = v => (String(v == null ? '' : v).trim() || '（待补充）');
+    const no = releaseShortId(r);
+    const lines = [
+      `请基于历史测试发版单 ${no}（${r.systemName || r.subSystemCode || ''}）整理一份「新发版草稿」参数清单；执行任何写接口前必须先与我确认差异。`,
+      '',
+      '【历史记录（只读来源）】',
+      `- 单号：${no} · 组件：${r.componentName || '（未返回）'} · 申请人：${r.userName || '（未返回）'}`,
+      `- 排期编号：${releaseScheduleNo(r)} · 发布内容类型：${(r.releaseContent?.deployTypeEntities || []).map(t => RD_CONTENT_TYPE_LABELS[t] || t).join(' / ') || '（未返回）'}`,
+    ];
+    const names = (r.releaseContent?.functionContents || []).map(c => c.releaseName).filter(Boolean).join(' / ');
+    if (names) lines.push(`- 发布内容：${names}`);
+    const baseLines = rdBaseFields(r).map(f => {
+      if (f.readonly) return `- ${f.label}（${f.key}）：${fmt(f.value)}（参考，不可修改）`;
+      const key = 'base:' + f.key;
+      const next = Object.prototype.hasOwnProperty.call(values, key) ? String(values[key] || '') : String(f.value || '');
+      const diff = next !== String(f.value || '') ? `（历史值：${f.value || '空'} → 新值：${fmt(next)}，待确认）` : '';
+      const nice = f.options ? (f.options[next] || fmt(next)) : fmt(next);
+      return `- ${f.label}（${f.key}）：${nice}${diff}`;
+    });
+    lines.push('', '【待确认的发版配置（FDOP1701 / DopDeploy）】', ...baseLines);
+    const paramLines = rdParamFields(r).map(f => {
+      const key = 'param:' + f.key;
+      const next = Object.prototype.hasOwnProperty.call(values, key) ? String(values[key] || '') : String(f.value || '');
+      const diff = next !== String(f.value || '') ? `（历史值：${f.value || '空'} → 新值：${fmt(next)}，待确认）` : '';
+      return `- ${f.label}（${f.key}）：${fmt(next)}${diff}`;
+    });
+    lines.push('', '【申请侧自定义参数（FDOP1701 flowData.params）】', ...paramLines);
+    lines.push('', '【构建侧互证（只读，不与申请侧合并）】');
+    if (r.buildNum) {
+      lines.push(`- 关联构建：#${r.buildNum}`);
+      for (const k of ['branchName', 'deployEnv', 'moduleName', 'sysChangeIds']) {
+        const p = (r.buildParams || []).find(x => x && x.name === k);
+        if (p) lines.push(`- ${RD_PARAM_LABELS[k] || k}（${k}）：${fmt(p.value)}`);
+      }
+      lines.push('- 注意：构建侧 deployEnv / branchName 属 CI 构建 job 入参，与申请侧 deployEnv / codeSub 口径不同，不得静默覆盖。');
+    } else {
+      lines.push('- validateNumber 未返回构建号，暂无构建侧参数可互证。');
+    }
+    lines.push(
+      '',
+      '要求：1) 先调用测试发版参数反推工具核对申请侧 flowData.params 与构建侧 getParams，按上方草稿逐项列出「历史值 → 新值 → 差异说明」待我确认；',
+      '2) 缺失字段明确标注为待补充，不得编造；3) 我确认后先回显待提交参数，再决定是否调用测试发版流程提交；4) 未经我明确确认不得调用任何写接口。',
+    );
+    return lines.join('\n');
+  }
+
+  function confirmReleaseDraft() {
+    if (!state.releaseDraft) return;
+    const r = currentDraftRecord();
+    const no = releaseShortId(r);
+    const prompt = cicdReleaseDraftPrompt(r, state.releaseDraft.values || {});
+    state.releaseDraft = null;
+    closeModal('modal-release-draft');
+    state.activeSkillPill = { label: '测试发版参数复用', scenario: 'release_reuse' };
+    renderComposerPillTray();
+    const ta = document.getElementById('composer-textarea');
+    ta.value = prompt;
+    autoResizeTextarea();
+    pulseComposer();
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = ta.value.length;
+    showToast(`已填入新发版草稿（${no}），请核对差异后点击蓝色 ↑ 发送`);
+  }
+
   function triggerAction(actionType, payload = {}) {
     state.todoOpen = false;
     state.openTopMenu = null;
+    if (actionType === 'release_reuse') {
+      const r = state.releaseRecords.find(x => x.applyId === payload.id) || state.releaseRecords[0];
+      state.releaseDraft = { applyId: r.applyId, values: {}, showRaw: false };
+      renderReleaseDraftModal();
+      document.getElementById('modal-release-draft').classList.add('show');
+      return;
+    }
     const spec = buildActionSpec(actionType, payload);
 
     // 严格遵守“一单据一会话”：若当前会话已发出消息，自动开启一个新会话
@@ -5746,9 +6048,9 @@
       const s = ciRunStatus(run);
       const ico = s === 'success' ? '✓' : s === 'failed' ? '✕' : s === 'running' ? '…' : '–';
       return '<div class="node-row" style="cursor:pointer" onclick="openCicdBuild(' + run.buildNum + ')">' +
-        '<span class="node-ico ' + CICD_STATUS_CLS[s] + '">' + ico + '</span>' +
-        '<span class="node-main"><span class="node-name">#' + run.buildNum + ' · ' + esc(run.subSystemCode) + ' · ' + CICD_STATUS_TEXT[s] +
-          '<span style="font-family:var(--font-mono);font-weight:400;color:var(--text-light)"> · ' + esc(run.duration) + '</span></span>' +
+        '<span class="node-main"><span class="node-name"><span style="font-family:var(--font-mono)">#' + run.buildNum + '</span>' +
+          ' <span class="node-ico ' + CICD_STATUS_CLS[s] + '">' + ico + '</span> ' + CICD_STATUS_TEXT[s] +
+          '<span style="font-family:var(--font-mono);font-weight:400;color:var(--text-light)"> · ' + esc(run.duration) + ' · ' + esc(run.subSystemCode) + '</span></span>' +
         '<span class="node-sub">' + esc(run.startedAt) + ' · ' + esc(run.trigger) + ' · ' + esc(run.pipelineType) + ' · ' + esc(run.branch) + ' · ' + esc(run.commit) + '</span>' +
         '<span class="node-sub" style="color:var(--dsh-blue)">制品 ' + ((run.artifacts || []).length
           ? (run.artifacts || []).map(a => esc(a.name) + ' · ' + esc(fmtBytes(a.size))).join('、')

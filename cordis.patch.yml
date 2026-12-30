@@ -1,0 +1,5 @@
+# 独立本地插件：不绑定 forgeEnterpriseBase 精确版本，便于在任意内网基座版本上直接加载验证。
+- insert:
+    - id: heluo-plugin-cicd
+      name: '@heluo/plugin-cicd'
+      config: {}

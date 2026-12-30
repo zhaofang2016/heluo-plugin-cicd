@@ -1,0 +1,30 @@
+[
+  {
+    "id": "SIT",
+    "name": "SIT"
+  },
+  {
+    "id": "U8",
+    "name": "U8"
+  },
+  {
+    "id": "U6",
+    "name": "U6"
+  },
+  {
+    "id": "PROD",
+    "name": "PROD"
+  },
+  {
+    "id": "PRE",
+    "name": "PRE"
+  },
+  {
+    "id": "TEST",
+    "name": "TEST"
+  },
+  {
+    "id": "DEV",
+    "name": "DEV"
+  }
+]

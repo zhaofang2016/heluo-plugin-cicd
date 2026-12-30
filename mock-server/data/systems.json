@@ -1,0 +1,17 @@
+[
+  {
+    "id": "434a7be46a884bf3bd574c8d5b67a1ea",
+    "code": "WLT",
+    "name": "理财业务系统"
+  },
+  {
+    "id": "b631140a61224bb7ac81be4e1f8fbdc5",
+    "code": "MOB",
+    "name": "手机银行系统"
+  },
+  {
+    "id": "c8d2f1a04b6e4c9a9d3e7b2c5f0a6d18",
+    "code": "MKT",
+    "name": "微活动平台"
+  }
+]

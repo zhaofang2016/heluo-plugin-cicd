@@ -83,8 +83,17 @@ function queryRequest(id) {
 function queryLog(deployId) {
   const lg = DB.serverLogGroups[deployId];
   if (!lg) return null;
-  const req = (DB.deployRequests[lg.deployRequestEntity ? lg.deployRequestEntity.id : ''] || [])[0];
-  const subSys = DB.subsystems.find(s => s.id === (req ? req.subSystemId : ''));
+  let req = null;
+  let grp = null;
+  for (const [gid, list] of Object.entries(DB.deployRequests)) {
+    const hit = (list || []).find(r => r.id === deployId);
+    if (hit) {
+      req = hit;
+      grp = DB.deployGroups.find(g => g.id === gid || g.groupRequestId === hit.deployGroupRequestId) || null;
+      break;
+    }
+  }
+  const subSys = DB.subsystems.find(s => s.id === (grp ? grp.subSystemId : ''));
   const system = DB.systems.find(s => s.id === (subSys ? subSys.systemId : ''));
   const systemConfig = {
     systemId: system ? system.id : '',
@@ -93,8 +102,8 @@ function queryLog(deployId) {
     subsystemId: subSys ? subSys.id : '',
     subsystemCode: subSys ? subSys.code : '',
     subsystemName: subSys ? subSys.name : '',
-    envId: req ? req.deployEnv : '',
-    envName: req ? req.deployEnv : ''
+    envId: (req && req.deployEnv) || (grp && grp.envGroupId) || '',
+    envName: (req && req.deployEnv) || (grp && grp.envGroupName) || ''
   };
   return Object.assign({}, lg, { systemConfig: systemConfig });
 }
@@ -109,8 +118,17 @@ function nodes2(lineId, runId) {
 function handleApi(pathname, q, res) {
   const p = pathname.replace(/^\/api\/cds/, '') || '/';
   if (p === '/cicd/parentEnv/list') return ok(res, DB.parentEnvs);
-  if (p === '/dopCdsApiResource/systems') return ok(res, DB.systems);
-  if (p === '/dopCdsApiResource/subsystems') return ok(res, DB.subsystems);
+  if (p === '/deploy/state/options') {
+    return ok(res, { systemList: DB.systems, approvalStates: [], pipelineStates: [] });
+  }
+  if (p === '/system/queryByLoginCode' || p === '/dopCdsApiResource/systems') {
+    return ok(res, { list: DB.systems, total: DB.systems.length, pageNum: 1, pageSize: 1000 });
+  }
+  if (p === '/system/subSystem/all' || p === '/system/subSystem/code/all' || p === '/dopCdsApiResource/subsystems') {
+    const sysId = q.get('systemId');
+    const list = sysId ? DB.subsystems.filter(s => s.systemId === sysId) : DB.subsystems;
+    return ok(res, list);
+  }
   if (p === '/deployEnvGroup/queryEnvGroupRequest') return ok(res, queryEnvGroupRequest(q));
   const reqMatch = p.match(/^\/deployEnvGroup\/queryRequest\/(.+)\/id$/);
   if (reqMatch) return ok(res, queryRequest(decodeURIComponent(reqMatch[1])));
@@ -120,7 +138,25 @@ function handleApi(pathname, q, res) {
     if (!data) return sendJson(res, 404, { code: 404, message: '部署任务不存在', data: null });
     return ok(res, data);
   }
+  const nodeLogMatch = p.match(/^\/deploy\/getNodeLog\/nodeId\/(.+)$/);
+  if (nodeLogMatch) {
+    const nid = decodeURIComponent(nodeLogMatch[1]);
+    return ok(res, '[INFO] 节点 ' + nid + ' 执行日志（本地 mock 占位，内网环境将由 DOP-CDS 返回真实节点日志）');
+  }
   if (p === '/pipeline/job/runs/nodes2') return ok(res, nodes2(q.get('lineId'), q.get('runId')));
+  if (p === '/pipeline/info/getParams') {
+    return ok(res, [
+      { name: 'cluster', value: 'cpaas-u8-cluster' },
+      { name: 'namespace', value: 'wealth-u8' },
+      { name: 'deployment_name', value: 'wealth-backend-deploy' },
+      { name: 'configmap_name', value: 'wealth-backend-cm' }
+    ]);
+  }
+  if (p === '/pipeline/getJobJenkinsLogHtml2') {
+    const lineId = q.get('lineId') || '';
+    const num = q.get('num') || '';
+    return ok(res, { consoleLog: '<pre>Pipeline ' + lineId + ' #' + num + ' 控制台日志（本地 mock 占位，内网环境将由 DOP-CDS 返回真实 consoleLog）</pre>' });
+  }
   return sendJson(res, 404, { code: 404, message: '未知接口 ' + p, data: null });
 }
 
@@ -146,7 +182,7 @@ const server = http.createServer((req, res) => {
     });
     return res.end();
   }
-  const isApi = u.pathname.startsWith('/api/cds') || u.pathname.startsWith('/cicd/') || u.pathname.startsWith('/dopCdsApiResource/') || u.pathname.startsWith('/deployEnvGroup/') || u.pathname.startsWith('/deploy/') || u.pathname.startsWith('/pipeline/');
+  const isApi = u.pathname.startsWith('/api/cds') || u.pathname.startsWith('/cicd/') || u.pathname.startsWith('/system/') || u.pathname.startsWith('/dopCdsApiResource/') || u.pathname.startsWith('/deployEnvGroup/') || u.pathname.startsWith('/deploy/') || u.pathname.startsWith('/pipeline/');
   if (isApi) {
     console.log('[api] ' + req.method + ' ' + u.pathname + (u.search || ''));
     if (FAIL) return fail(res, 'mock 服务已按 MOCK_FAIL=1 置为故障状态');

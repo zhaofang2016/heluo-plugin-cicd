@@ -1,0 +1,46 @@
+{
+  "name": "@heluo/plugin-cicd",
+  "version": "0.1.17",
+  "private": true,
+  "type": "module",
+  "description": "交付（CICD）工作台独立本地插件：接入 DOP-CDS 自动化部署平台只读视图（无基座版本强依赖）",
+  "icon": "./icon.svg",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "src",
+    "client.js",
+    "cordis.patch.yml",
+    "dsh_v2_cicd.html",
+    "icon.svg",
+    "locale",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "slots",
+        "locale"
+      ]
+    }
+  }
+}
